@@ -276,7 +276,6 @@ html[data-input=touch] body.controls-active .pad{visibility:visible;pointer-even
 .pad button{position:relative;min-width:0;min-height:0;height:100%;padding:2px;border-radius:calc(7*var(--p));font-size:max(16px,24*var(--p));touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 .pad .wide{grid-column:auto;font-size:max(11px,15*var(--p))}
 .pad-triangle{transform:scale(max(.8,var(--u)))}
-html[data-input=touch] .vol{display:none}
 
 /* ======================= PORTRAIT (tall window) ======================= */
 html[data-layout=port] .wrap{
@@ -1908,14 +1907,14 @@ function buildBg(){
   if(mode==='stage'){const bg=g.createLinearGradient(0,0,0,FH);bg.addColorStop(0,'#0b101b');bg.addColorStop(1,'#05070c');g.fillStyle=bg;g.fillRect(0,0,FW,FH);
     // Keep the rightmost cell's background free of decorative grid marks.
     // The last inner divider is visually mistaken for a stray edge line at narrow scales.
-    g.save();g.beginPath();g.rect(0,0,FW-CELL-1,FH);g.clip();
+    g.save();g.beginPath();g.rect(0,0,FW,FH);g.clip();
     g.strokeStyle='rgba(255,255,255,.045)';g.lineWidth=1;g.beginPath();for(let x=1;x<W;x++){g.moveTo(x*CELL+.5,0);g.lineTo(x*CELL+.5,FH)}for(let y=1;y<H;y++){g.moveTo(0,y*CELL+.5);g.lineTo(FW,y*CELL+.5)}g.stroke();g.restore();
     document.body.style.removeProperty('--g1');document.body.style.removeProperty('--g2');return}
   const h=(190+level*29)%360,pat=Math.floor(level/10)%6;
   const bg=g.createLinearGradient(0,0,0,FH);bg.addColorStop(0,`hsl(${h},45%,9%)`);bg.addColorStop(1,`hsl(${(h+40)%360},55%,3%)`);g.fillStyle=bg;g.fillRect(0,0,FW,FH);
   // Clip decorative background patterns before they reach the rightmost cell.
   // Gameplay pieces still render across the full field in render().
-  g.save();g.beginPath();g.rect(0,0,FW-CELL-1,FH);g.clip();
+  g.save();g.beginPath();g.rect(0,0,FW,FH);g.clip();
   g.strokeStyle=g.fillStyle=`hsla(${h},90%,65%,.09)`;g.lineWidth=1;g.beginPath();
   if(pat===0){for(let x=1;x<W;x++){g.moveTo(x*CELL+.5,0);g.lineTo(x*CELL+.5,FH)}for(let y=1;y<H;y++){g.moveTo(0,y*CELL+.5);g.lineTo(FW,y*CELL+.5)}g.stroke()}
   else if(pat===1){g.lineWidth=2;for(let i=-FH;i<FW;i+=18){g.moveTo(i,FH);g.lineTo(i+FH,0)}g.stroke()}
@@ -2105,7 +2104,7 @@ function render(){
   // rasterized glow/outline spill while leaving the visible field dimensions intact.
   ctx.save();ctx.beginPath();ctx.rect(0,0,FW-1,FH);ctx.clip();
   const ly=(H-LINE)*CELL;ctx.save();ctx.beginPath();ctx.rect(0,0,FW,ly);ctx.clip();ctx.fillStyle='rgba(232,66,63,.07)';ctx.fillRect(0,0,FW,ly);
-  ctx.save();ctx.beginPath();ctx.rect(0,0,FW-CELL-1,ly);ctx.clip();
+  ctx.save();ctx.beginPath();ctx.rect(0,0,FW,ly);ctx.clip();
   ctx.strokeStyle='rgba(232,66,63,.12)';ctx.lineWidth=8;ctx.beginPath();for(let i=-ly;i<FW;i+=22){ctx.moveTo(i,ly);ctx.lineTo(i+ly,0)}ctx.stroke();ctx.restore();ctx.restore();
   if(swapHoles)for(const [x,y] of swapHoles)drawHole(x,y,false);
   if(grid)for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=grid[y][x];if(!t)continue;if(phase==='fall'&&movingSet.has(y*W+x))continue;drawCell(x,y,t,0)}
