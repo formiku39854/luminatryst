@@ -4722,13 +4722,16 @@ html[data-layout=land][data-input=touch] .drop-action{
   gap:calc(5 * var(--p));height:calc(24 * var(--p));color:#ff75bb;
 }
 html[data-layout=land][data-input=touch] .drop-action .pad-triangle.down{
-  flex:0 0 calc(22 * var(--p));width:calc(22 * var(--p));height:calc(22 * var(--p));
+  /* Match the ordinary blue DOWN arrow exactly: 24px base geometry,
+     with the same global scale(max(.8, var(--u))) transform. */
+  flex:0 0 24px;width:24px;height:24px;margin:0;
   filter:drop-shadow(0 0 5px currentColor);
 }
 html[data-layout=land][data-input=touch] .drop-action .pad-triangle.down::before{
-  border-left:calc(11 * var(--p)) solid transparent;
-  border-right:calc(11 * var(--p)) solid transparent;
-  border-top:calc(22 * var(--p)) solid currentColor;
+  left:0;top:0;
+  border-left:12px solid transparent;
+  border-right:12px solid transparent;
+  border-top:24px solid currentColor;
 }
 html[data-layout=land][data-input=touch] .drop-speed{
   position:relative;display:block;flex:0 0 calc(13 * var(--p));
