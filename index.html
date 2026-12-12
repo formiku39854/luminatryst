@@ -752,9 +752,9 @@ html[data-layout=land] .pad .wide{font-size:max(12px,17*var(--p))}
   </div>
   <div class="touch-controls" id="touchControls" aria-label="タッチ操作">
     <div class="pad pad-r" id="padR">
-      <button data-k="ROTL" aria-label="左回転"><span class="pad-rotate-icon left" aria-hidden="true"></span></button>
+      <button data-k="ROTL" aria-label="左回転"><span class="pad-rotate-icon left" aria-hidden="true"><svg viewBox="0 0 48 48" width="100%" height="100%" fill="none" focusable="false"><path d="M21.57 10.21A14 14 0 1 0 34.72 15" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><path d="M30.86 10.4L39.19 12.55L31.53 18.97Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span></button>
       <button data-k="DROP" class="wide" aria-label="一気に落とす"><span class="drop-action" aria-hidden="true"><span class="drop-speed left"></span><span class="pad-triangle down"></span><span class="drop-speed right"></span></span></button>
-      <button data-k="ROTR" aria-label="右回転"><span class="pad-rotate-icon right" aria-hidden="true"></span></button>
+      <button data-k="ROTR" aria-label="右回転"><span class="pad-rotate-icon right" aria-hidden="true"><svg viewBox="0 0 48 48" width="100%" height="100%" fill="none" focusable="false"><path d="M21.57 10.21A14 14 0 1 0 34.72 15" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><path d="M30.86 10.4L39.19 12.55L31.53 18.97Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span></button>
     </div>
     <div class="pad pad-l" id="padL">
       <button data-k="L" aria-label="左"><span class="pad-triangle left" aria-hidden="true"></span></button>
@@ -4496,4 +4496,16 @@ table.sc.rk.rk-attack th:nth-child(5),table.sc.rk.rk-attack td:nth-child(5){widt
 @media(max-width:560px){
   .menu-logo-wrap{height:clamp(105px,30vw,150px);margin:-2px auto 6px;}
 }
+</style>
+
+<style id="rotate-icon-svg-fix">
+/* 回転アイコンはインラインSVGで描画。過去のCSS疑似要素による描画は無効化。 */
+.pad-rotate-icon::before,.pad-rotate-icon::after,
+html[data-layout] .pad-rotate-icon::before,html[data-layout] .pad-rotate-icon::after,
+html[data-layout=port][data-input=touch] .pad-rotate-icon::before,
+html[data-layout=port][data-input=touch] .pad-rotate-icon::after{display:none!important;content:none!important}
+.pad-rotate-icon{display:block;color:#c58aff;filter:drop-shadow(0 0 4px #b65cff99)}
+.pad-rotate-icon svg{display:block;width:100%;height:100%;overflow:visible}
+.pad-rotate-icon.left{transform:none!important}
+.pad-rotate-icon.right{transform:scaleX(-1)!important}
 </style>
