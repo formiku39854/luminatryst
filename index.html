@@ -189,7 +189,7 @@ button:focus-visible,#panel button:focus{outline:2px solid var(--yl);outline-off
 .logo{display:flex;gap:7px;margin:4px 0 14px;flex-wrap:wrap}
 .logo i{font-style:normal;font-weight:800;font-size:28px;width:48px;height:52px;display:grid;place-items:center;border-radius:5px;background:#0a0d14;border:2px solid var(--c);color:#fff;text-shadow:0 0 6px var(--c),0 0 14px var(--c);box-shadow:0 0 10px var(--c),inset 0 0 10px color-mix(in srgb,var(--c) 40%,transparent)}
 .lead{color:var(--dim)}
-.stages{display:grid;grid-template-columns:1fr;gap:6px;margin-top:10px}.pages+.pages{margin-top:6px}.dg{display:inline-block;width:.62em;text-align:center;font-style:normal}.panel .row.top{margin:12px 0 0}.crumb{margin:12px 0 0;font:700 13px "Seg157Extra2Black",monospace;letter-spacing:.12em;color:var(--dim)}.stg.up{border-style:dashed}.stg.up em{color:var(--dim);text-shadow:none}.stg.dir em{min-width:0}
+.stages{display:grid;grid-template-columns:1fr;gap:6px;margin-top:10px}.pages+.pages{margin-top:6px}.dg{display:inline-block;width:.62em;text-align:center;font-style:normal}.panel .row.top{margin:12px 0 0}.crumb{margin:12px 0 0;font:700 13px "M PLUS 1p",sans-serif;letter-spacing:.12em;color:var(--dim)}.stg.up{border-style:dashed}.stg.up em{color:var(--dim);text-shadow:none}.stg.dir em{min-width:0}
 .stg{border:1px solid #2ee6ff40;border-radius:4px;padding:8px 14px;text-align:left;background:#0b101a;color:var(--ink);min-height:46px;display:grid;grid-template-columns:auto 1fr auto;gap:0 14px;align-items:center;transition:box-shadow .15s,border-color .15s}
 .stg:hover{border-color:var(--cy);box-shadow:0 0 12px #2ee6ff55}
 .stg em{min-width:2.6em;font:700 19px/1 "Seg157Extra2Black",monospace;font-style:normal;color:var(--cy);text-shadow:0 0 8px var(--cy)}
@@ -438,7 +438,7 @@ table.sc td:last-child{text-align:right;font:700 16px "Seg157Extra2Black","M PLU
 .logo{display:flex;gap:7px;margin:4px 0 14px;flex-wrap:wrap}
 .logo i{font-style:normal;font-weight:800;font-size:28px;width:48px;height:52px;display:grid;place-items:center;border-radius:5px;background:#0a0d14;border:2px solid var(--c);color:#fff;text-shadow:0 0 6px var(--c),0 0 14px var(--c);box-shadow:0 0 10px var(--c),inset 0 0 10px color-mix(in srgb,var(--c) 40%,transparent)}
 .lead{color:var(--dim)}
-.stages{display:grid;grid-template-columns:1fr;gap:6px;margin-top:10px}.pages+.pages{margin-top:6px}.dg{display:inline-block;width:.62em;text-align:center;font-style:normal}.panel .row.top{margin:12px 0 0}.crumb{margin:12px 0 0;font:700 13px "Seg157Extra2Black",monospace;letter-spacing:.12em;color:var(--dim)}.stg.up{border-style:dashed}.stg.up em{color:var(--dim);text-shadow:none}.stg.dir em{min-width:0}
+.stages{display:grid;grid-template-columns:1fr;gap:6px;margin-top:10px}.pages+.pages{margin-top:6px}.dg{display:inline-block;width:.62em;text-align:center;font-style:normal}.panel .row.top{margin:12px 0 0}.crumb{margin:12px 0 0;font:700 13px "M PLUS 1p",sans-serif;letter-spacing:.12em;color:var(--dim)}.stg.up{border-style:dashed}.stg.up em{color:var(--dim);text-shadow:none}.stg.dir em{min-width:0}
 .stg{border:1px solid #2ee6ff40;border-radius:4px;padding:8px 14px;text-align:left;background:#0b101a;color:var(--ink);min-height:46px;display:grid;grid-template-columns:auto 1fr auto;gap:0 14px;align-items:center;transition:box-shadow .15s,border-color .15s}
 .stg:hover{border-color:var(--cy);box-shadow:0 0 12px #2ee6ff55}
 .stg em{min-width:2.6em;font:700 19px/1 "Seg157Extra2Black",monospace;font-style:normal;color:var(--cy);text-shadow:0 0 8px var(--cy)}
@@ -1847,8 +1847,8 @@ function normalizeFreeRecords(){
   selLv=capMetric(selLv,MAX_LEVEL);
 }
 normalizeFreeRecords();saveED();saveAT();
-// 最初から選べるスタートレベルは0〜50。51以上はプレイ中に到達したレベルまで解放する。
-const INITIAL_START_LEVEL_MAX=50;
+// 最初から選べるスタートレベルは0〜20。21以上はプレイ中に到達したレベルまで解放する。
+const INITIAL_START_LEVEL_MAX=20;
 const maxSelectableStartLevel=()=>Math.min(MAX_LEVEL,Math.max(INITIAL_START_LEVEL_MAX,ED.maxLv||0));
 selLv=Math.min(selLv,maxSelectableStartLevel());saveUI();
 const isFree=()=>mode==='endless'||mode==='attack';// 色だけが落ちてくるモード
@@ -3499,7 +3499,7 @@ function helpScreen(back){
     <li>レベルnになるには、そのゲームで色ブロックを通算n×20個消そう。途中のレベルから始めても同じだよ（レベル10で始めたら、220個目でレベル11になるよ）。</li>
     <li>落下間隔は、1段あたりレベル0で4.00秒。レベルが上がるほど指数関数的に速くなり、レベル50では0.0625秒になるよ。レベル51以降も速くなり続けるよ。</li>
     <li>ブロックが消えるたびに、（8＋消えた個数＋レベル）×消えた個数×連鎖数の得点が入るよ。レベルが上がると、落下速度も得点計算も変わるよ。</li>
-    <li>スタートレベルは最初は0〜50から選べるよ。プレイ中に51以上へ到達すると、そのレベルまで選べるようになるよ。</li></ul>
+    <li>スタートレベルは最初は0〜20から選べるよ。プレイ中に21以上へ到達すると、そのレベルまで選べるようになるよ。</li></ul>
     <h3>スコアアタック</h3>
     <ul><li>エンドレスと同じルールで、制限時間は3分だよ。落下速度と得点計算はレベル0のまま変わらないよ。</li>
     <li>3分間ゲームオーバーにならずに遊びきると記録になるよ。途中でラインより上に置くと失格だよ。</li>
@@ -3627,7 +3627,7 @@ function dataDeleteScreen(message=''){
     </section>
     <section class="data-delete-item">
       <h3>エンドレス</h3>
-      <p>ハイスコア・自己ベスト・ランキングと、到達して解放したスタートレベルを削除するよ。今の最高スコアは${String(endlessScore)}点。削除後はLv0〜50から選べるようになるよ。</p>
+      <p>ハイスコア・自己ベスト・ランキングと、到達して解放したスタートレベルを削除するよ。今の最高スコアは${String(endlessScore)}点。削除後はLv0〜20から選べるようになるよ。</p>
       <button class="btn" data-act="delete-endless" data-confirm="1">エンドレスの記録と解放状況を削除</button>
     </section>
     <section class="data-delete-item">
@@ -3645,7 +3645,7 @@ function deleteEndlessRecords(){
   ED.maxLv=0;
   selLv=Math.min(selLv,INITIAL_START_LEVEL_MAX);
   saveED();saveUI();
-  dataDeleteScreen('エンドレスの記録とスタートレベルの解放状況をリセットしたよ。Lv0〜50から選べるようになったよ。');
+  dataDeleteScreen('エンドレスの記録とスタートレベルの解放状況をリセットしたよ。Lv0〜20から選べるようになったよ。');
 }
 function deleteAttackRecords(){AT.best={score:0,chain:0,cleared:0};AT.runs=[];saveAT();dataDeleteScreen('スコアアタックのハイスコアとランキングを削除したよ。')}
 
@@ -3793,7 +3793,8 @@ const sfx={
   // Rapid DAS movement still moves every frame-step; only the repeated click is rate-limited.
   move:()=>{const now=performance.now();if(now-lastMoveSfxAt<90)return;lastMoveSfxAt=now;beep(520,.03,'square',.015)},
   rot:()=>beep(780,.05,'triangle',.05),land:()=>beep(170,.09,'sine',.12,80),
-  clear:n=>{const f=440*2**((Math.min(n,8)-1)*2/12);[0,4,7].forEach((s,i)=>beep(f*2**(s/12),.14,'triangle',.07,0,i*.05))},
+  // 連鎖ごとに2半音ずつ上げ、20連鎖で上限。21連鎖以降は20連鎖と同じ音。
+  clear:n=>{const f=440*2**((Math.min(n,20)-1)*2/12);[0,4,7].forEach((s,i)=>beep(f*2**(s/12),.14,'triangle',.07,0,i*.05))},
   crack:()=>{const now=performance.now();if(now-lastCrackSfxAt<65)return;lastCrackSfxAt=now;beep(120,.16,'sawtooth',.05,55)},
   fuse:()=>{beep(920,.045,'square',.035,620);beep(1080,.045,'square',.03,760,0.12)},boom:()=>beep(90,.4,'sawtooth',.12,30),
   fanfare:()=>[0,4,7,12,16].forEach((s,i)=>beep(523*2**(s/12),.22,'triangle',.08,0,i*.1)),
