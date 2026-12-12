@@ -1706,7 +1706,9 @@ const cv=$('cv'),ctx=cv.getContext('2d'),nx=$('nx'),nctx=nx.getContext('2d');
 const ov=$('ov'),panel=$('panel');
 let dpr=1,renderScaleX=1,renderScaleY=1,tiles={};
 let mode='stage',tMode='stage',lvStart=0,level=0,cleared=0,selLv=0,bgC=null;
-try{const u=JSON.parse(localStorage.getItem('luminousflux.ui')||'{}');if(u.mode==='endless'||u.mode==='stage'||u.mode==='attack')tMode=u.mode;if(u.lv>=0)selLv=u.lv|0}catch(e){}
+// Webページを新しく開いたときの初期選択は常にコンテスト。
+// 保存済みのスタートレベルだけは引き継ぎ、前回選択したモードでは起動しない。
+try{const u=JSON.parse(localStorage.getItem('luminousflux.ui')||'{}');if(u.lv>=0)selLv=u.lv|0}catch(e){}
 const saveUI=()=>{try{localStorage.setItem('luminousflux.ui',JSON.stringify({mode:tMode,lv:selLv}))}catch(e){}};
 let ED={runs:[],best:{score:0,chain:0,cleared:0,level:0},maxLv:0};try{const o=JSON.parse(localStorage.getItem('luminousflux-endless-v1')||'null');if(o&&o.best)ED=o}catch(e){}
 function saveED(){try{localStorage.setItem('luminousflux-endless-v1',JSON.stringify(ED))}catch(e){}}
