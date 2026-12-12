@@ -736,7 +736,7 @@ html[data-layout=land] .pad .wide{font-size:max(12px,17*var(--p))}
           <button class="btn" data-act="sound" id="bSnd">音 ON</button>
           <button class="btn" data-act="fs" id="bFs">全画面表示</button>
           <button class="btn" data-act="title" id="bMenuReady">メニューへ戻る</button>
-          <label class="vol"><span>音量</span><input type="range" id="vol" min="0" max="100" step="5" value="50" aria-label="音量"><b id="volV">50</b></label>
+          <label class="vol"><span>音量</span><input type="range" id="vol" min="0" max="100" step="5" value="20" aria-label="音量"><b id="volV">20</b></label>
         </div>
         <div class="card keys-card keys" aria-label="PCのキー操作">
           <span><kbd>Enter</kbd> スタート</span>
@@ -753,10 +753,10 @@ html[data-layout=land] .pad .wide{font-size:max(12px,17*var(--p))}
   <div class="touch-controls" id="touchControls" aria-label="タッチ操作">
     <div class="pad pad-r" id="padR">
       <button data-k="ROTL" aria-label="左回転"><span class="pad-rotate-icon left" aria-hidden="true"><svg viewBox="0 0 48 48" width="100%" height="100%" fill="none" focusable="false"><path d="M25 38A14 14 0 0 1 25 10" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M39 10L24 1L24 19Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></button>
-      <button data-k="DROP" class="wide" aria-label="一気に落とす"><span class="drop-action" aria-hidden="true"><span class="drop-speed left"></span><span class="pad-triangle down"></span><span class="drop-speed right"></span></span></button>
       <button data-k="ROTR" aria-label="右回転"><span class="pad-rotate-icon right" aria-hidden="true"><svg viewBox="0 0 48 48" width="100%" height="100%" fill="none" focusable="false"><path d="M25 38A14 14 0 0 1 25 10" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M39 10L24 1L24 19Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></button>
     </div>
     <div class="pad pad-l" id="padL">
+      <button data-k="DROP" class="wide" aria-label="一気に落とす"><span class="hard-drop-icon" aria-hidden="true"><svg viewBox="0 0 48 48" width="100%" height="100%" fill="none" focusable="false"><path d="M10 6L24 19L38 6M10 24L24 37L38 24" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
       <button data-k="L" aria-label="左"><span class="pad-triangle left" aria-hidden="true"></span></button>
       <button data-k="D" class="wide" aria-label="早く落とす"><span class="pad-triangle down" aria-hidden="true"></span></button>
       <button data-k="R" aria-label="右"><span class="pad-triangle right" aria-hidden="true"></span></button>
@@ -1691,7 +1691,107 @@ const STAGES=[
  {"id":"0897","name":"最終配線","map":["^..B...>V","#########","<..B...^>","#########"]},
  {"id":"0898","name":"光と影の協奏","map":["...L.....","..!..!...","#########","..R...R.."],"ext":{"excl":["a","b"],"ghosts":{"a":[".........","..###....","..#L#....","..###...."],"b":[".........","......###","......#B#","......###"]},"rain":["D","U"]}},
  {"id":"0899","name":"九百目前","map":["..N...N..","..G...G..",".##B#B##.","..R...R..","#########"],"ext":{"rain":["DL","DR"]}},
- {"id":"0900","name":"千里の門","map":["..N...N..",".XX...XX.",".XX...XX.","##T.H.T##","..!..!...","..R...R..","#########"],"ext":{"excl":["a","b"],"ghosts":{"a":[".........","..QQ.....","..QQ.....","...G....."],"b":[".........",".....WW..",".....WW..","......B.."]},"count":[5,5],"rain":["DL","DR"],"frozen":[".........",".........",".........","..*...*..",".........",".........","........."]}}
+ {"id":"0900","name":"千里の門","map":["..N...N..",".XX...XX.",".XX...XX.","##T.H.T##","..!..!...","..R...R..","#########"],"ext":{"excl":["a","b"],"ghosts":{"a":[".........","..QQ.....","..QQ.....","...G....."],"b":[".........",".....WW..",".....WW..","......B.."]},"count":[5,5],"rain":["DL","DR"],"frozen":[".........",".........",".........","..*...*..",".........",".........","........."]}},
+ {"id":"0901","name":"ずれた双塔","map":["..#...#..",".##...##.","..#B.B#..","###...###","#########"]},
+ {"id":"0902","name":"片翼の回廊","map":["F.......F","F.#####..","F...#....","F.###.##.","#########"]},
+ {"id":"0903","name":"沈む渡り板","map":["..H...H..",".##...##.","...#.#...","..#####..","#########"]},
+ {"id":"0904","name":"三日月の抜け道","map":["...###...","..#...#..",".#..B..#.","..#####..","#########"]},
+ {"id":"0905","name":"支点の反転","map":["F.......F","F.##.##.F","F...B...F","F.#####.F","FFFFFFFFF"]},
+ {"id":"0906","name":"片寄る天秤","map":["..#...#..",".##...##.","...B.B...","..#####..","#########"]},
+ {"id":"0907","name":"階段の裏側","map":[".....#...","....##...","...###...","..####...",".#####...","#########"]},
+ {"id":"0908","name":"二重の踊り場","map":["F.......F","F.#####.F","F.#...#.F","F.#B.B#.F","FFFFFFFFF"]},
+ {"id":"0909","name":"狭間の三角","map":["....#....","...###...","..#...#..",".##B.B##.","#########"]},
+ {"id":"0910","name":"十字の余白","map":["....#....","....#....","##..B..##","....#....","#########"]},
+ {"id":"0911","name":"導火線の二股","map":["B..#...B.","#########","..B...B..",".##...##.","#########"]},
+ {"id":"0912","name":"逆向きの火花","map":["<..###..>","#########","..B...B..","#########"]},
+ {"id":"0913","name":"火薬庫の鍵","map":["....N....","..B###B..",".##...##.","..B...B..","#########"]},
+ {"id":"0914","name":"遮られた連鎖","map":["..B...B..",".F#...#F.","..N...N..","#########"]},
+ {"id":"0915","name":"火線の折り返し","map":["...>.....","..###....",".B...B...","....###..",".....<...","#########"]},
+ {"id":"0916","name":"三つ目の導火線","map":["B...B...B","#########","...N.....","..#####..","#########"]},
+ {"id":"0917","name":"火口の番人","map":["..H...H..",".##B#B##.","....N....","#########"]},
+ {"id":"0918","name":"火花の門番","map":["..^...V..","..#...#..",".B.....B.","#########"]},
+ {"id":"0919","name":"最後の火種","map":["....N....","#########","B..###..B","...B.B...","#########"]},
+ {"id":"0920","name":"燃え残る橋","map":["B.......B","#########","..F...F..","..N...N..","#########"]},
+ {"id":"0921","name":"虹の分水嶺","map":["..R...R..",".##...##.","...L.L...","#########"],"ext":{"rain":["DL","UR"]}},
+ {"id":"0922","name":"光源の盲点","map":["L...#....","#########","....p....","..#####..","r........"]},
+ {"id":"0923","name":"七色の片道","map":["..R......","..#......",".#.......","#########","......R..","......#.."],"ext":{"rain":["D","U"]}},
+ {"id":"0924","name":"交差する光路","map":["L..#...L.",".p.r#o.y.","..g.c.b..",".v.....v.","#########"]},
+ {"id":"0925","name":"虹の二重門","map":["..R...R..",".##...##.","..R...R..","#########"],"ext":{"rain":["D","U","D","U"]}},
+ {"id":"0926","name":"色を結ぶ橋","map":["..p...b..",".##...##.","..R...R..","#########"],"ext":{"rain":["LR","LR"]}},
+ {"id":"0927","name":"光の届かぬ棚","map":["L........","#########","..#...#..","p.p.p.p.p","#########","r.r.r.r.r"]},
+ {"id":"0928","name":"虹の裏通り","map":["....R....","..#####..","R.......R","..#####..","....R....","#########"],"ext":{"rain":["D","LR","U","LR"]}},
+ {"id":"0929","name":"七色の落とし穴","map":["p..r.o..y","..g.c.b..","...vRv...",".#.....#.","#########"],"ext":{"rain":["DL"]}},
+ {"id":"0930","name":"光輪の中心","map":["....L....","..R...R..",".##...##.","..R...R..","#########"],"ext":{"rain":["D","D","U","U"]}},
+ {"id":"0931","name":"時限の二段棚","map":["T.......T","#########","..T...T..","#########"],"ext":{"count":[3,8,5,4]}},
+ {"id":"0932","name":"解凍の順番","map":["....B....",".##...##.","..#...#..","..#####..","....L....","#########"],"ext":{"frozen":["....*....",".........",".........",".........","....*....","........."]}},
+ {"id":"0933","name":"零下の分岐点","map":["F.......F","F..R.R..F","F.#####.F","FFFFFFFFF"],"ext":{"rain":["DL","DR"],"frozen":[".........","..*...*..",".........","........."]}},
+ {"id":"0934","name":"秒針の迷路","map":["T#..#..#T","#########","..#T#....","#########"],"ext":{"count":[2,6,4]}},
+ {"id":"0935","name":"凍結した火薬","map":["....N....","..#####..","...B.B...","#########"],"ext":{"frozen":[".........",".........","....*....","........."]}},
+ {"id":"0936","name":"福引きの裏口","map":["F.......F","F.S...S.F","F.#####.F","FFFFFFFFF"],"ext":{"slot":[["B","N","R","G"],["L","T","H","F"]]}},
+ {"id":"0937","name":"当たりの連鎖","map":["...S.S...","#########",".S.....S.","#########"],"ext":{"slot":[["B","L","N"],["R","G","T"],["H","F","B"],["B","L","N","R"]]}},
+ {"id":"0938","name":"氷の封蝋","map":["G.......G",".##...##.","....T....","#########"],"ext":{"count":[7],"frozen":[".........",".........","....*....","........."]}},
+ {"id":"0939","name":"春を待つ導火線","map":["L...T...L","..R...R..",".##B#B##.","..#####..","#########"],"ext":{"count":[4],"rain":["DL","DR"],"frozen":[".........",".........",".........","..*...*..","........."]}},
+ {"id":"0940","name":"時を止める門","map":["F.......F","F..T.T..F","F.#####.F","FFFFFFFFF"],"ext":{"count":[3,9]}},
+ {"id":"0941","name":"見えない支柱","map":["....!....","..#####..","#########"],"ext":{"ghosts":{"a":[".........","...F.F...","...###...","...B.B..."]}}},
+ {"id":"0942","name":"影の二重底","map":["F.......F","F..#.!..F","F.#####.F","FFFFFFFFF"],"ext":{"ghosts":{"a":[".........","..OO.....","..OO.....","........."]}}},
+ {"id":"0943","name":"空洞の番人","map":["..!..!...","..#####..","#########","...#.#...","#########"],"ext":{"excl":["a","b"],"ghosts":{"a":[".........","..###....","..#B#....","..###...."],"b":[".........",".....HH..",".....HH.."]}}},
+ {"id":"0944","name":"消えた橋脚","map":[".........",".##...##.","..#...#..","..#!..#..",".#######.","#########"],"ext":{"ghosts":{"a":[".........",".F.....F.",".F.###.F.","...B.B..."]}}},
+ {"id":"0945","name":"影絵の金庫","map":["F.......F","F.#####.F","F..!....F","FFFFFFFFF"],"ext":{"ghosts":{"a":[".........","..WW.....","..WW.....","........."]}}},
+ {"id":"0946","name":"封印の三角形","map":["..!..!...","#########","....!....","#########"],"ext":{"excl":["a","b","c"],"ghosts":{"a":[".........","..###....","..#.#....","..###...."],"b":[".........","......GG.","......GG."],"c":[".........","...BBB...","#########"]}}},
+ {"id":"0947","name":"裏側の階段","map":["F.......F","F..###..F","F..!....F","F.......F","FFFFFFFFF"],"ext":{"ghosts":{"a":[".........","...R.....","...###...","........."]}}},
+ {"id":"0948","name":"気配の交差点","map":["...!...!.","..#####..","#########"],"ext":{"excl":["a","b"],"ghosts":{"a":[".........","..KK.....","..KK....."],"b":[".........",".....XX..",".....XX.."]}}},
+ {"id":"0949","name":"透明な防波堤","map":["!.......!","..#####..","#########","...!.....","#########"],"ext":{"excl":["a","b","c"],"ghosts":{"a":[".........","..HHH....","..###...."],"b":[".........","......BBB"],"c":[".........","...F.F..."]}}},
+ {"id":"0950","name":"影の大広間","map":["F.......F","F.##...#F","F..!....F","F#######F","FFFFFFFFF"],"ext":{"ghosts":{"a":[".........","..QQ.....","..QQ.....","........."],"b":[".........",".....WW..",".....WW..","........."]}}},
+ {"id":"0951","name":"席替えの夜","map":["F.......F","F.p...b.F","F#######F","FFFFFFFFF"],"ext":{"swap":[[2,1],[6,1]]}},
+ {"id":"0952","name":"左右反転の札","map":["F.r...b.F","F.#####.F","F.......F","FFFFFFFFF"],"ext":{"swap":[[2,0],[6,0]]}},
+ {"id":"0953","name":"橋を渡す交換","map":["F.......F","F.#...#.F","..H###B..","F.......F","#########"],"ext":{"swap":[[1,1],[7,1]]}},
+ {"id":"0954","name":"転位する火種","map":["F..B.N..F","F.##.##.F","F.......F","FFFFFFFFF"],"ext":{"swap":[[3,0],[5,0]]}},
+ {"id":"0955","name":"交差する搬入口","map":["....B....",".#F...F#.","..p...b..",".#######.","#########"],"ext":{"swap":[[2,2],[6,2]]}},
+ {"id":"0956","name":"交換式の階段","map":["F.......F","Fb#####pF","F..#...#F","FFFFFFFFF"],"ext":{"swap":[[1,1],[7,1]]}},
+ {"id":"0957","name":"空席の導火線","map":["...r.F...","##..#..##","..#...#..","#########"],"ext":{"swap":[[2,0],[6,0]]}},
+ {"id":"0958","name":"転送される壁","map":["N........","#########","..#...#..","#...B...#","#########"],"ext":{"swap":[[0,0],[4,3]]}},
+ {"id":"0959","name":"二つの出口","map":["F.......F","F..p.b..F","F.#####.F","FFFFFFFFF"],"ext":{"swap":[[3,1],[5,1]]}},
+ {"id":"0960","name":"交換の盲点","map":["..y.....b","#########","...###...","#########"],"ext":{"swap":[[2,0],[6,0]]}},
+ {"id":"0961","name":"巨石の片脚","map":["....OO...","....OO...","..##..##.","#########","#########"]},
+ {"id":"0962","name":"硬岩の渡り廊下","map":["...KK....","...KK....","#########","..##..##.","....KK...","....KK...","#########"]},
+ {"id":"0963","name":"硝子の格子戸","map":["G..G..G..",".G..G..G.","..G..G..G","#########"]},
+ {"id":"0964","name":"二枚鏡の間","map":["..QQ.....","..QQ.....","F.......F","F..###..F","FFFFFFFFF"]},
+ {"id":"0965","name":"重なる巨影","map":["....WW...","....WW...","..HHH....",".#######.","#########"]},
+ {"id":"0966","name":"核の二重奏","map":["...11....","...11....",".22...33.",".22...33.","....44...","....44...","#########"]},
+ {"id":"0967","name":"目覚める巨人","map":["...XX....","...XX....","..B...B..",".##...##.","#########"]},
+ {"id":"0968","name":"四角い残照","map":["....55...","....55...","L.......L","..#####..","#########"]},
+ {"id":"0969","name":"積み直す塔","map":[".OO...KK.",".OO...KK.","...HHH...","##.....##","#########"]},
+ {"id":"0970","name":"八面体の影","map":["..OO..KK.","..OO..KK.","....XX...","....XX...","..#...#..","#########"]},
+ {"id":"0971","name":"凍土の爆心","map":["...N.....","#########","..B...B..","..###....","#########"],"ext":{"frozen":[".........",".........","....*....",".........","........."]}},
+ {"id":"0972","name":"虹色の爆風","map":["..R...R..",".##...##.","..N...N..","#########"],"ext":{"rain":["DL","UR"]}},
+ {"id":"0973","name":"時限式ニトロ","map":["....N....","..T...T..",".#####...","#########"],"ext":{"count":[4,7]}},
+ {"id":"0974","name":"光源と導火線","map":["L...B...L","#########","..N...N..","#########"]},
+ {"id":"0975","name":"影からの着火","map":["..!..!...","#########","..B...B..","#########"],"ext":{"excl":["a","b"],"ghosts":{"a":[".........","..###....","..#N#....","..###...."],"b":[".........",".....B...",".....###."]}}},
+ {"id":"0976","name":"硝子越しの炎","map":["G.......G",".##...##.","....N....","#########"]},
+ {"id":"0977","name":"交互点火","map":["B...N...B","#########","...B.B...","#########"]},
+ {"id":"0978","name":"逆流する火花","map":["<..###..>","#########","..N...N..","#########"]},
+ {"id":"0979","name":"爆心の回廊","map":["....N....","..#...#..",".#######.","..#...#..","....B....","#########"]},
+ {"id":"0980","name":"最後の燃料庫","map":["..N......","#########","....B....","..L...L..",".##...##.","#########"]},
+ {"id":"0981","name":"氷結した虹門","map":["..R...R..",".##...##.","..B...B..","#########"],"ext":{"rain":["DL","DR"],"frozen":[".........",".........","..*...*..","........."]}},
+ {"id":"0982","name":"影の時限扉","map":["F.......F","F..!....F","F.##.##.F","FFFFFFFFF"],"ext":{"ghosts":{"a":[".........","..T...T..","........."]}}},
+ {"id":"0983","name":"交換する光路","map":["L.......L",".p.....b.","#########","..R...R..","#########"],"ext":{"swap":[[1,1],[7,1]],"rain":["D","U"]}},
+ {"id":"0984","name":"硝子の二重封印","map":["G.......G","..!..!...","#########"],"ext":{"excl":["a","b"],"ghosts":{"a":[".........","..GG.....","..GG....."],"b":[".........",".....GG..",".....GG.."]}}},
+ {"id":"0985","name":"時を刻む影","map":["T..!...T.","#########","..N...N..","#########"],"ext":{"count":[3,8],"excl":["a"],"ghosts":{"a":[".........","...B.....","...###..."]}}},
+ {"id":"0986","name":"凍れる交換所","map":["F.......F","F.p...b.F","F.###.#.F","F.......F","FFFFFFFFF"],"ext":{"swap":[[2,1],[6,1]],"frozen":[".........",".........","..*...*..",".........","........."]}},
+ {"id":"0987","name":"光を待つ爆弾","map":["L...N...L","#########","..R...R..","#########"],"ext":{"rain":["DL","DR"]}},
+ {"id":"0988","name":"福引きの避難路","map":["F.......F","F..S....F","F.#####.F","F.......F","FFFFFFFFF"],"ext":{"slot":[["B","N","R","G"]],"frozen":[".........",".........","....*....",".........","........."]}},
+ {"id":"0989","name":"三重の落とし戸","map":["T..!....T","#########","..R...R..","#########"],"ext":{"count":[4,6],"excl":["a"],"ghosts":{"a":[".........","..###....","..#B#....","..###...."]},"rain":["DL","DR"]}},
+ {"id":"0990","name":"千手の回路","map":["L...!...L",".p.r.o.y.","..g.c.b..",".v.....v.","#########"],"ext":{"excl":["a"],"ghosts":{"a":[".........","..N...N..","...###..."]}}},
+ {"id":"0991","name":"九百九十一の門","map":["..N...N..",".##...##.","..R...R..","#########"],"ext":{"rain":["DL","UR"]}},
+ {"id":"0992","name":"螺旋の秒針","map":["..B...B..",".##...##.","...T.T...","#########"],"ext":{"count":[3,7]}},
+ {"id":"0993","name":"千鳥の封印","map":["!...!...!","#########","..F...F..","#########"],"ext":{"excl":["a","b","c"],"ghosts":{"a":[".........","..###....","...#.#...","...###..."],"b":[".........","...GG....","...GG...."],"c":[".........","...BBB...","#########"]}}},
+ {"id":"0994","name":"百年凍土","map":["..L...L..","..T...T..",".R#####R.","...B.B...","#########"],"ext":{"count":[5,8],"rain":["DL","DR"],"frozen":[".........",".........",".........","..*...*..","........."]}},
+ {"id":"0995","name":"千の残響","map":[".p.r.o..y","..g.c.b..","...vRv...","..#...#..","#########"],"ext":{"rain":["DL"]}},
+ {"id":"0996","name":"鏡像の審判","map":["F.......F","F..B.N..F","F.##.##.F","F.......F","FFFFFFFFF"],"ext":{"swap":[[3,1],[5,1]]}},
+ {"id":"0997","name":"終端の導火線","map":["^..B...>V","#########","<..N...^>","#########"]},
+ {"id":"0998","name":"光と影の千重奏","map":["L..#.....","..!..!...","#########","...R.R...","#########"],"ext":{"excl":["a","b"],"ghosts":{"a":[".........","..###....","..#L#....","..###...."],"b":[".........","......###","......#N#","......###"]},"rain":["D","U"]}},
+ {"id":"0999","name":"千へ至る階段","map":["..N...N..","..G...G..",".#B#.#B#.","..R...R..","#########"],"ext":{"rain":["DL","DR"]}},
+ {"id":"1000","name":"千の星門","map":["..N...N..",".XX...XX.","##T.H.T##","..!..!...","..R...R..","#########"],"ext":{"excl":["a","b"],"ghosts":{"a":[".........","..QQ.....","..QQ.....","...G....."],"b":[".........",".....WW..",".....WW..","......B.."]},"count":[4,7],"rain":["DL","DR"],"frozen":[".........",".........",".........","..*...*..",".........","........."]}}
 ];
 const START_STOCK=100,MAX_STOCK=999;
 const MAX_SCORE=99_999_999,MAX_BLOCKS=99_999,MAX_LEVEL=999,MAX_CHAIN=999;
@@ -2135,7 +2235,19 @@ const countColor=()=>grid.reduce((n,r)=>n+r.filter(isMatch).length,0);
 const aboveLine=()=>{for(let y=LINE;y<H;y++)if(grid[y].some(isMatch))return true;return false};
 
 /* ---------- piece ---------- */
-const randPiece=()=>[0,0].map(()=>1+Math.floor(Math.random()*8));
+let colorBag=[],colorBagIndex=0,firstColorPending=true;
+function shuffleColorBag(){
+  const bag=[1,2,3,4,5,6,7,8];
+  for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}
+  return bag;
+}
+function resetColorSequence(){colorBag=[];colorBagIndex=0;firstColorPending=true}
+function nextBlockColor(){
+  if(firstColorPending){firstColorPending=false;return 1+Math.floor(Math.random()*8)}
+  if(colorBagIndex>=colorBag.length){colorBag=shuffleColorBag();colorBagIndex=0}
+  return colorBag[colorBagIndex++];
+}
+const randPiece=()=>[nextBlockColor(),nextBlockColor()];
 function cells(p){const dx=DX[p.o],dy=DY[p.o];return[{x:p.x+dx,y:p.y+dy,c:p.c[0]},{x:p.x,y:p.y,c:p.c[1]}]}
 const fits=p=>cells(p).every(q=>q.x>=0&&q.x<W&&q.y>=0&&q.y<H&&!grid[q.y][q.x]);
 function grounded(){return !fits({...piece,y:piece.y-1})}
@@ -2180,16 +2292,16 @@ function markSeen(){const n=SEEN.size;
   if(SEEN.size!==n)try{localStorage.setItem('luminousflux.seen',JSON.stringify([...SEEN]))}catch(e){}}
 function startStage(i){
   mode='stage';setStage(i);armNitro=true;score=0;stock=START_STOCK;moveClr=0;chain=0;maxChain=0;popups=[];parts=[];banner=null;flash=blast=ignition=bombChain=null;bonusTransfers=[];swapFx=null;stageClearPending=false;exclFx=[];
-  queue=[randPiece(),randPiece(),randPiece()];hideOv();document.querySelector(".board").classList.remove("is-paused");piece=null;phase='ready';readyT=0;buildBg();drawNext();hud();markSeen();
+  resetColorSequence();queue=[randPiece(),randPiece(),randPiece()];hideOv();document.querySelector(".board").classList.remove("is-paused");piece=null;phase='ready';readyT=0;buildBg();drawNext();hud();markSeen();
 }
 function startEndless(L){
   L=Math.min(capMetric(L,MAX_LEVEL),maxSelectableStartLevel());
   mode='endless';lvStart=level=L;cleared=0;grid=newGrid();meta=newMeta();phantoms=[];swapHoles=null;armNitro=false;score=0;moveClr=0;chain=0;maxChain=0;popups=[];parts=[];banner=null;flash=blast=ignition=bombChain=null;bonusTransfers=[];swapFx=null;stageClearPending=false;exclFx=[];
-  queue=[randPiece(),randPiece(),randPiece()];hideOv();document.querySelector(".board").classList.remove("is-paused");piece=null;phase='ready';buildBg();drawNext();hud();
+  resetColorSequence();queue=[randPiece(),randPiece(),randPiece()];hideOv();document.querySelector(".board").classList.remove("is-paused");piece=null;phase='ready';buildBg();drawNext();hud();
 }
 function startAttack(){
   mode='attack';lvStart=0;level=0;cleared=0;grid=newGrid();meta=newMeta();phantoms=[];swapHoles=null;armNitro=false;score=0;moveClr=0;chain=0;maxChain=0;popups=[];parts=[];banner=null;flash=blast=ignition=bombChain=null;bonusTransfers=[];swapFx=null;stageClearPending=false;exclFx=[];
-  attackT=0;attackUp=false;lastSec=-1;queue=[randPiece(),randPiece(),randPiece()];hideOv();document.querySelector(".board").classList.remove("is-paused");piece=null;phase='ready';buildBg();drawNext();hud();
+  attackT=0;attackUp=false;lastSec=-1;resetColorSequence();queue=[randPiece(),randPiece(),randPiece()];hideOv();document.querySelector(".board").classList.remove("is-paused");piece=null;phase='ready';buildBg();drawNext();hud();
 }
 function goStage(){if(phase!=='ready')return;sfx.rot();if(mode==='stage'){phase='preview';readyT=0}else spawn()}
 function spawn(){
@@ -2995,7 +3107,7 @@ function fitModeLabels(){
     }
   });
 }
-function showOv(h,focusSelector=null){panel.innerHTML=h;panel.scrollTop=0;panel.scrollLeft=0;ov.scrollTop=0;ov.classList.add('on');const preferred=focusSelector?panel.querySelector(focusSelector):null;const b=preferred||panel.querySelector('.btn.main,.stg');if(b)b.focus({preventScroll:true});requestAnimationFrame(fitModeLabels)}
+function showOv(h,focusSelector=null,restoreScroll=null){panel.innerHTML=h;const restore=()=>{if(!restoreScroll)return;panel.scrollTop=restoreScroll.panelTop;panel.scrollLeft=restoreScroll.panelLeft;ov.scrollTop=restoreScroll.ovTop;ov.scrollLeft=restoreScroll.ovLeft;window.scrollTo(restoreScroll.windowLeft,restoreScroll.windowTop)};if(restoreScroll)restore();else{panel.scrollTop=0;panel.scrollLeft=0;ov.scrollTop=0;ov.scrollLeft=0}ov.classList.add('on');const preferred=focusSelector?panel.querySelector(focusSelector):null;const b=preferred||panel.querySelector('.btn.main,.stg');if(b)b.focus({preventScroll:true});requestAnimationFrame(()=>{restore();fitModeLabels();if(restoreScroll)requestAnimationFrame(restore)})}
 function hideOv(){ov.classList.remove('on')}
 const mono=t=>t;
 const fsLabel=()=>document.fullscreenElement?'全画面を終了':'全画面表示';
@@ -3037,7 +3149,7 @@ function paintMetalScrew(g,x,y,r){
   g.save();g.fillStyle='#080c12';g.strokeStyle='#aeb8c5';g.lineWidth=.8;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();g.stroke();
   g.strokeStyle='#dce4ed';g.lineWidth=.65;g.beginPath();g.moveTo(x-r*.48,y+r*.48);g.lineTo(x+r*.48,y-r*.48);g.stroke();g.restore();
 }
-function titleScreen(page,focusSelector=null){selLv=Math.min(capMetric(selLv,MAX_LEVEL),maxSelectableStartLevel());saveUI();document.querySelector(".board").classList.remove("is-paused");
+function titleScreen(page,focusSelector=null,preserveMenuScroll=false){const menuScroll=preserveMenuScroll?{panelTop:panel.scrollTop,panelLeft:panel.scrollLeft,ovTop:ov.scrollTop,ovLeft:ov.scrollLeft,windowLeft:window.scrollX,windowTop:window.scrollY}:null;selLv=Math.min(capMetric(selLv,MAX_LEVEL),maxSelectableStartLevel());saveUI();document.querySelector(".board").classList.remove("is-paused");
   if(page!=null)selPage=page;else if(selPage<0){selSize=20;let f=STAGES.findIndex(st=>!best[st.id]);selPage=Math.floor((f<0?0:f)/20)}
   phase='title';piece=null;queue=[];flash=blast=ignition=bombChain=null;drawNext();score=0;maxChain=0;
   mode=tMode;if(mode==='attack'){grid=newGrid();meta=newMeta();level=0;cleared=0;attackT=0}else if(mode==='endless'){grid=newGrid();meta=newMeta();level=selLv;cleared=0}else{setStage(stageIdx);stock=START_STOCK}
@@ -3072,7 +3184,7 @@ function titleScreen(page,focusSelector=null){selLv=Math.min(capMetric(selLv,MAX
   <div class="bests bests-attack"><div><i>SCORE</i><b>${String(B.score)}</b></div><div><i>CHAIN</i><b>${B.chain}</b></div><div><i>BLOCK</i><b>${String(B.cleared)}</b></div></div>
   <h3 class="record-section-heading">ランキング</h3>
   ${AT.runs.length?`<div class="ranking-table-wrap"><table class="sc rk rk-attack"><tr><th>#</th><th>スコア</th><th>連鎖</th><th>消去</th><th>日付</th></tr>${AT.runs.slice(0,10).map((r,i)=>`<tr><td>${i+1}</td><td>${String(r.score)}</td><td>${r.chain}</td><td>${String(r.cleared)}</td><td>${fmt(r.date)}</td></tr>`).join('')}</table></div>`:'<p class="note">まだ記録はないよ。</p>'}`}
-  showOv(`${logo}<div class="row top"><button class="btn" data-act="help">遊び方</button><button class="btn" data-act="zukan">ブロック図鑑</button><button class="btn" data-act="manage">データ管理</button>${TOUCH||!document.documentElement.requestFullscreen?'':`<button class="btn" data-act="fs">${fsLabel()}</button>`}</div>${modes}${body}`,focusSelector);const f1=panel.querySelector('.stg:not(.up)');if(f1&&!focusSelector)f1.focus({preventScroll:true});
+  showOv(`${logo}<div class="row top"><button class="btn" data-act="help">遊び方</button><button class="btn" data-act="zukan">ブロック図鑑</button><button class="btn" data-act="manage">データ管理</button>${TOUCH||!document.documentElement.requestFullscreen?'':`<button class="btn" data-act="fs">${fsLabel()}</button>`}</div>${modes}${body}`,focusSelector,menuScroll);const f1=panel.querySelector('.stg:not(.up)');if(f1&&!focusSelector)f1.focus({preventScroll:true});
 }
 function drawHelpScenes(){
   if(!tiles[1])return;
@@ -3217,7 +3329,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   if(b.dataset.confirm&&!b.dataset.armed){b.dataset.armed='1';b.textContent='もう一度押すと'+b.textContent;b.classList.add('main');return}
   if(a==='start')startStage(+b.dataset.i);
   else if(a==='mode'){tMode=b.dataset.m;titleScreen()}
-  else if(a==='lv'){selLv=Math.max(0,Math.min(maxSelectableStartLevel(),selLv+ +b.dataset.d));titleScreen(undefined,`[data-act="lv"][data-d="${b.dataset.d}"]`)}
+  else if(a==='lv'){selLv=Math.max(0,Math.min(maxSelectableStartLevel(),selLv+ +b.dataset.d));titleScreen(undefined,`[data-act="lv"][data-d="${b.dataset.d}"]`,true)}
   else if(a==='endless')startEndless(selLv);
   else if(a==='attack')startAttack();
   else if(a==='page')titleScreen(+b.dataset.p);
@@ -3239,7 +3351,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='zukan')zukanScreen();
   else if(a==='xcopy')xferCopy();
   else if(a==='xload')xferLoad();
-  else if(a==='sound'){muted=!muted;$('bSnd').textContent=muted?'音 OFF':'音 ON';try{localStorage.setItem('luminousflux.mute',muted?'1':'0')}catch(e){}}
+  else if(a==='sound'){muted=!muted;setWebAudioSessionType(muted?'ambient':'playback');if(!muted)ac();$('bSnd').textContent=muted?'音 OFF':'音 ON';try{localStorage.setItem('luminousflux.mute',muted?'1':'0')}catch(e){}}
 });
 
 /* ---------- ブロック図鑑 ---------- */
@@ -3436,8 +3548,11 @@ document.querySelector('.board').addEventListener('pointerdown',e=>{if(phase==='
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseScreen()});
 
 /* ---------- sound ---------- */
-let AC=null,muted=false,VOL=2;try{muted=localStorage.getItem('luminousflux.mute')==='1'}catch(e){}
-function ac(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+let AC=null,muted=true,VOL=20/25;
+try{const savedMute=localStorage.getItem("luminousflux.mute");if(savedMute!==null)muted=savedMute==="1"}catch(e){}
+function setWebAudioSessionType(type){try{if(navigator.audioSession)navigator.audioSession.type=type}catch(e){}}
+setWebAudioSessionType(muted?"ambient":"playback");
+function ac(){try{setWebAudioSessionType(muted?"ambient":"playback");if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
 function beep(f,d,type,v,f2,delay=0){if(!AC||muted)return;try{const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v*VOL,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
 const sfx={move:()=>beep(520,.03,'square',.015),rot:()=>beep(780,.05,'triangle',.05),land:()=>beep(170,.09,'sine',.12,80),
   clear:n=>{const f=440*2**((Math.min(n,8)-1)*2/12);[0,4,7].forEach((s,i)=>beep(f*2**(s/12),.14,'triangle',.07,0,i*.05))},
@@ -4515,4 +4630,92 @@ html[data-layout=land][data-input=touch] .pad-rotate-icon{flex:0 0 calc(30 * var
 /* 元のSVGは「⊂」(右回転=時計回り)。左回転は反転して「⊃」にする */
 .pad-rotate-icon.right{transform:none!important}
 .pad-rotate-icon.left{transform:scaleX(-1)!important}
+</style>
+
+<style id="luminatryst-39-controller-audio-scroll-fixes">
+/* Landscape tablet: hard drop sits above left/right movement, soft drop remains below. */
+html[data-layout=land][data-input=touch] .pad-l{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,.82fr) minmax(0,1.36fr) minmax(0,.82fr)!important;
+}
+html[data-layout=land][data-input=touch] .pad-l button[data-k="DROP"]{grid-area:1/1/2/3!important}
+html[data-layout=land][data-input=touch] .pad-l button[data-k="L"]{grid-area:2/1!important}
+html[data-layout=land][data-input=touch] .pad-l button[data-k="R"]{grid-area:2/2!important}
+html[data-layout=land][data-input=touch] .pad-l button[data-k="D"]{grid-area:3/1/4/3!important}
+/* The two rotation keys remain side-by-side, with each icon geometrically centred. */
+html[data-layout=land][data-input=touch] .pad-r{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  align-items:center!important;
+}
+html[data-layout=land][data-input=touch] .pad-r button[data-k="ROTL"],
+html[data-layout=land][data-input=touch] .pad-r button[data-k="ROTR"]{
+  grid-row:1!important;height:64%!important;min-height:0!important;align-self:center!important;
+}
+html[data-layout=land][data-input=touch] .touch-controls [data-k="ROTL"],
+html[data-layout=land][data-input=touch] .touch-controls [data-k="ROTR"]{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  padding:2px!important;text-align:center;
+  border-color:#a356ffb8!important;color:#e0c4ff!important;
+  background:linear-gradient(145deg,#211035,#0a0e17 72%)!important;
+  box-shadow:inset 0 0 12px #a356ff24,0 0 8px #a356ff24!important;
+}
+html[data-layout=land][data-input=touch] .touch-controls [data-k="ROTL"]:active,
+html[data-layout=land][data-input=touch] .touch-controls [data-k="ROTR"]:active{
+  background:#a356ff35!important;box-shadow:0 0 16px #a356ff88,inset 0 0 12px #a356ff50!important;
+}
+html[data-layout=land][data-input=touch] .pad-rotate-icon{
+  display:block!important;flex:0 0 calc(30 * var(--p))!important;
+  width:calc(30 * var(--p))!important;height:calc(30 * var(--p))!important;
+  margin:auto!important;color:#d8b4ff!important;filter:drop-shadow(0 0 4px #a356ffb0)!important;
+}
+html[data-layout=land][data-input=touch] .pad-rotate-icon svg{transform:translateY(calc(3 * var(--p)))}
+/* Hard drop is clearly red and uses a double-down icon, distinct from soft drop. */
+.touch-controls [data-k="DROP"]{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  border-color:#ff3b3b!important;color:#ff7777!important;
+  background:linear-gradient(145deg,#2b1014,#0d0b16 72%)!important;
+  text-shadow:0 0 7px #ff3b3b;
+  box-shadow:inset 0 0 12px #ff3b3b26,0 0 8px #ff3b3b26!important;
+}
+.touch-controls [data-k="DROP"]:active{
+  background:#ff3b3b35!important;box-shadow:0 0 16px #ff3b3b88,inset 0 0 12px #ff3b3b55!important;
+}
+.hard-drop-icon{display:block;flex:0 0 calc(38 * var(--p));width:calc(38 * var(--p));height:calc(38 * var(--p));margin:auto;color:#ff7777;filter:drop-shadow(0 0 5px #ff3b3b99)}
+.hard-drop-icon svg{display:block;width:100%;height:100%;overflow:visible}
+/* Tablet portrait also keeps all four left-side actions in a deliberate 3-row grid. */
+html[data-layout=port][data-input=touch] .pad-l{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  grid-template-rows:repeat(3,calc(54 * var(--p) + var(--ex) / 3))!important;
+}
+html[data-layout=port][data-input=touch] .pad-l button[data-k="DROP"]{grid-area:1/1/2/3!important}
+html[data-layout=port][data-input=touch] .pad-l button[data-k="L"]{grid-area:2/1!important}
+html[data-layout=port][data-input=touch] .pad-l button[data-k="R"]{grid-area:2/2!important}
+html[data-layout=port][data-input=touch] .pad-l button[data-k="D"]{grid-area:3/1/4/3!important}
+html[data-layout=port][data-input=touch] .pad-r{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  grid-template-rows:calc(54 * var(--p) + var(--ex) / 2)!important;
+}
+html[data-layout=port][data-input=touch] .pad-r button[data-k="ROTL"]{grid-area:1/1!important}
+html[data-layout=port][data-input=touch] .pad-r button[data-k="ROTR"]{grid-area:1/2!important}
+html[data-layout=port][data-input=touch] .pad-r button[data-k="ROTL"],
+html[data-layout=port][data-input=touch] .pad-r button[data-k="ROTR"]{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  border-color:#a356ffb8!important;color:#e0c4ff!important;
+  background:linear-gradient(145deg,#211035,#0a0e17 72%)!important;
+  box-shadow:inset 0 0 12px #a356ff24,0 0 8px #a356ff24!important;
+}
+html[data-layout=port][data-input=touch] .pad-r .pad-rotate-icon{margin:auto!important;color:#d8b4ff!important}
+@media (max-width:700px) and (pointer:coarse){
+  /* Preserve the existing compact phone arrangement; only recolour/centre its controls. */
+  .touch-controls [data-k="ROTL"],.touch-controls [data-k="ROTR"]{
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    border-color:#a356ffb8!important;color:#e0c4ff!important;
+    background:linear-gradient(145deg,#211035,#0a0e17 72%)!important;
+    box-shadow:inset 0 0 12px #a356ff24,0 0 8px #a356ff24!important;
+  }
+  .touch-controls [data-k="DROP"]{border-color:#ff3b3b!important;color:#ff7777!important;background:linear-gradient(145deg,#2b1014,#0d0b16 72%)!important}
+}
+/* Menus do not move the document when the Endless level adjustment is tapped. */
+.lvrow .btn{touch-action:manipulation;scroll-margin:0}
 </style>
