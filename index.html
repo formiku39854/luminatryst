@@ -88,6 +88,11 @@ button:focus-visible,#panel button:focus{outline:2px solid var(--yl);outline-off
 
 
 
+
+<style id="single-slot-suspend-ui">
+.suspend-resume-row{margin:8px 0 12px}
+.suspend-resume-btn{white-space:normal;line-height:1.45;max-width:100%;overflow-wrap:anywhere}
+</style>
 </head>
 <body>
 <style>
@@ -731,7 +736,7 @@ html[data-layout=land] .pad .wide{font-size:max(12px,17*var(--p))}
       </div>
       <div class="side-tools">
         <div class="btns">
-          <button class="btn" data-act="pause">一時停止</button>
+          <button class="btn" data-act="pause">ポーズ/中断</button>
           <button class="btn" data-act="help">遊び方</button>
           <button class="btn" data-act="sound" id="bSnd">音 ON</button>
           <button class="btn" data-act="fs" id="bFs">全画面表示</button>
@@ -1794,6 +1799,7 @@ const STAGES=[
  {"id":"1000","name":"千の星門","map":["..N...N..",".XX...XX.","##T.H.T##","..!..!...","..R...R..","#########"],"ext":{"excl":["a","b"],"ghosts":{"a":[".........","..QQ.....","..QQ.....","...G....."],"b":[".........",".....WW..",".....WW..","......B.."]},"count":[4,7],"rain":["DL","DR"],"frozen":[".........",".........",".........","..*...*..",".........","........."]}}
 ];
 const START_STOCK=100,MAX_STOCK=999;
+const SUSPEND_STORAGE_KEY="luminatryst-suspend-v1";
 const MAX_SCORE=99_999_999,MAX_BLOCKS=99_999,MAX_LEVEL=999,MAX_CHAIN=999;
 const capMetric=(value,max)=>Math.max(0,Math.min(max,Math.floor(Number(value)||0)));
 const STOCK_ALERTS=new Set([30,20,10,9,8,7,6,5,4,3,2,1]);
@@ -2699,7 +2705,7 @@ function update(dt){
     if(readyT>=1500)spawn();
   }
   if(mode==='attack'&&['play','fall','flash','ignite','blast','wait'].includes(phase)&&!attackUp){
-    attackT+=dt;const s=Math.ceil((ATK_MS-attackT)/1000);if(s!==lastSec){lastSec=s;if(s<=10&&s>0)sfx.tick();hud()}
+    const prevAttackT=attackT;attackT+=dt;for(const mark of [120000,150000])if(prevAttackT<mark&&attackT>=mark){popups.push({x:W*CELL/2,y:H*CELL*.3,t:-100,notice:mark===120000?'残り1分':'残り30秒'});sfx.tick()}const s=Math.ceil((ATK_MS-attackT)/1000);if(s!==lastSec){lastSec=s;if(s<=10&&s>0)sfx.tick();hud()}
     if(attackT>=ATK_MS){attackT=ATK_MS;attackUp=true;if(phase==='play'||phase==='wait'){finishAttack();return}}
   }
   if(phase==='preview'){}else if(phase==='play'){
@@ -2963,7 +2969,7 @@ function render(){
     ctx.font='700 46px '+PF;ctx.fillStyle='#fff';segTxt('fillText',st.id,FW/2,cy+10);ctx.shadowBlur=0;ctx.font='800 20px "M PLUS 1p",sans-serif';ctx.fillStyle='#e4ebf5';monoTxtFit('fillText',st.name,FW/2,cy+44,FW-28);
     const bl=.55+.45*Math.sin(performance.now()/260);ctx.globalAlpha=bl;ctx.font='700 14px '+PF;ctx.fillStyle='#ff9ccf';ctx.shadowColor='#ff3b9d';ctx.shadowBlur=10;
     segTxt('fillText',TOUCH?'TAP TO START':'PRESS ENTER / SPACE',FW/2,cy+100);ctx.restore()}ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.75)';
-  for(const p of popups){if(p.t<0)continue;if(p.lv!=null){const a=p.t<800?1:1-(p.t-800)/300,sc=p.t<150?.5+.5*p.t/150:1;ctx.save();ctx.globalAlpha=a;ctx.translate(FW/2,p.y);ctx.scale(sc,sc);ctx.shadowColor='#ff3b9d';ctx.shadowBlur=14;ctx.fillStyle='#ffd0e8';ctx.font='700 16px '+PF;segTxt('fillText','LEVEL UP',0,-26);ctx.font='700 44px '+PF;ctx.fillStyle='#fff';segTxt('fillText',p.lv,0,16);ctx.restore();continue}
+  for(const p of popups){if(p.t<0)continue;if(p.notice){const a=p.t<800?1:1-(p.t-800)/300,sc=p.t<150?.82+.18*p.t/150:1;ctx.save();ctx.globalAlpha=a;ctx.translate(FW/2,p.y);ctx.scale(sc,sc);ctx.shadowColor="#ff3b9d";ctx.shadowBlur=14;ctx.fillStyle="#ffd0e8";ctx.font="700 17px M PLUS 1p, sans-serif";ctx.fillText(p.notice,0,0);ctx.restore();continue}if(p.lv!=null){const a=p.t<800?1:1-(p.t-800)/300,sc=p.t<150?.5+.5*p.t/150:1;ctx.save();ctx.globalAlpha=a;ctx.translate(FW/2,p.y);ctx.scale(sc,sc);ctx.shadowColor='#ff3b9d';ctx.shadowBlur=14;ctx.fillStyle='#ffd0e8';ctx.font='700 16px '+PF;segTxt('fillText','LEVEL UP',0,-26);ctx.font='700 44px '+PF;ctx.fillStyle='#fff';segTxt('fillText',p.lv,0,16);ctx.restore();continue}
     if(p.stock){const a=p.t<800?1:1-(p.t-800)/300,sc=p.t<120?.6+.4*p.t/120:1;ctx.save();ctx.globalAlpha=a;ctx.translate(FW/2,p.y-Math.min(1,p.t/400)*14);ctx.scale(sc,sc);ctx.font='700 26px '+PF;ctx.lineWidth=5;const stockPopupText='STOCK +'+String(p.stock).padStart(3,'0');segTxt('strokeText',stockPopupText,0,0);ctx.fillStyle='#bff6ff';ctx.shadowColor='#2ee6ff';ctx.shadowBlur=14;segTxt('fillText',stockPopupText,0,0);ctx.restore();continue}
     const a=p.t<800?1:1-(p.t-800)/300,rise=Math.min(1,p.t/250)*10;ctx.globalAlpha=a;
     const cx=Math.min(FW-34,Math.max(34,p.x));let yy=p.y-rise;
@@ -3070,10 +3076,18 @@ function setHudModeTitle(label,key){
   }
 }
 
-function hudAttack(){$('hHighScore').parentElement.style.display='none';$('hHighScore').parentElement.classList.remove('is-new-record');$('hScore').parentElement.style.display='none';$('hObs').parentElement.style.display='none';
+function hudAttack(){
+  const highScoreStat=$('hHighScore').parentElement;
+  highScoreStat.style.display='grid';
+  const savedHighScore=Number(AT.best&&AT.best.score)||0;
+  const isNewHighScore=score>savedHighScore;
+  $('hHighScore').textContent=String(Math.max(savedHighScore,score));
+  highScoreStat.classList.toggle('is-new-record',isNewHighScore);
+  $('hScore').parentElement.style.display='none';$('hObs').parentElement.style.display='none';
   $('hLeft').parentElement.style.display='grid';$('hLeft').textContent=cleared.toLocaleString();
   $('hChain').textContent=maxChain;$('l3').innerHTML='<i>BLOCK</i>';
-  setHudModeTitle('SCORE ATTACK','attack');requestAnimationFrame(fitStatValues)}
+  setHudModeTitle('SCORE ATTACK','attack');requestAnimationFrame(fitStatValues)
+}
 /* ---------- overlay screens ---------- */
 function fitModeLabels(){
   const desktop=matchMedia('(min-width:701px)').matches;
@@ -3136,7 +3150,130 @@ function paintMetalScrew(g,x,y,r){
   g.save();g.fillStyle='#080c12';g.strokeStyle='#aeb8c5';g.lineWidth=.8;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();g.stroke();
   g.strokeStyle='#dce4ed';g.lineWidth=.65;g.beginPath();g.moveTo(x-r*.48,y+r*.48);g.lineTo(x+r*.48,y-r*.48);g.stroke();g.restore();
 }
-function titleScreen(page,focusSelector=null,preserveMenuScroll=false){const menuScroll=preserveMenuScroll?{panelTop:panel.scrollTop,panelLeft:panel.scrollLeft,ovTop:ov.scrollTop,ovLeft:ov.scrollLeft,windowLeft:window.scrollX,windowTop:window.scrollY}:null;selLv=Math.min(capMetric(selLv,MAX_LEVEL),maxSelectableStartLevel());saveUI();document.querySelector(".board").classList.remove("is-paused");
+/* ---------- 中断データ ----------
+   盤面・演出・タイマー・連鎖処理の途中状態まで、1件だけブラウザ内に保存する。
+   Set / Map は型を保ってJSON化し、カウントダウン対象は meta の参照先座標で復元する。 */
+function suspendJsonReplacer(key,value){
+  if(value instanceof Set)return {__luminatrystSuspendType:"Set",items:[...value]};
+  if(value instanceof Map)return {__luminatrystSuspendType:"Map",entries:[...value.entries()]};
+  return value;
+}
+function suspendJsonReviver(key,value){
+  if(!value||typeof value!=="object")return value;
+  if(value.__luminatrystSuspendType==="Set")return new Set(Array.isArray(value.items)?value.items:[]);
+  if(value.__luminatrystSuspendType==="Map")return new Map(Array.isArray(value.entries)?value.entries:[]);
+  return value;
+}
+function readSuspendData(){
+  try{
+    const raw=localStorage.getItem(SUSPEND_STORAGE_KEY);
+    if(!raw)return null;
+    const d=JSON.parse(raw,suspendJsonReviver);
+    if(!d||d.version!==1||!['stage','endless','attack'].includes(d.mode))return null;
+    if(!['play','fall','flash','ignite','blast','swap','wait','clearwait'].includes(d.phase))return null;
+    if(!Array.isArray(d.grid)||d.grid.length!==H||!Array.isArray(d.meta)||d.meta.length!==H)return null;
+    if(d.grid.some(r=>!Array.isArray(r)||r.length!==W)||d.meta.some(r=>!Array.isArray(r)||r.length!==W))return null;
+    return d;
+  }catch(e){return null}
+}
+function suspendModeLabel(d){
+  if(d.mode==='stage'){
+    const st=STAGES[d.stageIdx];
+    return `コンテスト　STAGE ${stageLabel(d.stageIdx)}${st?`「${st.name}」`:''}`;
+  }
+  if(d.mode==='endless')return `エンドレス　LEVEL ${d.level}　SCORE ${capMetric(d.score,MAX_SCORE).toLocaleString()}`;
+  return `スコアアタック　残り ${fmtClock(ATK_MS-capMetric(d.attackT,ATK_MS))}　SCORE ${capMetric(d.score,MAX_SCORE).toLocaleString()}`;
+}
+function suspendMenuButton(){
+  const d=readSuspendData();
+  return d?`<div class="row top suspend-resume-row"><button class="btn main suspend-resume-btn" data-act="suspend-resume">中断データから再開　${suspendModeLabel(d)}</button></div>`:'';
+}
+function captureSuspendData(){
+  const countdownCells=[];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(meta[y][x]&&countdownEligible.has(meta[y][x]))countdownCells.push([x,y]);
+  return {
+    version:1,savedAt:Date.now(),mode,tMode,
+    lvStart,level,cleared,attackT,attackUp,lastSec,
+    grid,piece,queue,stageIdx,score,stock,moveClr,chain,maxChain,
+    phase:phase==='pause'?(prevPhase||'play'):phase,
+    waitT,fallT,lockT,lockResets,soft:false,moving,movingSet,stepT,
+    flash,blast,ignition,bombChain,fallGroupIds,
+    readyT,popups,parts,banner,bonusTransfers,
+    swapFx,stageClearPending,meta,bigSeq,phantoms,swapHoles,swapDone,turnAny,armNitro,
+    countdownCells,slotT,slotFlashElapsed:slotFlip?Math.min(1000,Math.max(0,performance.now()-slotFlip)):1000,
+    lastRotFailAge:lastRotFail?Math.max(0,performance.now()-lastRotFail):999,exclFx,
+    colorBag,colorBagIndex,firstColorPending,
+    selLv,selPage,selSize
+  };
+}
+function suspendPausePanel(){
+  const desc=mode==='attack'?`SCORE ATTACK　残り ${fmtClock(ATK_MS-attackT)}　得点 ${score}`:mode==='endless'?`ENDLESS　LEVEL ${level}　得点 ${score}`:`STAGE ${stageLabel(stageIdx)}「${STAGES[stageIdx].name}」`;
+  showOv(`<h2 class="en">PAUSE</h2><p class="lead">${desc}</p>
+    <div class="row"><button class="btn main" data-act="resume">続ける</button><button class="btn" data-act="suspend">中断</button><button class="btn" data-act="retry" data-confirm="1">最初から</button><button class="btn" data-act="help">遊び方</button><button class="btn" data-act="title" data-confirm="1">メニュー</button></div>`);
+}
+function pauseScreen(){
+  if(!['play','fall','flash','ignite','blast','swap','wait','clearwait'].includes(phase))return;
+  prevPhase=phase;phase='pause';document.querySelector('.board').classList.add('is-paused');das=null;soft=false;
+  suspendPausePanel();
+}
+function requestSuspend(){
+  if(phase!=='pause'||!prevPhase)return;
+  const old=readSuspendData();
+  if(old){
+    showOv(`<h2>中断データの上書き</h2>
+      <p class="lead">すでに次の中断データが保存されているよ。</p>
+      <p class="note">${suspendModeLabel(old)}</p>
+      <p class="lead">新しく中断すると、以前の中断データは削除されて、このゲームの状態に置き換わるよ。続けてもいい？</p>
+      <div class="row"><button class="btn main" data-act="suspend-confirm">上書きして中断</button><button class="btn" data-act="suspend-cancel">戻る</button></div>`);
+    return;
+  }
+  commitSuspend();
+}
+function commitSuspend(){
+  try{
+    const data=captureSuspendData();
+    const raw=JSON.stringify(data,suspendJsonReplacer);
+    localStorage.setItem(SUSPEND_STORAGE_KEY,raw);
+  }catch(e){
+    showOv(`<h2>中断データを保存できなかったよ</h2><p class="lead">ブラウザの保存容量や設定を確認してね。ゲームはまだ中断画面のままだよ。</p><div class="row"><button class="btn main" data-act="suspend-cancel">戻る</button></div>`);
+    return;
+  }
+  tMode=mode;
+  titleScreen();
+}
+function restoreSuspendedGame(){
+  const d=readSuspendData();
+  if(!d){
+    showOv(`<h2>中断データを読み込めないよ</h2><p class="lead">保存データが見つからないか、内容が壊れているみたい。</p><div class="row"><button class="btn main" data-act="title">メニューへ戻る</button></div>`);
+    return;
+  }
+  try{
+    mode=d.mode;tMode=d.tMode||d.mode;
+    lvStart=d.lvStart;level=d.level;cleared=d.cleared;attackT=d.attackT;attackUp=!!d.attackUp;lastSec=d.lastSec;
+    grid=d.grid;meta=d.meta;piece=d.piece;queue=d.queue;stageIdx=d.stageIdx;score=d.score;stock=d.stock;moveClr=d.moveClr;chain=d.chain;maxChain=d.maxChain;
+    phase=d.phase;prevPhase=null;
+    waitT=d.waitT;fallT=d.fallT;lockT=d.lockT;lockResets=d.lockResets;soft=false;moving=d.moving;
+    movingSet=d.movingSet instanceof Set?d.movingSet:new Set(d.movingSet||[]);stepT=d.stepT;
+    flash=d.flash;blast=d.blast;ignition=d.ignition;bombChain=d.bombChain;fallGroupIds=d.fallGroupIds;
+    readyT=d.readyT;popups=d.popups||[];parts=d.parts||[];banner=d.banner;bonusTransfers=d.bonusTransfers||[];
+    swapFx=d.swapFx;stageClearPending=!!d.stageClearPending;bigSeq=d.bigSeq||0;phantoms=d.phantoms||[];swapHoles=d.swapHoles||null;swapDone=!!d.swapDone;turnAny=!!d.turnAny;armNitro=!!d.armNitro;
+    countdownEligible=new Set();for(const [x,y] of d.countdownCells||[])if(meta[y]&&meta[y][x])countdownEligible.add(meta[y][x]);
+    slotT=d.slotT||0;slotFlip=performance.now()-(Number.isFinite(d.slotFlashElapsed)?d.slotFlashElapsed:1000);exclFx=d.exclFx||[];
+    colorBag=d.colorBag||[];colorBagIndex=d.colorBagIndex||0;firstColorPending=!!d.firstColorPending;
+    selLv=d.selLv??selLv;selPage=d.selPage??selPage;selSize=d.selSize??selSize;
+    das=null;soft=false;lastRotFail=Number.isFinite(d.lastRotFailAge)&&d.lastRotFailAge<350?performance.now()-d.lastRotFailAge:0;
+    padPrev={};padRep={};lastFxT=0;
+    buildBg();drawNext();hud();
+    document.querySelector('.board').classList.remove('is-paused');
+    localStorage.removeItem(SUSPEND_STORAGE_KEY);
+    hideOv();
+    ac();
+  }catch(e){
+    showOv(`<h2>中断データを復元できなかったよ</h2><p class="lead">保存データは残してあるので、ページを戻して再度試せるよ。</p><div class="row"><button class="btn main" data-act="title">メニューへ戻る</button></div>`);
+  }
+}
+
+function titleScreen(page,focusSelector=null,preserveMenuScroll=false,scrollToModes=false){const menuScroll=preserveMenuScroll?{panelTop:panel.scrollTop,panelLeft:panel.scrollLeft,ovTop:ov.scrollTop,ovLeft:ov.scrollLeft,windowLeft:window.scrollX,windowTop:window.scrollY}:null;selLv=Math.min(capMetric(selLv,MAX_LEVEL),maxSelectableStartLevel());saveUI();document.querySelector(".board").classList.remove("is-paused");
   if(page!=null)selPage=page;else if(selPage<0){selSize=20;let f=STAGES.findIndex(st=>!best[st.id]);selPage=Math.floor((f<0?0:f)/20)}
   phase='title';piece=null;queue=[];flash=blast=ignition=bombChain=null;drawNext();score=0;maxChain=0;
   mode=tMode;if(mode==='attack'){grid=newGrid();meta=newMeta();level=0;cleared=0;attackT=0}else if(mode==='endless'){grid=newGrid();meta=newMeta();level=selLv;cleared=0}else{setStage(stageIdx);stock=START_STOCK}
@@ -3171,7 +3308,7 @@ function titleScreen(page,focusSelector=null,preserveMenuScroll=false){const men
   <div class="bests bests-attack"><div><i>SCORE</i><b>${String(B.score)}</b></div><div><i>CHAIN</i><b>${B.chain}</b></div><div><i>BLOCK</i><b>${String(B.cleared)}</b></div></div>
   <h3 class="record-section-heading">ランキング</h3>
   ${AT.runs.length?`<div class="ranking-table-wrap"><table class="sc rk rk-attack"><tr><th>#</th><th>スコア</th><th>連鎖</th><th>消去</th><th>日付</th></tr>${AT.runs.slice(0,10).map((r,i)=>`<tr><td>${i+1}</td><td>${String(r.score)}</td><td>${r.chain}</td><td>${String(r.cleared)}</td><td>${fmt(r.date)}</td></tr>`).join('')}</table></div>`:'<p class="note">まだ記録はないよ。</p>'}`}
-  showOv(`${logo}<div class="row top"><button class="btn" data-act="help">遊び方</button><button class="btn" data-act="zukan">ブロック図鑑</button><button class="btn" data-act="manage">データ管理</button>${TOUCH||!document.documentElement.requestFullscreen?'':`<button class="btn" data-act="fs">${fsLabel()}</button>`}</div>${modes}${body}`,focusSelector,menuScroll);const f1=panel.querySelector('.stg:not(.up)');if(f1&&!focusSelector)f1.focus({preventScroll:true});
+  showOv(`${logo}<div class="row top"><button class="btn" data-act="help">遊び方</button><button class="btn" data-act="zukan">ブロック図鑑</button><button class="btn" data-act="manage">データ管理</button>${TOUCH||!document.documentElement.requestFullscreen?'':`<button class="btn" data-act="fs">${fsLabel()}</button>`}</div>${suspendMenuButton()}${modes}${body}`,focusSelector,menuScroll);if(scrollToModes){requestAnimationFrame(()=>{const m=panel.querySelector(".modes");if(m){const pr=panel.getBoundingClientRect(),mr=m.getBoundingClientRect();panel.scrollTop+=mr.top-pr.top-8;}})}const f1=panel.querySelector('.stg:not(.up)');if(f1&&!focusSelector)f1.focus({preventScroll:true});
 }
 function drawHelpScenes(){
   if(!tiles[1])return;
@@ -3308,14 +3445,12 @@ function helpScreen(back){
   <div class="row"><button class="btn main" data-act="closehelp">閉じる</button></div></div>`);
   drawHelpScenes();
 }
-function pauseScreen(){if(!['play','fall','flash','ignite','blast','swap','wait','clearwait'].includes(phase))return;prevPhase=phase;phase='pause';document.querySelector('.board').classList.add('is-paused');das=null;soft=false;
-  showOv(`<h2 class="en">PAUSE</h2><p class="lead">${mode==='attack'?`SCORE ATTACK　残り ${fmtClock(ATK_MS-attackT)}　得点 ${String(score)}`:mode==='endless'?`ENDLESS　LEVEL ${level}`:`STAGE ${stageLabel(stageIdx)}「${STAGES[stageIdx].name}」`}${mode==='endless'?'　得点 '+String(score):''}</p>
-  <div class="row"><button class="btn main" data-act="resume">続ける</button><button class="btn" data-act="retry" data-confirm="1">最初から</button><button class="btn" data-act="help">遊び方</button><button class="btn" data-act="title" data-confirm="1">メニュー</button></div>`)}
+
 function resume(){hideOv();document.querySelector('.board').classList.remove('is-paused');phase=prevPhase||'play'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;ac();const a=b.dataset.act;
   if(b.dataset.confirm&&!b.dataset.armed){b.dataset.armed='1';b.textContent='もう一度押すと'+b.textContent;b.classList.add('main');return}
   if(a==='start')startStage(+b.dataset.i);
-  else if(a==='mode'){tMode=b.dataset.m;titleScreen()}
+  else if(a==='mode'){tMode=b.dataset.m;titleScreen(undefined,null,false,true)}
   else if(a==='lv'){selLv=Math.max(0,Math.min(maxSelectableStartLevel(),selLv+ +b.dataset.d));titleScreen(undefined,`[data-act="lv"][data-d="${b.dataset.d}"]`,true)}
   else if(a==='endless')startEndless(selLv);
   else if(a==='attack')startAttack();
@@ -3325,6 +3460,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='retry'){mode==='endless'?startEndless(lvStart):mode==='attack'?startAttack():startStage(stageIdx)}
   else if(a==='title'){tMode=mode;if(mode==='stage'){selSize=20;selPage=Math.floor(stageIdx/20)}titleScreen()}
   else if(a==='resume')resume();
+  else if(a==='suspend')requestSuspend();
+  else if(a==='suspend-confirm')commitSuspend();
+  else if(a==='suspend-cancel')suspendPausePanel();
+  else if(a==='suspend-resume')restoreSuspendedGame();
   else if(a==='pause'){phase==='pause'?resume():pauseScreen()}
   else if(a==='help'){const live=['play','fall','flash','ignite','blast','wait'].includes(phase);if(live)pauseScreen();helpScreen(live?'resume':'restore')}
   else if(a==='closehelp'){if(afterHelp==='resume')resume();else if(helpPrev){panel.innerHTML=helpPrev.h;panel.scrollTop=helpPrev.t;const hb=panel.querySelector('[data-act=help]');if(hb)hb.focus({preventScroll:true});helpPrev=null}else hideOv()}
@@ -3635,8 +3774,8 @@ function textscalex(el){
 function fitStatValues(){document.querySelectorAll('.stat > strong,.stat > span i,.vol b').forEach(textscalex)}
 function fitStageTitle(){document.querySelectorAll('#stl .stl-name,#stl .stl-mode').forEach(textscalex)}
 function applySeg157Locations(root=document){
-  const isGameOverValue=el=>el.matches&&el.matches('.game-over-screen table.sc.result-stats td:last-child')
-    ||el.closest&&el.closest('.game-over-screen table.sc.result-stats td:last-child');
+  const isGameOverValue=el=>el.matches&&el.matches('.result-screen table.sc.result-stats td:last-child')
+    ||el.closest&&el.closest('.result-screen table.sc.result-stats td:last-child');
   const apply=el=>{
     if(el.nodeType!==1)return;
     if(el.matches&&el.matches(SEG_SEL)&&!isGameOverValue(el))el.classList.add('seg157-location');
