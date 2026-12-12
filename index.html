@@ -1855,7 +1855,7 @@ const isFree=()=>mode==='endless'||mode==='attack';// 色だけが落ちてく�
 const fmtClock=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 // エンドレスの落下間隔。Lv0=4000ms、Lv50=約66.67ms。
 // Lv51以降も同じ指数式で加速し続ける。
-const lvSpeed=L=>4000*Math.pow(1/60,L/50);
+const lvSpeed=L=>4000*Math.pow(1/64,L/50);
 // コンテストは4ステージごとにエンドレスのレベルを1つ進める（STAGE 1〜4=Lv0）。
 // STAGE 101以降はLv25相当の速度で固定する。エンドレス側のレベル上限・加速には影響しない。
 const stSpeed=i=>lvSpeed(Math.min(25,Math.floor(Math.max(0,i)/4)));
@@ -3275,7 +3275,7 @@ function suspendPausePanel(){
   const desc=mode==='attack'?`SCORE ATTACK　残り ${fmtClock(ATK_MS-attackT)}　得点 ${score}`:mode==='endless'?`ENDLESS　LEVEL ${level}　得点 ${score}`:`STAGE ${stageLabel(stageIdx)}「${STAGES[stageIdx].name}」`;
   const suspendButton=mode==='attack'?'':'<button class="btn" data-act="suspend" data-confirm="1">中断</button>';
   showOv(`<h2 class="en">PAUSE</h2><p class="lead">${desc}</p>
-    <div class="row"><button class="btn main" data-act="resume">続ける</button>${suspendButton}<button class="btn" data-act="retry" data-confirm="1">最初から</button><button class="btn" data-act="help">遊び方</button><button class="btn" data-act="title" data-confirm="1">メニュー</button></div>`);
+    <div class="row"><button class="btn main" data-act="resume">続ける</button>${suspendButton}<button class="btn" data-act="retry" data-confirm="1">最初から</button><button class="btn" data-act="zukan" data-pause-origin="1">ブロック図鑑</button><button class="btn" data-act="title" data-confirm="1">メニュー</button></div>`);
 }
 function pauseScreen(){
   if(!['play','fall','flash','ignite','blast','swap','wait','clearwait'].includes(phase))return;
@@ -3484,7 +3484,7 @@ function helpScreen(back){
   </div>
   <div class="help-controls"><strong>操作</strong>　PC：← → 移動 ／ Z・X 回転 ／ ↓ 早く落とす ／ ↑・Space 一気に落とす ／ P 一時停止<br>スマホは画面下のボタンで操作してね。</div>
   <div class="help-modes">
-    <div class="help-mode"><b>CONTEST</b><span>WALLを全部壊そう。100組のSTOCKを使い切る前にクリアしてね！</span></div>
+    <div class="help-mode"><b>CONTEST</b><span>WALLを全部壊そう。100組のSTOCKを使い切る前にクリアしてね！ 落下速度は4ステージごとにエンドレスのレベルが1上がり、STAGE 101以降はLv25相当で固定だよ。</span></div>
     <div class="help-mode"><b>ENDLESS</b><span>20個消すごとにLEVEL UP！ どこまで進めるか挑戦してみよう。</span></div>
     <div class="help-mode"><b>SCORE ATTACK</b><span>3分間でハイスコアを目指そう。ゲームオーバーになると記録は残らないよ。</span></div>
   </div>
@@ -3498,7 +3498,7 @@ function helpScreen(back){
     <h3>エンドレス</h3>
     <ul><li>色ブロックだけが落ちてくるよ。ラインより上に置くまで続くよ。</li>
     <li>レベルnになるには、そのゲームで色ブロックを通算n×20個消そう。途中のレベルから始めても同じだよ（レベル10で始めたら、220個目でレベル11になるよ）。</li>
-    <li>落下間隔は、1段あたりレベル0で5.00秒、レベル100で0.025秒だよ。序盤はレベルが上がるほど大きく変わって、後半ほど変化が穏やかになるよ。レベル100以降も同じ曲線で速くなり続けるよ。</li>
+    <li>落下間隔は、1段あたりレベル0で4.00秒。レベルが上がるほど指数関数的に速くなり、レベル50では0.0625秒になるよ。レベル51以降も速くなり続けるよ。</li>
     <li>ブロックが消えるたびに、（8＋消えた個数＋レベル）×消えた個数×連鎖数の得点が入るよ。レベルが上がると、落下速度も得点計算も変わるよ。</li>
     <li>スタートレベルは最初は0〜50から選べるよ。プレイ中に51以上へ到達すると、そのレベルまで選べるようになるよ。</li></ul>
     <h3>スコアアタック</h3>
@@ -3544,7 +3544,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='delete-endless')deleteEndlessRecords();
   else if(a==='delete-attack')deleteAttackRecords();
   else if(a==='xfer')xferScreen();
-  else if(a==='zukan')zukanScreen();
+  else if(a==='zukan')zukanScreen(phase==='pause');
+  else if(a==='closezukan'){if(phase==='pause')suspendPausePanel();else titleScreen()}
   else if(a==='xcopy')xferCopy();
   else if(a==='xload')xferLoad();
   else if(a==='sound'){muted=!muted;setWebAudioSessionType(muted?'ambient':'playback');if(!muted)ac();$('bSnd').textContent=muted?'音 OFF':'音 ON';try{localStorage.setItem('luminousflux.mute',muted?'1':'0')}catch(e){}}
@@ -3593,11 +3594,12 @@ const ZUKAN=[
  ['ghost',['ghost'],'透明ブロック','現れるまでは、ほかのブロックをすり抜けるよ。透明なお邪魔もWALLに数える。'],
  ['slot',[SLOT],'スロット','操作しているあいだだけ、2秒ごとに絵柄が変わるよ。隣の消去や爆風が当たると、そのときの絵柄が現れる。'],
 ];
-function zukanScreen(){const seen=k=>!k||k.some(t=>SEEN.has(String(t)));let n=0;
+function zukanScreen(returnToPause=false){const seen=k=>!k||k.some(t=>SEEN.has(String(t)));let n=0;
+  const closeAction=returnToPause?'closezukan':'title';
   const items=ZUKAN.map(([key,ks,name,desc])=>{const ok=seen(ks);if(ok)n++;
     return `<div class="zk${ok?'':' no'}">${ok?`<img alt="" src="${zkImg(key)}">`:'<span class="ph">？</span>'}<div><b>${ok?name:'？？？'}</b><p>${ok?desc:'まだ出会っていないブロックだよ'}</p></div></div>`}).join('');
-  showOv(`<div class="zukan-screen"><div class="screen-header"><h2>ブロック図鑑</h2><button class="btn" type="button" data-act="title">閉じる</button></div><p class="lead">これまでに出会ったブロック：${n} / ${ZUKAN.length}</p><div class="zks">${items}</div>
-  <div class="row"><button class="btn main" data-act="title">閉じる</button></div></div>`);}
+  showOv(`<div class="zukan-screen"><div class="screen-header"><h2>ブロック図鑑</h2><button class="btn" type="button" data-act="${closeAction}">閉じる</button></div><p class="lead">これまでに出会ったブロック：${n} / ${ZUKAN.length}</p><div class="zks">${items}</div>
+  <div class="row"><button class="btn main" data-act="${closeAction}">閉じる</button></div></div>`);}
 
 /* ---------- データ管理 ---------- */
 function dataManagementScreen(){
