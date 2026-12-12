@@ -2992,13 +2992,13 @@ function render(){
     ctx.font='700 46px '+PF;ctx.fillStyle='#fff';segTxt('fillText',st.id,FW/2,cy+10);ctx.shadowBlur=0;ctx.font='800 20px "M PLUS 1p",sans-serif';ctx.fillStyle='#e4ebf5';monoTxtFit('fillText',st.name,FW/2,cy+44,FW-28);
     const bl=.55+.45*Math.sin(performance.now()/260);ctx.globalAlpha=bl;ctx.font='700 14px '+PF;ctx.fillStyle='#ff9ccf';ctx.shadowColor='#ff3b9d';ctx.shadowBlur=10;
     segTxt('fillText',TOUCH?'TAP TO START':'PRESS ENTER / SPACE',FW/2,cy+100);ctx.restore()}ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.75)';
-  for(const p of popups){if(p.t<0)continue;if(p.notice){const a=p.t<800?1:1-(p.t-800)/300,sc=p.t<150?.82+.18*p.t/150:1;ctx.save();ctx.globalAlpha=a;ctx.translate(FW/2,p.y);ctx.scale(sc,sc);ctx.shadowColor="#ff3b9d";ctx.shadowBlur=14;ctx.fillStyle="#ffd0e8";ctx.font="700 17px M PLUS 1p, sans-serif";ctx.fillText(p.notice,0,0);ctx.restore();continue}if(p.lv!=null){const a=p.t<800?1:1-(p.t-800)/300,sc=p.t<150?.5+.5*p.t/150:1;ctx.save();ctx.globalAlpha=a;ctx.translate(FW/2,p.y);ctx.scale(sc,sc);ctx.shadowColor='#ff3b9d';ctx.shadowBlur=14;ctx.fillStyle='#ffd0e8';ctx.font='700 16px '+PF;segTxt('fillText','LEVEL UP',0,-26);ctx.font='700 44px '+PF;ctx.fillStyle='#fff';segTxt('fillText',p.lv,0,16);ctx.restore();continue}
+  for(const p of popups){if(p.t<0)continue;if(p.notice){const a=p.t<800?1:1-(p.t-800)/300,sc=p.t<150?.5+.5*p.t/150:1;ctx.save();ctx.globalAlpha=a;ctx.translate(FW/2,p.y);ctx.scale(sc,sc);ctx.shadowColor="#ff3b9d";ctx.shadowBlur=14;ctx.fillStyle="#ffd0e8";ctx.font="800 44px M PLUS 1p, sans-serif";ctx.fillText(p.notice,0,0);ctx.restore();continue}if(p.lv!=null){const a=p.t<800?1:1-(p.t-800)/300,sc=p.t<150?.5+.5*p.t/150:1;ctx.save();ctx.globalAlpha=a;ctx.translate(FW/2,p.y);ctx.scale(sc,sc);ctx.shadowColor='#ff3b9d';ctx.shadowBlur=14;ctx.fillStyle='#ffd0e8';ctx.font='700 16px '+PF;segTxt('fillText','LEVEL UP',0,-26);ctx.font='700 44px '+PF;ctx.fillStyle='#fff';segTxt('fillText',p.lv,0,16);ctx.restore();continue}
     if(p.stock){const a=p.t<800?1:1-(p.t-800)/300,sc=p.t<120?.6+.4*p.t/120:1;ctx.save();ctx.globalAlpha=a;ctx.translate(FW/2,p.y-Math.min(1,p.t/400)*14);ctx.scale(sc,sc);ctx.font='700 26px '+PF;ctx.lineWidth=5;const stockPopupText='STOCK +'+String(p.stock).padStart(3,'0');segTxt('strokeText',stockPopupText,0,0);ctx.fillStyle='#bff6ff';ctx.shadowColor='#2ee6ff';ctx.shadowBlur=14;segTxt('fillText',stockPopupText,0,0);ctx.restore();continue}
     const a=p.t<800?1:1-(p.t-800)/300,rise=Math.min(1,p.t/250)*10;ctx.globalAlpha=a;
     const cx=Math.min(FW-34,Math.max(34,p.x));let yy=p.y-rise;
-    if(p.n){ctx.font='700 30px '+PF;segTxt('strokeText',p.n,cx,yy);ctx.fillStyle='#fff';segTxt('fillText',p.n,cx,yy);
-      ctx.font='700 12px '+PF;segTxt('strokeText','CHAIN',cx,yy+14);ctx.fillStyle='#9fe8ff';segTxt('fillText','CHAIN',cx,yy+14);yy+=34}
-    if(p.text){ctx.font='600 16px '+PF;segTxt('strokeText',p.text,cx,yy);ctx.fillStyle='#ffe27a';segTxt('fillText',p.text,cx,yy)}}ctx.globalAlpha=1;
+    if(p.n){ctx.font='700 37.5px '+PF;segTxt('strokeText',p.n,cx,yy);ctx.fillStyle='#fff';segTxt('fillText',p.n,cx,yy);
+      ctx.font='700 15px '+PF;segTxt('strokeText','CHAIN',cx,yy+17.5);ctx.fillStyle='#9fe8ff';segTxt('fillText','CHAIN',cx,yy+17.5);yy+=42.5}
+    if(p.text){ctx.font='600 20px '+PF;segTxt('strokeText',p.text,cx,yy);ctx.fillStyle='#ffe27a';segTxt('fillText',p.text,cx,yy)}}ctx.globalAlpha=1;
   if(bonusTransfers.length){
     const a=bonusTransfers[0],targetY=H*CELL*.42,fromY=(H-LINE)*CELL-33;
     ctx.save();ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.lineJoin='round';
@@ -3260,7 +3260,7 @@ function captureSuspendData(){
 function suspendPausePanel(){
   const desc=mode==='attack'?`SCORE ATTACK　残り ${fmtClock(ATK_MS-attackT)}　得点 ${score}`:mode==='endless'?`ENDLESS　LEVEL ${level}　得点 ${score}`:`STAGE ${stageLabel(stageIdx)}「${STAGES[stageIdx].name}」`;
   showOv(`<h2 class="en">PAUSE</h2><p class="lead">${desc}</p>
-    <div class="row"><button class="btn main" data-act="resume">続ける</button><button class="btn" data-act="suspend">中断</button><button class="btn" data-act="retry" data-confirm="1">最初から</button><button class="btn" data-act="help">遊び方</button><button class="btn" data-act="title" data-confirm="1">メニュー</button></div>`);
+    <div class="row"><button class="btn main" data-act="resume">続ける</button><button class="btn" data-act="suspend" data-confirm="1">中断</button><button class="btn" data-act="retry" data-confirm="1">最初から</button><button class="btn" data-act="help">遊び方</button><button class="btn" data-act="title" data-confirm="1">メニュー</button></div>`);
 }
 function pauseScreen(){
   if(!['play','fall','flash','ignite','blast','swap','wait','clearwait'].includes(phase))return;
