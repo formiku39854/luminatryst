@@ -93,6 +93,16 @@ button:focus-visible,#panel button:focus{outline:2px solid var(--yl);outline-off
 .suspend-resume-row{margin:8px 0 12px}
 .suspend-resume-btn{white-space:normal;line-height:1.45;max-width:100%;overflow-wrap:anywhere}
 </style>
+
+<style id="score-attack-results-regular-font">
+/* All Score Attack result screens use the same regular UI font, whether the
+   player loses early or completes the full three-minute session. This
+   overrides .en, table.sc and dynamically applied .seg157-location classes. */
+.result-screen.attack-result-screen,
+.result-screen.attack-result-screen * {
+  font-family: "M PLUS 1p", sans-serif !important;
+}
+</style>
 </head>
 <body>
 <style>
@@ -1843,12 +1853,14 @@ const maxSelectableStartLevel=()=>Math.min(MAX_LEVEL,Math.max(INITIAL_START_LEVE
 selLv=Math.min(selLv,maxSelectableStartLevel());saveUI();
 const isFree=()=>mode==='endless'||mode==='attack';// 色だけが落ちてくるモード
 const fmtClock=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-// 序盤のレベルほど変化量を大きくし、レベルが上がるほど変化を穏やかにする指数曲線。
-// Lv0=5000ms、Lv100=25ms（0.025秒）。Lv100以降も同じ曲線を連続して適用する。
-const lvSpeed=L=>5000*Math.pow(.005,Math.pow(L/100,.65));
-const stSpeed=i=>5000*Math.pow(.005,Math.pow(Math.min(i,100)/100,.65));
-// 最初の100ステージは、各2面をエンドレスの同じレベル速度に対応させる。
-const curSpeed=()=>mode==='endless'?lvSpeed(level):mode==='attack'?lvSpeed(0):stageIdx<100?lvSpeed(Math.floor(stageIdx/2)):stSpeed(stageIdx);
+// エンドレスの落下間隔。Lv0=4000ms、Lv50=約66.67ms。
+// Lv51以降も同じ指数式で加速し続ける。
+const lvSpeed=L=>4000*Math.pow(1/60,L/50);
+// コンテストは4ステージごとにエンドレスのレベルを1つ進める（STAGE 1〜4=Lv0）。
+// STAGE 101以降はLv25相当の速度で固定する。エンドレス側のレベル上限・加速には影響しない。
+const stSpeed=i=>lvSpeed(Math.min(25,Math.floor(Math.max(0,i)/4)));
+// スコアアタックの従来速度（5000ms）は変更しない。
+const curSpeed=()=>mode==='endless'?lvSpeed(level):mode==='attack'?5000:stSpeed(stageIdx);
 let grid,piece=null,queue=[],stageIdx=0,score=0,stock=START_STOCK,moveClr=0,selPage=-1,selSize=20,chain=0,maxChain=0,phase='title',prevPhase=null;
 let waitT=0,fallT=0,lockT=0,lockResets=0,groundContactElapsed=0,groundTouched=false,soft=false,moving=null,movingSet=new Set(),stepT=0,flash=null,blast=null,ignition=null,bombChain=null,fallGroupIds=null;
 let helpPrev=null,readyT=0,popups=[],parts=[],banner=null,das=null,lastRotFail=0,afterHelp=null,bonusTransfers=[];
@@ -2663,7 +2675,7 @@ function gameOver(reason){
 }
 
 function attackFail(reason){
-  showOv(`<div class="result-screen game-over-screen">
+  showOv(`<div class="result-screen attack-result-screen game-over-screen">
   <h2 class="en bad">GAME OVER</h2><p class="result-reason">${reason}</p>
   <table class="sc result-stats"><tr><td>スコア</td><td>${score.toLocaleString()}点</td></tr><tr><td>最大連鎖</td><td>${maxChain}連鎖</td></tr><tr><td>消去数</td><td>${cleared.toLocaleString()}個</td></tr><tr><td>記録判定</td><td>記録対象外</td></tr></table>
   <p class="note result-note">スコアアタックは、3分間ゲームオーバーにならずに遊びきったときだけ記録されるよ。</p>
@@ -2676,7 +2688,7 @@ function finishAttack(){
   if(score>B.score){B.score=score;nb.push('スコア')}if(maxChain>B.chain){B.chain=maxChain;nb.push('連鎖')}if(cleared>B.cleared){B.cleared=cleared;nb.push('消去数')}
   AT.runs.push(run);AT.runs.sort((a,b)=>b.score-a.score);AT.runs=AT.runs.slice(0,20);saveAT();
   const rank=AT.runs.indexOf(run)+1;
-  showOv(`<div class="result-screen">
+  showOv(`<div class="result-screen attack-result-screen">
   <h2 class="en">TIME UP</h2><p class="lead result-reason">スコアアタック、3分間のプレイ結果だよ。</p>
   <table class="sc result-stats"><tr><td>スコア</td><td>${score.toLocaleString()}点</td></tr><tr><td>最大連鎖</td><td>${maxChain}連鎖</td></tr><tr><td>消去数</td><td>${cleared.toLocaleString()}個</td></tr><tr><td>ランキング</td><td>${rank&&rank<=10?rank+'位':'圏外'}</td></tr></table>
   <p class="note result-note">${nb.length?'<em>自己ベストを更新したよ！ '+nb.join('・')+'</em>':'今回は自己ベストを更新できなかったよ。'}</p>
@@ -3193,6 +3205,8 @@ function readSuspendData(){
     if(!raw)return null;
     const d=JSON.parse(raw,suspendJsonReviver);
     if(!d||d.version!==1||!['stage','endless','attack'].includes(d.mode))return null;
+    // スコアアタックは中断対象外。旧バージョンで作られた中断データも再開候補にしない。
+    if(d.mode==='attack')return null;
     if(!['play','fall','flash','ignite','blast','swap','wait','clearwait'].includes(d.phase))return null;
     if(!Array.isArray(d.grid)||d.grid.length!==H||!Array.isArray(d.meta)||d.meta.length!==H)return null;
     if(d.grid.some(r=>!Array.isArray(r)||r.length!==W)||d.meta.some(r=>!Array.isArray(r)||r.length!==W))return null;
@@ -3259,8 +3273,9 @@ function captureSuspendData(){
 }
 function suspendPausePanel(){
   const desc=mode==='attack'?`SCORE ATTACK　残り ${fmtClock(ATK_MS-attackT)}　得点 ${score}`:mode==='endless'?`ENDLESS　LEVEL ${level}　得点 ${score}`:`STAGE ${stageLabel(stageIdx)}「${STAGES[stageIdx].name}」`;
+  const suspendButton=mode==='attack'?'':'<button class="btn" data-act="suspend" data-confirm="1">中断</button>';
   showOv(`<h2 class="en">PAUSE</h2><p class="lead">${desc}</p>
-    <div class="row"><button class="btn main" data-act="resume">続ける</button><button class="btn" data-act="suspend" data-confirm="1">中断</button><button class="btn" data-act="retry" data-confirm="1">最初から</button><button class="btn" data-act="help">遊び方</button><button class="btn" data-act="title" data-confirm="1">メニュー</button></div>`);
+    <div class="row"><button class="btn main" data-act="resume">続ける</button>${suspendButton}<button class="btn" data-act="retry" data-confirm="1">最初から</button><button class="btn" data-act="help">遊び方</button><button class="btn" data-act="title" data-confirm="1">メニュー</button></div>`);
 }
 function pauseScreen(){
   if(!['play','fall','flash','ignite','blast','swap','wait','clearwait'].includes(phase))return;
@@ -3268,6 +3283,7 @@ function pauseScreen(){
   suspendPausePanel();
 }
 function requestSuspend(){
+  if(mode==='attack')return;
   if(phase!=='pause'||!prevPhase)return;
   const old=readSuspendData();
   if(old){
@@ -3281,6 +3297,7 @@ function requestSuspend(){
   commitSuspend();
 }
 function commitSuspend(){
+  if(mode==='attack')return;
   try{
     const data=captureSuspendData();
     const raw=JSON.stringify(data,suspendJsonReplacer);
