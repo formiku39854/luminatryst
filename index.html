@@ -756,7 +756,7 @@ html[data-layout=land] .pad .wide{font-size:max(12px,17*var(--p))}
       <button data-k="ROTR" aria-label="右回転"><span class="pad-rotate-icon right" aria-hidden="true"><svg viewBox="0 0 48 48" width="100%" height="100%" fill="none" focusable="false"><path d="M25 38A14 14 0 0 1 25 10" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M39 10L24 1L24 19Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></button>
     </div>
     <div class="pad pad-l" id="padL">
-      <button data-k="DROP" class="wide" aria-label="一気に落とす"><span class="drop-action" aria-hidden="true"><span class="drop-speed left"></span><span class="pad-triangle down"></span><span class="drop-speed right"></span></span><span class="hard-drop-icon" aria-hidden="true"><svg viewBox="0 0 48 48" width="100%" height="100%" fill="none" focusable="false"><path d="M10 6L24 19L38 6M10 24L24 37L38 24" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+      <button data-k="DROP" class="wide" aria-label="一気に落とす"><span class="drop-action" aria-hidden="true"><span class="drop-speed left"></span><span class="pad-triangle down"></span><span class="drop-speed right"></span></span></button>
       <button data-k="L" aria-label="左"><span class="pad-triangle left" aria-hidden="true"></span></button>
       <button data-k="D" class="wide" aria-label="早く落とす"><span class="pad-triangle down" aria-hidden="true"></span></button>
       <button data-k="R" aria-label="右"><span class="pad-triangle right" aria-hidden="true"></span></button>
@@ -2248,6 +2248,7 @@ function nextBlockColor(){
   return colorBag[colorBagIndex++];
 }
 const randPiece=()=>[nextBlockColor(),nextBlockColor()];
+// c[1] at (p.x,p.y) is the fixed rotation pivot; spawn orientation places it below c[0].
 function cells(p){const dx=DX[p.o],dy=DY[p.o];return[{x:p.x+dx,y:p.y+dy,c:p.c[0]},{x:p.x,y:p.y,c:p.c[1]}]}
 const fits=p=>cells(p).every(q=>q.x>=0&&q.x<W&&q.y>=0&&q.y<H&&!grid[q.y][q.x]);
 function grounded(){return !fits({...piece,y:piece.y-1})}
@@ -2898,20 +2899,6 @@ function render(){
     const sm=grounded()?0:Math.min(.999,fallT)*CELL;
     for(const c of cells(piece))ctx.drawImage(tiles[c.c],c.x*CELL,(H-1-c.y)*CELL+sm,CELL,CELL);
 
-    // 軸ブロックは piece.x / piece.y のセル（piece.c[1]）。
-    // 輪郭だけを淡いシアンで点灯／消灯し、ブロック内部の色や模様は変えない。
-    // 250msごとに点灯／消灯を切り替える（各状態250ms）。
-    const axisLit=Math.floor(performance.now()/250)%2===0;
-    if(axisLit){
-      const axisX=piece.x*CELL,axisY=(H-1-piece.y)*CELL+sm;
-      ctx.save();
-      ctx.strokeStyle='rgba(132,205,214,.82)';
-      ctx.lineWidth=1.15;
-      ctx.shadowColor='rgba(105,190,202,.48)';
-      ctx.shadowBlur=4;
-      ctx.strokeRect(axisX+2,axisY+2,CELL-4,CELL-4);
-      ctx.restore();
-    }
   }
   ctx.strokeStyle='#ff5a54';ctx.lineWidth=2.5;ctx.setLineDash([10,6]);ctx.beginPath();ctx.moveTo(0,ly);ctx.lineTo(FW,ly);ctx.stroke();ctx.setLineDash([]);
   if(mode==='stage'||mode==='endless'||mode==='attack'){
@@ -3549,14 +3536,54 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseScreen
 
 /* ---------- sound ---------- */
 let AC=null,muted=true,VOL=20/25;
+let activeSfxVoices=0;
+let lastMoveSfxAt=-Infinity,lastCrackSfxAt=-Infinity;
+const MAX_SFX_VOICES=24;
 try{const savedMute=localStorage.getItem("luminousflux.mute");if(savedMute!==null)muted=savedMute==="1"}catch(e){}
 function setWebAudioSessionType(type){try{if(navigator.audioSession)navigator.audioSession.type=type}catch(e){}}
 setWebAudioSessionType(muted?"ambient":"playback");
-function ac(){try{setWebAudioSessionType(muted?"ambient":"playback");if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
-function beep(f,d,type,v,f2,delay=0){if(!AC||muted)return;try{const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v*VOL,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.03)}catch(e){}}
-const sfx={move:()=>beep(520,.03,'square',.015),rot:()=>beep(780,.05,'triangle',.05),land:()=>beep(170,.09,'sine',.12,80),
+function ac(){
+  try{
+    if(!AC){
+      const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+      if(!AudioContextClass)return;
+      try{AC=new AudioContextClass({latencyHint:"interactive"})}
+      catch(e){AC=new AudioContextClass()}
+    }
+    if(AC.state==="suspended"){
+      const resumePromise=AC.resume();
+      if(resumePromise&&typeof resumePromise.catch==="function")resumePromise.catch(()=>{});
+    }
+  }catch(e){}
+}
+function beep(f,d,type,v,f2,delay=0){
+  if(!AC||muted||activeSfxVoices>=MAX_SFX_VOICES)return;
+  let o=null,g=null;
+  try{
+    const t=AC.currentTime+Math.max(0,delay);
+    o=AC.createOscillator();g=AC.createGain();
+    o.type=type;o.frequency.setValueAtTime(f,t);
+    if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+    g.gain.setValueAtTime(v*VOL,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g);g.connect(AC.destination);
+    o.onended=()=>{
+      try{o.disconnect()}catch(e){}
+      try{g.disconnect()}catch(e){}
+      activeSfxVoices=Math.max(0,activeSfxVoices-1);
+    };
+    o.start(t);o.stop(t+d+.03);activeSfxVoices++;
+  }catch(e){
+    if(o)try{o.disconnect()}catch(ignore){}
+    if(g)try{g.disconnect()}catch(ignore){}
+  }
+}
+const sfx={
+  // Rapid DAS movement still moves every frame-step; only the repeated click is rate-limited.
+  move:()=>{const now=performance.now();if(now-lastMoveSfxAt<90)return;lastMoveSfxAt=now;beep(520,.03,'square',.015)},
+  rot:()=>beep(780,.05,'triangle',.05),land:()=>beep(170,.09,'sine',.12,80),
   clear:n=>{const f=440*2**((Math.min(n,8)-1)*2/12);[0,4,7].forEach((s,i)=>beep(f*2**(s/12),.14,'triangle',.07,0,i*.05))},
-  crack:()=>beep(120,.16,'sawtooth',.05,55),fuse:()=>{beep(920,.045,'square',.035,620);beep(1080,.045,'square',.03,760,0.12)},boom:()=>beep(90,.4,'sawtooth',.12,30),
+  crack:()=>{const now=performance.now();if(now-lastCrackSfxAt<65)return;lastCrackSfxAt=now;beep(120,.16,'sawtooth',.05,55)},
+  fuse:()=>{beep(920,.045,'square',.035,620);beep(1080,.045,'square',.03,760,0.12)},boom:()=>beep(90,.4,'sawtooth',.12,30),
   fanfare:()=>[0,4,7,12,16].forEach((s,i)=>beep(523*2**(s/12),.22,'triangle',.08,0,i*.1)),
   bonus:()=>[0,7,12,19].forEach((x,i)=>beep(660*2**(x/12),.12,'square',.04,0,i*.06)),
   swap:()=>{beep(480,.18,'sine',.065,820);beep(760,.16,'triangle',.05,1180,.08);beep(1180,.14,'sine',.035,920,.2)},
@@ -4639,9 +4666,7 @@ html[data-layout=land][data-input=touch] .pad-rotate-icon{flex:0 0 calc(30 * var
 .pad-rotate-icon.left{transform:scaleX(-1)!important}
 </style>
 
-<style id="luminatryst-40-tablet-controller-scope">
-/* The extra symbol is hidden by default; the phone keeps its original drop icon. */
-.hard-drop-icon{display:none}
+<style id="luminatryst-41-tablet-controller-scope">
 /* Tablet landscape only. The 470px short-side threshold excludes phone landscape. */
 @media (orientation:landscape) and (min-height:470px) and (pointer:coarse){
 
@@ -4681,24 +4706,42 @@ html[data-layout=land][data-input=touch] .pad-rotate-icon{
   margin:auto!important;color:#d8b4ff!important;filter:drop-shadow(0 0 4px #a356ffb0)!important;
 }
 html[data-layout=land][data-input=touch] .pad-rotate-icon svg{transform:translateY(calc(3 * var(--p)))}
-/* Red hard-drop button and double-down symbol are tablet-landscape-only. */
+/* Hard-drop button reuses the same pink icon and cabinet styling as the phone. */
 html[data-layout=land][data-input=touch] .touch-controls [data-k="DROP"]{
   display:flex!important;align-items:center!important;justify-content:center!important;
-  border-color:#ff3b3b!important;color:#ff7777!important;
-  background:linear-gradient(145deg,#2b1014,#0d0b16 72%)!important;
-  text-shadow:0 0 7px #ff3b3b;
-  box-shadow:inset 0 0 12px #ff3b3b26,0 0 8px #ff3b3b26!important;
+  border-color:#ff3b9d!important;color:#fff!important;
+  background:linear-gradient(145deg,#241020,#0d0b16 72%)!important;
+  text-shadow:0 0 6px #ff3b9d;
+  box-shadow:inset 0 0 12px #ff3b9d20,0 0 8px #ff3b9d20!important;
 }
 html[data-layout=land][data-input=touch] .touch-controls [data-k="DROP"]:active{
-  background:#ff3b3b35!important;box-shadow:0 0 16px #ff3b3b88,inset 0 0 12px #ff3b3b55!important;
+  background:#ff3b9d30!important;box-shadow:0 0 16px #ff3b9d77,inset 0 0 12px #ff3b9d44!important;
 }
-html[data-layout=land][data-input=touch] .drop-action{display:none!important}
-html[data-layout=land][data-input=touch] .hard-drop-icon{
-  display:block!important;flex:0 0 calc(38 * var(--p))!important;
-  width:calc(38 * var(--p))!important;height:calc(38 * var(--p))!important;
-  margin:auto!important;color:#ff7777;filter:drop-shadow(0 0 5px #ff3b3b99)
+html[data-layout=land][data-input=touch] .drop-action{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:calc(5 * var(--p));height:calc(24 * var(--p));color:#ff75bb;
 }
-html[data-layout=land][data-input=touch] .hard-drop-icon svg{display:block;width:100%;height:100%;overflow:visible}
+html[data-layout=land][data-input=touch] .drop-action .pad-triangle.down{
+  flex:0 0 calc(22 * var(--p));width:calc(22 * var(--p));height:calc(22 * var(--p));
+  filter:drop-shadow(0 0 5px currentColor);
+}
+html[data-layout=land][data-input=touch] .drop-action .pad-triangle.down::before{
+  border-left:calc(11 * var(--p)) solid transparent;
+  border-right:calc(11 * var(--p)) solid transparent;
+  border-top:calc(22 * var(--p)) solid currentColor;
+}
+html[data-layout=land][data-input=touch] .drop-speed{
+  position:relative;display:block;flex:0 0 calc(13 * var(--p));
+  width:calc(13 * var(--p));height:calc(20 * var(--p));
+}
+html[data-layout=land][data-input=touch] .drop-speed::before,
+html[data-layout=land][data-input=touch] .drop-speed::after{
+  content:"";position:absolute;width:calc(11 * var(--p));height:calc(2 * var(--p));
+  border-radius:2px;background:#ff79bd;box-shadow:0 0 5px #ff3b9d88;
+}
+html[data-layout=land][data-input=touch] .drop-speed::before{top:calc(4 * var(--p));left:0;transform:rotate(22deg)}
+html[data-layout=land][data-input=touch] .drop-speed::after{top:calc(13 * var(--p));left:calc(2 * var(--p));transform:rotate(-22deg)}
+html[data-layout=land][data-input=touch] .drop-speed.right{transform:scaleX(-1)}
 
 }
 /* Keep the level controls from triggering a touch scroll gesture. */
