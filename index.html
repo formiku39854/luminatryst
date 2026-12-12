@@ -1871,7 +1871,18 @@ const curSpeed=()=>mode==='endless'?lvSpeed(level):mode==='attack'?5000:stSpeed(
 let grid,piece=null,queue=[],stageIdx=0,score=0,stock=START_STOCK,moveClr=0,selPage=-1,selSize=20,chain=0,maxChain=0,phase='title',prevPhase=null;
 let waitT=0,fallT=0,lockT=0,lockResets=0,groundContactElapsed=0,groundTouched=false,soft=false,moving=null,movingSet=new Set(),stepT=0,flash=null,blast=null,ignition=null,bombChain=null,fallGroupIds=null;
 let helpPrev=null,readyT=0,popups=[],parts=[],banner=null,das=null,lastRotFail=0,afterHelp=null,bonusTransfers=[];
-function clearGameplayInput(){das=null;soft=false;}
+// 操作可能でない演出中に押された左右・下入力も、離されるまで保持する。
+// 次のピースが操作可能になった瞬間に、保持中の入力を適用する。
+const heldGameplayInputs=new Set();
+const INPUT_HOLD_PHASES=new Set(['ready','preview','play','fall','flash','ignite','blast','swap','wait','clearwait']);
+function clearGameplayInput(){das=null;soft=false;heldGameplayInputs.clear();}
+function applyHeldGameplayInputs(){
+  das=null;soft=heldGameplayInputs.has('D');
+  // 左右が同時に保持されている場合は、最後に押された方向を優先する。
+  const horizontal=[...heldGameplayInputs].filter(k=>k==='L'||k==='R');
+  const k=horizontal.length?horizontal[horizontal.length-1]:null;
+  if(k){const d=k==='L'?-1:1;moveH(d);das={d,t:0,on:false}}
+}
 let best={};try{best=JSON.parse(localStorage.getItem('luminousflux-stage-v1')||'{}')}catch(e){}
 function saveBest(){try{localStorage.setItem('luminousflux-stage-v1',JSON.stringify(best))}catch(e){}}
 // ベスト記録の付け替え表。STAGE_REMAPS[v] は版 v で行う付け替え（旧id→新id）。済んだ版は localStorage に記録し、二度は行わない
@@ -2360,14 +2371,15 @@ function spawn(){
   if(mode==='stage'&&stock<=0){piece=null;if(pendingBonus()){phase='wait';waitT=0;return}return gameOver('ストックを使い切っちゃったよ')}
   piece={x:4,y:16,o:0,c:queue.shift()};queue.push(randPiece());if(mode==='stage'){stock--;if(STOCK_ALERTS.has(stock))sfx.stockWarning(stock)}
   if(!fits(piece)){return gameOver('ブロックを出す場所がなくなっちゃったよ')}
-  fallT=0;lockT=0;lockResets=0;groundContactElapsed=0;groundTouched=false;soft=false;phase='play';drawNext();hud();
+  fallT=0;lockT=0;lockResets=0;groundContactElapsed=0;groundTouched=false;soft=false;das=null;phase='play';
+  applyHeldGameplayInputs();drawNext();hud();
 }
 function lock(){
   for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(meta[y][x]&&meta[y][x].pc)meta[y][x]=null;
   swapDone=false;turnAny=false;
   for(const c of cells(piece)){grid[c.y][c.x]=c.c;meta[c.y][c.x]={pc:1}}
   for(const c of cells(piece))if(c.y>0&&grid[c.y-1][c.x]===NITRO)meta[c.y-1][c.x]={...(meta[c.y-1][c.x]||{}),armed:true};
-  piece=null;sfx.land();chain=0;moveClr=0;bombChain=null;ignition=null;if(mode==='stage')captureCountdownsForTurn();startFall()}
+  piece=null;das=null;soft=false;sfx.land();chain=0;moveClr=0;bombChain=null;ignition=null;if(mode==='stage')captureCountdownsForTurn();startFall()}
 function startFall(){fallGroupIds=null;phase='fall';prepStep()}
 function prepStep(){moving=fallSet();movingSet=new Set(moving?moving.map(([x,y])=>y*W+x):[]);stepT=0;if(!moving)afterFall()}
 function afterFall(){
@@ -3735,11 +3747,24 @@ function xferLoad(){const ta=$('xfIn');if(!ta)return;const d=xferDecode(ta.value
 
 /* ---------- input ---------- */
 function press(k){
-  if(phase!=='play')return;
-  if(k==='L'||k==='R'){const d=k==='L'?-1:1;moveH(d);das={d,t:0,on:false}}
-  else if(k==='D'){soft=true}else if(k==='DROP')hardDrop();else if(k==='ROTL')rotate(-1);else if(k==='ROTR')rotate(1);
+  // 左右移動・ソフトドロップは、ピース解決中も押下状態だけ記録しておく。
+  if(k==='L'||k==='R'||k==='D'){
+    if(ov.classList.contains('on')||!INPUT_HOLD_PHASES.has(phase)||heldGameplayInputs.has(k))return;
+    heldGameplayInputs.add(k);
+    if(phase==='play'){
+      if(k==='L'||k==='R'){const d=k==='L'?-1:1;moveH(d);das={d,t:0,on:false}}
+      else soft=true;
+    }
+    return;
+  }
+  if(phase!=='play'||ov.classList.contains('on'))return;
+  if(k==='DROP')hardDrop();else if(k==='ROTL')rotate(-1);else if(k==='ROTR')rotate(1);
 }
-function release(k){if((k==='L'&&das&&das.d<0)||(k==='R'&&das&&das.d>0))das=null;if(k==='D')soft=false}
+function release(k){
+  heldGameplayInputs.delete(k);
+  if((k==='L'&&das&&das.d<0)||(k==='R'&&das&&das.d>0))das=null;
+  if(k==='D')soft=false;
+}
 const KM={ArrowLeft:'L',ArrowRight:'R',ArrowDown:'D',ArrowUp:'DROP',' ':'DROP',z:'ROTL',Z:'ROTL',x:'ROTR',X:'ROTR'};
 addEventListener('keydown',e=>{if(e.target&&e.target.closest&&e.target.closest('textarea,input[type=text]'))return;ac();
   if(phase==='ready'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(!e.repeat)goStage();return}
