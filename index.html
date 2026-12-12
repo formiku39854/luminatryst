@@ -752,9 +752,9 @@ html[data-layout=land] .pad .wide{font-size:max(12px,17*var(--p))}
   </div>
   <div class="touch-controls" id="touchControls" aria-label="タッチ操作">
     <div class="pad pad-r" id="padR">
-      <button data-k="ROTL" aria-label="左回転"><span class="pad-rotate-icon left" aria-hidden="true"><svg viewBox="0 0 48 48" width="100%" height="100%" fill="none" focusable="false"><path d="M21.57 10.21A14 14 0 1 0 34.72 15" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><path d="M30.86 10.4L39.19 12.55L31.53 18.97Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span></button>
+      <button data-k="ROTL" aria-label="左回転"><span class="pad-rotate-icon left" aria-hidden="true"><svg viewBox="0 0 48 48" width="100%" height="100%" fill="none" focusable="false"><path d="M25 38A14 14 0 0 1 25 10" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M39 10L24 1L24 19Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></button>
       <button data-k="DROP" class="wide" aria-label="一気に落とす"><span class="drop-action" aria-hidden="true"><span class="drop-speed left"></span><span class="pad-triangle down"></span><span class="drop-speed right"></span></span></button>
-      <button data-k="ROTR" aria-label="右回転"><span class="pad-rotate-icon right" aria-hidden="true"><svg viewBox="0 0 48 48" width="100%" height="100%" fill="none" focusable="false"><path d="M21.57 10.21A14 14 0 1 0 34.72 15" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><path d="M30.86 10.4L39.19 12.55L31.53 18.97Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span></button>
+      <button data-k="ROTR" aria-label="右回転"><span class="pad-rotate-icon right" aria-hidden="true"><svg viewBox="0 0 48 48" width="100%" height="100%" fill="none" focusable="false"><path d="M25 38A14 14 0 0 1 25 10" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M39 10L24 1L24 19Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span></button>
     </div>
     <div class="pad pad-l" id="padL">
       <button data-k="L" aria-label="左"><span class="pad-triangle left" aria-hidden="true"></span></button>
@@ -4506,6 +4506,9 @@ html[data-layout=port][data-input=touch] .pad-rotate-icon::before,
 html[data-layout=port][data-input=touch] .pad-rotate-icon::after{display:none!important;content:none!important}
 .pad-rotate-icon{display:block;color:#c58aff;filter:drop-shadow(0 0 4px #b65cff99)}
 .pad-rotate-icon svg{display:block;width:100%;height:100%;overflow:visible}
-.pad-rotate-icon.left{transform:none!important}
-.pad-rotate-icon.right{transform:scaleX(-1)!important}
+html[data-layout=port][data-input=touch] .pad-rotate-icon{flex:0 0 calc(54 * var(--p))!important;width:calc(54 * var(--p))!important;height:calc(54 * var(--p))!important}
+html[data-layout=land][data-input=touch] .pad-rotate-icon{flex:0 0 calc(38 * var(--p))!important;width:calc(38 * var(--p))!important;height:calc(38 * var(--p))!important}
+/* 元のSVGは「⊂」(右回転=時計回り)。左回転は反転して「⊃」にする */
+.pad-rotate-icon.right{transform:none!important}
+.pad-rotate-icon.left{transform:scaleX(-1)!important}
 </style>
