@@ -750,15 +750,17 @@ html[data-layout=land] .pad .wide{font-size:max(12px,17*var(--p))}
       </div>
     </aside>
   </div>
-  <div class="pad pad-r" id="padR">
-    <button data-k="ROTL" aria-label="左回転">⟲</button>
-    <button data-k="DROP" class="wide" aria-label="一気に落とす">一気に落とす</button>
-    <button data-k="ROTR" aria-label="右回転">⟳</button>
-  </div>
-  <div class="pad pad-l" id="padL">
-    <button data-k="L" aria-label="左"><span class="pad-triangle left" aria-hidden="true"></span></button>
-    <button data-k="D" class="wide" aria-label="早く落とす"><span class="pad-triangle down" aria-hidden="true"></span></button>
-    <button data-k="R" aria-label="右"><span class="pad-triangle right" aria-hidden="true"></span></button>
+  <div class="touch-controls" id="touchControls" aria-label="タッチ操作">
+    <div class="pad pad-r" id="padR">
+      <button data-k="ROTL" aria-label="左回転"><span class="pad-rotate-icon left" aria-hidden="true"></span></button>
+      <button data-k="DROP" class="wide" aria-label="一気に落とす"><span class="drop-action"><span class="drop-speed left" aria-hidden="true"></span><span class="pad-triangle down" aria-hidden="true"></span><span class="drop-speed right" aria-hidden="true"></span></span><span class="drop-label">一気に落とす</span></button>
+      <button data-k="ROTR" aria-label="右回転"><span class="pad-rotate-icon right" aria-hidden="true"></span></button>
+    </div>
+    <div class="pad pad-l" id="padL">
+      <button data-k="L" aria-label="左"><span class="pad-triangle left" aria-hidden="true"></span></button>
+      <button data-k="D" class="wide" aria-label="早く落とす"><span class="pad-triangle down" aria-hidden="true"></span></button>
+      <button data-k="R" aria-label="右"><span class="pad-triangle right" aria-hidden="true"></span></button>
+    </div>
   </div>
 </div>
 <div class="ov" id="ov"><div class="panel" id="panel"></div></div>
@@ -1570,7 +1572,126 @@ const STAGES=[
  {id:'0797',name:'お化け屋敷',map:["....!....", "...###...", "..#####..", ".#######.", ".#.....#.", ".#.....#.", ".#######."],ext:{"ghosts": {"a": [".........", ".........", ".........", ".........", "...#.#...", "..#.#.#..", "........."]}}},
  {id:'0798',name:'三匹の子ぶた',map:[".........", ".........", "........!", "GGG###HHH", "G.G#.#H.H", "GGG###HHH"],ext:{"ghosts": {"a": [".N.......", ".........", ".........", ".........", ".........", "........."]}}},
  {id:'0799',name:'プリン',map:["...o.o...", "..#####..", ".#######.", ".#######.", "#########"]},
- {id:'0800',name:'八百万の神',map:["....L....", "...#y#...", "..#####..", "HHHHHHHHH", ".#.....#.", ".#..!..#.", ".#..#..#.", ".#y###y#.", "TT##N##TT", "#########"],ext:{"count": [20, 20, 20, 20], "ghosts": {"a": [".........", ".........", ".........", ".........", ".........", "...B.B...", ".........", ".........", ".........", "........."]}}}
+ {id:'0800',name:'八百万の神',map:["....L....", "...#y#...", "..#####..", "HHHHHHHHH", ".#.....#.", ".#..!..#.", ".#..#..#.", ".#y###y#.", "TT##N##TT", "#########"],ext:{"count": [20, 20, 20, 20], "ghosts": {"a": [".........", ".........", ".........", ".........", ".........", "...B.B...", ".........", ".........", ".........", "........."]}}},
+ // 0801–0810
+ {"id":"0801","name":"双子の鐘","map":["...#...#.","...###...","..#...#..","..#B.B#..","###...###","#########"]},
+ {"id":"0802","name":"渡り廊下","map":["F.......F","F.H...H.F","F.#####.F","F..#.#..F","#########"]},
+ {"id":"0803","name":"三叉路","map":["....#....","...#B#...","..##.##..",".##...##.","#########"]},
+ {"id":"0804","name":"白磁の回廊","map":["G..###..G",".G.###.G.","..#...#..",".G#####G.","#########"]},
+ {"id":"0805","name":"水脈","map":["..R...R..",".##...##.","...R.R...","#########"],"ext":{"rain":["DL","DR","UL","UR"]}},
+ {"id":"0806","name":"灯台の影","map":["....L....","..r...b..",".###.###.","#..#.#..#","#########"]},
+ {"id":"0807","name":"片道標識","map":["....>....","....#....","..###.###","..B.....B","#########"]},
+ {"id":"0808","name":"井戸端会議","map":["F..#..F..","F..#..F..","...#.#...","...###...","#########"]},
+ {"id":"0809","name":"二つの核","map":["..11...22","..11...22","..#...#..",".#######.","#########"]},
+ {"id":"0810","name":"新月の祭壇","map":["..N...N..",".#B...B#.","###...###","..G...G..","#########"]},
+
+ // 0811–0820
+ {"id":"0811","name":"導火線の分岐","map":["..B...B..",".##B#B##.","###...###","...#B#...","#########"]},
+ {"id":"0812","name":"片道切符","map":["....^....","....#....","...###...","..#...#..","#########"]},
+ {"id":"0813","name":"火花の交差","map":["..>...<..",".##B#B##.","#########"]},
+ {"id":"0814","name":"五マスの火","map":["....N....","..#####..",".#BBBBB#.","#########"]},
+ {"id":"0815","name":"煙の橋","map":["B.......B","#########","..H...H..",".#######.","#########"]},
+ {"id":"0816","name":"遮炎壁","map":["..B...B..","..F...F..","#########","#.......#","#########"]},
+ {"id":"0817","name":"火口の階段","map":["B..#....B","#B.###.B#","##B...B##",".###.###.","....B....","#########"]},
+ {"id":"0818","name":"遠い火種","map":["B........","#########","....F....","....B....","#########"]},
+ {"id":"0819","name":"折り返す炎","map":[">..###..<","#########","<..###..>","#########"]},
+ {"id":"0820","name":"百発千中","map":[".XX...XX.",".XX...XX.","##.....##","..#####..","#########"]},
+
+ // 0821–0830
+ {"id":"0821","name":"虹の片側","map":["....R....","....p....","...###...","..#...#..","#########"],"ext":{"rain":["D"]}},
+ {"id":"0822","name":"虹の三段橋","map":["..R...R..","..#...#..",".R#####R.","#########"],"ext":{"rain":["DL","DR","UL","UR"]}},
+ {"id":"0823","name":"七色の灯","map":["....L....",".p.r.o.y.","..g.c.b..",".v.....v.","#########"]},
+ {"id":"0824","name":"光の届く先","map":["L........","#########","p.p.p.p.p","#########","r.r.r.r.r"]},
+ {"id":"0825","name":"色見本の塔","map":["..11..22.","..11..22.","...33....","...33....","#########"]},
+ {"id":"0826","name":"虹彩の門","map":["..R...R..",".###.###.","..#...#..","..R...R..","#########"],"ext":{"rain":["D","D","U","U"],"frozen":[".........",".........",".........",".........","..*...*.."]}},
+ {"id":"0827","name":"青い回路","map":["..R.R....",".##.###..","....R.R..","..######.","#########"],"ext":{"rain":["LR","DL","UR","LR"]}},
+ {"id":"0828","name":"七色の盃","map":["...11....","...11....",".22...33.",".22...33.",".44...55.",".44...55.","#########"]},
+ {"id":"0829","name":"光彩の階段","map":["L........","#L.......","##L......","###L.....","####L....","#########"]},
+ {"id":"0830","name":"虹の終着駅","map":["..R...R..","..L...L..",".###.###.","..R...R..","#########"],"ext":{"rain":["D","D","U","U"]}},
+
+ // 0831–0840
+ {"id":"0831","name":"凍土の門","map":["...###...","..#...#..",".##.y.##.","#########"],"ext":{"frozen":[".........",".........",".**...**.","........."]}},
+ {"id":"0832","name":"氷柱の洞窟","map":["F.......F","F..###..F","F.#...#.F","F.#####.F","FFFFFFFFF"],"ext":{"frozen":[".........","....*....",".........",".........","........."]}},
+ {"id":"0833","name":"零下の砂時計","map":["...T.T...","..#####..",".##...##.","#########"],"ext":{"count":[4,7]}},
+ {"id":"0834","name":"冷凍保存","map":["#########","#.......#","#.r...b.#","#.#####.#","#.......#","#########"],"ext":{"frozen":[".........",".........","..*...*..",".........",".........","........."]}},
+ {"id":"0835","name":"雪解け水","map":["....R....","...###...","..#...#..",".##...##.","#########"],"ext":{"rain":["D"],"frozen":[".........",".........",".........",".........","..*...*.."]}},
+ {"id":"0836","name":"時限倉庫","map":["T#..#..#T","#########","..T...T..","#########"],"ext":{"count":[3,6,4,5]}},
+ {"id":"0837","name":"当たりつき自販機","map":["F.......F","F...S...F","F#######F","FFFFFFFFF"],"ext":{"slot":[["B","L","N","R"]]}},
+ {"id":"0838","name":"福引きの列","map":["..S...S..",".#######.","..S...S..","#########"],"ext":{"slot":[["#","B","G"],["L","N","R"],["H","T","F"],["=","N","R"]]}},
+ {"id":"0839","name":"解凍手順","map":["....B....","..#####..",".#.....#.","..#####..","....L....","#########"],"ext":{"frozen":["....*....",".........",".........",".........","....*....","........."]}},
+ {"id":"0840","name":"春雷","map":["....L....","..T...T..",".###B###.","..R...R..","#########"],"ext":{"count":[5,5],"rain":["DL","DR"]}},
+
+ // 0841–0850
+ {"id":"0841","name":"気配だけの壁","map":["....!....","...###...","..#####..",".#######.","#########"],"ext":{"ghosts":{"a":[".........","..#####..","..#...#..","..#B..#..","..#####.."]}}},
+ {"id":"0842","name":"影の番人","map":["F.......F","F..!....F","F#######F","FFFFFFFFF"],"ext":{"ghosts":{"a":[".........","..###....","..#.#....","..###....","........."]}}},
+ {"id":"0843","name":"鏡の裏側","map":["...!...!.","..#####..",".#######.","#########"],"ext":{"excl":["a","b"],"ghosts":{"a":[".........","..###....","..#B#....","..###...."],"b":[".........","......###","......#N#","......###"]}}},
+ {"id":"0844","name":"空白の廊下","map":["#########",".........","..#####..",".........","#########","....!...."],"ext":{"ghosts":{"a":[".........","...###...","...#.#...","...###..."]}}},
+ {"id":"0845","name":"二重の封印","map":["..!..!...","..#####..","#########"],"ext":{"excl":["a","b"],"ghosts":{"a":[".........","..OO.....","..OO....."],"b":[".........",".....XX..",".....XX.."]}}},
+ {"id":"0846","name":"消えた踊り場","map":[".........","..#####..","..#...#..","..#!..#..","..#####..","#########"],"ext":{"ghosts":{"a":[".........",".F.....F.",".F.###.F.","...B.B..."]}}},
+ {"id":"0847","name":"隠し扉の先","map":["F.......F","F..!...F.","F#######F","FFFFFFFFF"],"ext":{"ghosts":{"a":[".........","...R.....","...###...","...B.....","........."]}}},
+ {"id":"0848","name":"影の歯車","map":["...!.....","..###....",".#####...","#########"],"ext":{"ghosts":{"a":[".........","...KK....","...KK....","....B...."]}}},
+ {"id":"0849","name":"封印解除","map":["..!..!...","#########","..#...#..","#########"],"ext":{"excl":["a","b"],"ghosts":{"a":[".........",".G.....G.","..G...G..","...G.G..."],"b":[".........","..B...B..",".#######."]}}},
+ {"id":"0850","name":"影絵の舞台","map":["!.......!","#########","....!....","#########"],"ext":{"excl":["a","b","c"],"ghosts":{"a":[".........","..###....","..#.#....","..###....","........."],"b":[".........","......###","......#B#","......###"],"c":[".........","...HHH...","...###..."]}}},
+
+ // 0851–0860
+ {"id":"0851","name":"席替え","map":["F...#...F","F.p...b.F","F#######F","FFFFFFFFF"],"ext":{"swap":[[2,1],[6,1]]}},
+ {"id":"0852","name":"鏡面交換","map":["F.......F","F.r.....F","F.F###F.F","F.....b.F","FFFFFFFFF"],"ext":{"swap":[[2,1],[6,3]]}},
+ {"id":"0853","name":"入れ替わる橋","map":["F.......F",".H##.##B.","F#.....#F","#########"],"ext":{"swap":[[1,1],[7,1]]}},
+ {"id":"0854","name":"二枚の札","map":["..y...b..","#########","..###....","#########"],"ext":{"swap":[[2,0],[6,0]]}},
+ {"id":"0855","name":"転位の罠","map":["F..r.b..F","F.#F#F#.F","F.......F","FFFFFFFFF"],"ext":{"swap":[[3,0],[5,0]]}},
+ {"id":"0856","name":"空席の移動","map":["..r.F....","###...###","..#...#..","#########"],"ext":{"swap":[[2,0],[6,0]]}},
+ {"id":"0857","name":"入れ替え階段","map":["F.......F","Fp#####bF","F#.....#F","#########"],"ext":{"swap":[[1,1],[7,1]]}},
+ {"id":"0858","name":"鏡の迷路","map":["#########","#p.#.#.b#","#F.....F#","#########"],"ext":{"swap":[[1,1],[7,1]]}},
+ {"id":"0859","name":"交差点の交換","map":["....B....","##F.#.F##","..r...b..","#########"],"ext":{"swap":[[2,2],[6,2]]}},
+ {"id":"0860","name":"転送網","map":["N........","#########","#.......#","#...B...#","#########"],"ext":{"swap":[[0,0],[4,3]]}},
+
+ // 0861–0870
+ {"id":"0861","name":"巨石の門","map":["...OO....","...OO....","..#####..",".##...##.","#########"]},
+ {"id":"0862","name":"硬岩の二重壁","map":["..KK.....","..KK.....","#########",".....KK..",".....KK..","#########"]},
+ {"id":"0863","name":"硝子細工","map":["G.G.G.G.G",".G.G.G.G.","G.G.G.G.G","#########"]},
+ {"id":"0864","name":"大鏡","map":["...QQ....","...QQ....","F.......F","F#######F","FFFFFFFFF"]},
+ {"id":"0865","name":"重ね岩","map":["..WW.....","..WW.....","..HHHHH..","#########"]},
+ {"id":"0866","name":"ひと粒の核","map":["..11..22.","..11..22.","...33....","...33....","#########"]},
+ {"id":"0867","name":"巨人の目覚め","map":["..XX.....","..XX.....","...B.B...","#########"]},
+ {"id":"0868","name":"四角い太陽","map":["....44...","....44...","..L...L..",".#######.","#########"]},
+ {"id":"0869","name":"積み木崩し","map":["OO...KK..","OO...KK..","..HHHHH..","#########"]},
+ {"id":"0870","name":"八面体","map":[".OO...KK.",".OO...KK.","...XX....","...XX....","##.....##","#########"]},
+
+ // 0871–0880
+ {"id":"0871","name":"燃料補給","map":["...N.....","..###....",".##..##..","#########"]},
+ {"id":"0872","name":"五マスの余波","map":["....N....","..#...#..",".#######.","..#...#..","#########"]},
+ {"id":"0873","name":"連鎖着火","map":["B..N..B..","#########","..B...B..","#########"]},
+ {"id":"0874","name":"火種の迷宮","map":["....>....","..#####..",".B.....B.","..#####..","....N....","#########"]},
+ {"id":"0875","name":"半径五マス","map":["....N....","...###...","..#####..",".#######.","..#####..","...###...","#########"]},
+ {"id":"0876","name":"二重爆心","map":["..N...N..",".###.###.","..B...B..","#########"]},
+ {"id":"0877","name":"貫通しない炎","map":["....N....","..F...F..","..#...#..","#########","..B...B.."]},
+ {"id":"0878","name":"逆火","map":["<..B.B..>","#########","....N....","#########"]},
+ {"id":"0879","name":"火花の梯子","map":["...^.....","...#.....","..#>.....",".##......","###......","#########"]},
+ {"id":"0880","name":"大爆発のあと","map":["..N...N..","..B...B..",".##...##.","..L...L..","#########"]},
+
+ // 0881–0890
+ {"id":"0881","name":"凍れる導火線","map":["...B.....","..###....",".##..##..","#########"],"ext":{"frozen":["...*.....",".........",".........","........."]}},
+ {"id":"0882","name":"虹色の避雷針","map":["...R.....","...>.....","..#####..",".##...##.","#########"],"ext":{"rain":["D"]}},
+ {"id":"0883","name":"硝子の時限装置","map":["G..T..G..",".#######.","...B.....","#########"],"ext":{"count":[4]}},
+ {"id":"0884","name":"見えない金庫","map":["F.......F","F..!....F","F#######F","FFFFFFFFF"],"ext":{"ghosts":{"a":[".........","..WW.....","..WW.....","....%....","........."]}}},
+ {"id":"0885","name":"交換式導火線","map":["B.......N","#########","...#.#...","#########"],"ext":{"swap":[[0,0],[8,0]]}},
+ {"id":"0886","name":"二重の光源","map":["L.......L",".p.r.o.y.","..g.c.b..",".v.....v.","#########"]},
+ {"id":"0887","name":"光に集う","map":["....L....","p.p.p.p.p","#########","r.r.r.r.r","#########","b.b.b.b.b"]},
+ {"id":"0888","name":"氷結した宝物庫","map":["F.......F","F...S...F","F#######F","FFFFFFFFF"],"ext":{"slot":[["B","L","N","R"]],"frozen":[".........","....*....",".........","........."]}},
+ {"id":"0889","name":"三方向の門","map":["..H...H..",".#######.","..H...H..","#########"]},
+ {"id":"0890","name":"百鬼夜行","map":["..!..!...","..R...R..","###B.B###","..N...N..","#########"],"ext":{"excl":["a","b"],"ghosts":{"a":[".........","..###....","..#B#....","..###...."],"b":[".........","......###","......#N#","......###"]},"rain":["DL","DR"]}},
+
+ // 0891–0900
+ {"id":"0891","name":"百の踊り場","map":["B.......B","#B.....B#","##B...B##","###B.B###","#########"]},
+ {"id":"0892","name":"蛇行回廊","map":["#########","......###","###......","......###","###......","......###","#########"]},
+ {"id":"0893","name":"三重封印","map":["!.!....!.","#########","..F...F..","#########"],"ext":{"excl":["a","b","c"],"ghosts":{"a":[".........","..###....","...#.#...","...###...","........."],"b":[".........","...GG....","...GG....","........."],"c":[".........","...BBB...","#########"]}}},
+ {"id":"0894","name":"四季の境界","map":["....L....","..T...T..",".R#####R.","..B...B..","#########"],"ext":{"count":[4,6],"rain":["DL","DR"],"frozen":[".........",".........",".........","..*...*..","........."]}},
+ {"id":"0895","name":"八色の共鳴","map":[".p.r.o.y.","..g.c.b..","...vRv...","..#...#..","#########"],"ext":{"rain":["LR"]}},
+ {"id":"0896","name":"天秤の試練","map":["F.......F","#..B.y..#","#########","#...N...#","#########"],"ext":{"swap":[[3,1],[5,1]]}},
+ {"id":"0897","name":"最終配線","map":["^..B...>V","#########","<..B...^>","#########"]},
+ {"id":"0898","name":"光と影の協奏","map":["...L.....","..!..!...","#########","..R...R.."],"ext":{"excl":["a","b"],"ghosts":{"a":[".........","..###....","..#L#....","..###...."],"b":[".........","......###","......#B#","......###"]},"rain":["D","U"]}},
+ {"id":"0899","name":"九百目前","map":["..N...N..","..G...G..",".##B#B##.","..R...R..","#########"],"ext":{"rain":["DL","DR"]}},
+ {"id":"0900","name":"千里の門","map":["..N...N..",".XX...XX.",".XX...XX.","##T.H.T##","..!..!...","..R...R..","#########"],"ext":{"excl":["a","b"],"ghosts":{"a":[".........","..QQ.....","..QQ.....","...G....."],"b":[".........",".....WW..",".....WW..","......B.."]},"count":[5,5],"rain":["DL","DR"],"frozen":[".........",".........",".........","..*...*..",".........",".........","........."]}}
 ];
 const START_STOCK=100,MAX_STOCK=999;
 const MAX_SCORE=99_999_999,MAX_BLOCKS=99_999,MAX_LEVEL=999,MAX_CHAIN=999;
@@ -2853,7 +2974,26 @@ function hudAttack(){$('hHighScore').parentElement.style.display='none';$('hHigh
   $('hChain').textContent=maxChain;$('l3').innerHTML='<i>BLOCK</i>';
   setHudModeTitle('SCORE ATTACK','attack');requestAnimationFrame(fitStatValues)}
 /* ---------- overlay screens ---------- */
-function showOv(h,focusSelector=null){panel.innerHTML=h;panel.scrollTop=0;panel.scrollLeft=0;ov.scrollTop=0;ov.classList.add('on');const preferred=focusSelector?panel.querySelector(focusSelector):null;const b=preferred||panel.querySelector('.btn.main,.stg');if(b)b.focus({preventScroll:true})}
+function fitModeLabels(){
+  const desktop=matchMedia('(min-width:701px)').matches;
+  const labels=panel.querySelectorAll('.modes .md');
+  labels.forEach(btn=>{
+    const label=btn.querySelector('.md-label');if(!label)return;
+    label.style.fontSize='';
+    if(!desktop){label.style.whiteSpace='';return}
+    label.style.whiteSpace='nowrap';
+    const cs=getComputedStyle(btn);
+    const horizontalPadding=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
+    const available=Math.max(0,btn.clientWidth-horizontalPadding-8);
+    const required=label.scrollWidth;
+    const base=parseFloat(getComputedStyle(label).fontSize)||22;
+    if(required>available&&required>0){
+      const fitted=Math.max(14,base*(available/required)*.96);
+      label.style.fontSize=fitted.toFixed(2)+'px';
+    }
+  });
+}
+function showOv(h,focusSelector=null){panel.innerHTML=h;panel.scrollTop=0;panel.scrollLeft=0;ov.scrollTop=0;ov.classList.add('on');const preferred=focusSelector?panel.querySelector(focusSelector):null;const b=preferred||panel.querySelector('.btn.main,.stg');if(b)b.focus({preventScroll:true});requestAnimationFrame(fitModeLabels)}
 function hideOv(){ov.classList.remove('on')}
 const mono=t=>t;
 const fsLabel=()=>document.fullscreenElement?'全画面を終了':'全画面表示';
@@ -3400,7 +3540,7 @@ function fitLayout(){
   for(const name of ['port','land']){const d=LAY[name][inp],u=Math.min(aw/d.w,ah/d.h),score=FHD[name]*u;if(!best||score>best.score)best={name,d,u,score}}
   de.dataset.layout=best.name;de.dataset.input=inp;
   let u=Math.max(.3,Math.min(best.u,3));
-  const parts='.lf,#stl,.board,.next-card,.stats-card,.btns,.keys-card,.pad';
+  const parts='.lf,#stl,.board,.next-card,.stats-card,.btns,.keys-card,.pad,.touch-controls';
   const apply=v=>{de.style.setProperty('--u',v.toFixed(4));de.dataset.size=v<.62?'xs':v<.9?'sm':'md'};
   const measure=()=>{let t=1e9,b=-1e9,l=1e9,r=-1e9;for(const e of wrap.querySelectorAll(parts)){const q=e.getBoundingClientRect();if(!q.width||!q.height)continue;t=Math.min(t,q.top);b=Math.max(b,q.bottom);l=Math.min(l,q.left);r=Math.max(r,q.right)}return{w:r-l,h:b-t}};
   de.style.setProperty('--ex','0px');de.style.setProperty('--vx','0px');
@@ -3420,7 +3560,7 @@ function fitLayout(){
   uiU=u;
 }
 let uiU=1;
-function relayout(){fitLayout();setup();requestAnimationFrame(()=>{fitStatValues();fitStageTitle()})}
+function relayout(){fitLayout();setup();requestAnimationFrame(()=>{fitStatValues();fitStageTitle();fitModeLabels()})}
 fitLayout();setup();let rsT=0;const onRs=()=>{clearTimeout(rsT);rsT=setTimeout(relayout,80)};addEventListener('resize',onRs);addEventListener('orientationchange',()=>{setTimeout(relayout,250)});if(window.visualViewport)visualViewport.addEventListener('resize',onRs);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(relayout);
 titleScreen();
 let last=performance.now();
@@ -3982,7 +4122,7 @@ html[data-input="touch"] #panel [data-act="fs"]{
 .modes .md .md-label{
   display:block;
   font-family:"M PLUS 1p",sans-serif;
-  font-size:18px;
+  font-size:22px;
   font-weight:800;
   line-height:1.2;
   letter-spacing:.025em;
@@ -4078,6 +4218,62 @@ html[data-layout=land][data-input=touch] .side{display:contents}
   .screen-header{gap:8px;margin-bottom:8px;}
   .screen-header h2{font-size:22px;}
   .screen-header .btn{min-height:34px;padding:5px 9px;font-size:12px;}
+}
+</style>
+
+<style id="touch-controller-unified-polish">
+/* Portrait touch controls: one compact, unified two-row controller. */
+.touch-controls{display:none}
+@media (max-width:700px) and (pointer:coarse){
+  html[data-layout=port][data-input=touch] .wrap{
+    grid-template-rows:auto auto;
+    grid-template-areas:"board side" "controls controls";
+    row-gap:calc(7 * var(--p));
+  }
+  html[data-layout=port][data-input=touch] .touch-controls{
+    grid-area:controls;display:grid;width:min(100%,calc(410 * var(--p)));justify-self:center;
+    grid-template-columns:1fr 1.65fr 1fr;
+    grid-template-rows:repeat(2,calc(54 * var(--p) + var(--ex) / 2));
+    column-gap:calc(8 * var(--p));row-gap:calc(6 * var(--p));
+    align-content:start;min-width:0;touch-action:manipulation;
+  }
+  html[data-layout=port][data-input=touch] .touch-controls .pad{display:contents!important}
+  html[data-layout=port][data-input=touch] .touch-controls .pad button{
+    position:relative;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:calc(7 * var(--p));
+    width:100%;height:100%;min-width:0;min-height:0;padding:3px;border-radius:calc(7 * var(--p));
+    touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+  }
+  html[data-layout=port][data-input=touch] .touch-controls [data-k="ROTL"]{grid-column:1;grid-row:1}
+  html[data-layout=port][data-input=touch] .touch-controls [data-k="DROP"]{grid-column:2;grid-row:1}
+  html[data-layout=port][data-input=touch] .touch-controls [data-k="ROTR"]{grid-column:3;grid-row:1}
+  html[data-layout=port][data-input=touch] .touch-controls [data-k="L"]{grid-column:1;grid-row:2}
+  html[data-layout=port][data-input=touch] .touch-controls [data-k="D"]{grid-column:2;grid-row:2}
+  html[data-layout=port][data-input=touch] .touch-controls [data-k="R"]{grid-column:3;grid-row:2}
+  /* A larger CSS-drawn circular arrow replaces the undersized text glyph. */
+  .pad-rotate-icon{position:relative;display:block;flex:0 0 calc(34 * var(--p));width:calc(34 * var(--p));height:calc(34 * var(--p));color:#c58aff;filter:drop-shadow(0 0 4px #b65cff88)}
+  .pad-rotate-icon::before{content:"";position:absolute;inset:3px;border:calc(3 * var(--p)) solid currentColor;border-left-color:transparent;border-radius:50%;transform:rotate(-35deg)}
+  .pad-rotate-icon::after{content:"";position:absolute;right:0;top:0;width:0;height:0;border-top:calc(9 * var(--p)) solid currentColor;border-left:calc(8 * var(--p)) solid transparent;border-right:calc(1 * var(--p)) solid transparent;transform:rotate(18deg)}
+  .pad-rotate-icon.right{transform:scaleX(-1)}
+  .touch-controls [data-k="ROTL"],.touch-controls [data-k="ROTR"]{border-color:#b66cff99!important;color:#d8b1ff!important;background:linear-gradient(145deg,#180d2a,#0a0e17 70%)!important;box-shadow:inset 0 0 12px #a34cff20,0 0 8px #a34cff18!important}
+  .touch-controls [data-k="ROTL"]:active,.touch-controls [data-k="ROTR"]:active{background:#a34cff30!important;box-shadow:0 0 16px #b66cff77,inset 0 0 12px #b66cff44!important}
+  /* Hard drop: central down arrow with speed/manga marks on both sides. */
+  .drop-action{display:flex;align-items:center;justify-content:center;gap:calc(5 * var(--p));height:calc(24 * var(--p));color:#ff75bb}
+  .drop-action .pad-triangle.down{flex:0 0 calc(22 * var(--p));width:calc(22 * var(--p));height:calc(22 * var(--p));filter:drop-shadow(0 0 5px currentColor)}
+  .drop-action .pad-triangle.down::before{border-left:calc(11 * var(--p)) solid transparent;border-right:calc(11 * var(--p)) solid transparent;border-top:calc(22 * var(--p)) solid currentColor}
+  .drop-speed{position:relative;display:block;flex:0 0 calc(13 * var(--p));width:calc(13 * var(--p));height:calc(20 * var(--p))}
+  .drop-speed::before,.drop-speed::after{content:"";position:absolute;width:calc(11 * var(--p));height:calc(2 * var(--p));border-radius:2px;background:#ff79bd;box-shadow:0 0 5px #ff3b9d88}
+  .drop-speed::before{top:calc(4 * var(--p));left:0;transform:rotate(22deg)}
+  .drop-speed::after{top:calc(13 * var(--p));left:calc(2 * var(--p));transform:rotate(-22deg)}
+  .drop-speed.right{transform:scaleX(-1)}
+  .drop-label{font-size:clamp(12px,3.3vw,16px);line-height:1;white-space:nowrap}
+  .touch-controls [data-k="DROP"]{display:flex;flex-direction:row;flex-wrap:wrap;align-content:center;justify-content:center;row-gap:2px;border-color:#ff3b9d!important;color:#fff!important;background:linear-gradient(145deg,#241020,#0d0b16 72%)!important;box-shadow:inset 0 0 12px #ff3b9d20,0 0 8px #ff3b9d20!important}
+  .touch-controls [data-k="DROP"]:active{background:#ff3b9d30!important;box-shadow:0 0 16px #ff3b9d77,inset 0 0 12px #ff3b9d44!important}
+}
+/* In landscape-touch, preserve the existing two side-mounted pad groups. */
+@media (min-width:701px), (max-width:700px) and (pointer:coarse){
+  html[data-layout=land][data-input=touch] .touch-controls{display:contents}
+  html[data-layout=land][data-input=touch] .touch-controls .pad{display:grid!important}
+  html[data-layout=land][data-input=touch] .pad-rotate-icon{flex-basis:calc(30 * var(--p));width:calc(30 * var(--p));height:calc(30 * var(--p))}
 }
 </style>
 </body>
