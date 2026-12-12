@@ -4328,6 +4328,90 @@ html[data-layout=land][data-input=touch] .side{display:contents}
   }
 }
 </style>
+
+<style id="touch-controller-icons-final-fix">
+/* Final portrait touch-icon alignment: exact same triangle geometry as DOWN. */
+@media (max-width:700px) and (pointer:coarse){
+  html[data-layout=port][data-input=touch] .drop-action{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:calc(1 * var(--p));
+    height:calc(32 * var(--p));
+    width:100%;
+    color:#ff75bb;
+  }
+  /* Inherit the same 24px base triangle and scale rule as the blue DOWN button. */
+  html[data-layout=port][data-input=touch] .drop-action .pad-triangle.down{
+    flex:0 0 24px;
+    width:24px;
+    height:24px;
+    margin:0;
+    transform:scale(max(.8,var(--u)));
+    filter:drop-shadow(0 0 6px currentColor);
+  }
+  html[data-layout=port][data-input=touch] .drop-action .pad-triangle.down::before{
+    left:0;top:0;
+    border-left:12px solid transparent;
+    border-right:12px solid transparent;
+    border-top:24px solid currentColor;
+  }
+  /* Bring the speed marks right beside the arrow without touching it. */
+  html[data-layout=port][data-input=touch] .drop-speed{
+    flex:0 0 calc(10 * var(--p));
+    width:calc(10 * var(--p));
+    height:calc(24 * var(--p));
+    margin:0;
+  }
+  html[data-layout=port][data-input=touch] .drop-speed::before,
+  html[data-layout=port][data-input=touch] .drop-speed::after{
+    width:calc(9 * var(--p));
+    height:calc(2.5 * var(--p));
+  }
+  html[data-layout=port][data-input=touch] .drop-speed::before{
+    top:calc(5 * var(--p));left:0;transform:rotate(22deg);
+  }
+  html[data-layout=port][data-input=touch] .drop-speed::after{
+    top:calc(16 * var(--p));left:calc(1 * var(--p));transform:rotate(-22deg);
+  }
+
+  /* The arc's arrowhead is anchored at the actual open end of the arc. */
+  html[data-layout=port][data-input=touch] .pad-rotate-icon{
+    flex:0 0 calc(42 * var(--p));
+    width:calc(42 * var(--p));
+    height:calc(42 * var(--p));
+    position:relative;
+    display:block;
+    color:#c58aff;
+    filter:drop-shadow(0 0 4px #b65cff99);
+  }
+  html[data-layout=port][data-input=touch] .pad-rotate-icon::before{
+    content:"";
+    position:absolute;
+    inset:5px;
+    border:calc(4 * var(--p)) solid currentColor;
+    border-left-color:transparent;
+    border-radius:50%;
+    transform:rotate(-38deg);
+  }
+  html[data-layout=port][data-input=touch] .pad-rotate-icon::after{
+    content:"";
+    position:absolute;
+    left:calc(4 * var(--p));
+    top:calc(4 * var(--p));
+    width:calc(11 * var(--p));
+    height:calc(11 * var(--p));
+    border:0;
+    background:currentColor;
+    clip-path:polygon(0 0,100% 24%,72% 100%);
+    transform:rotate(-8deg);
+  }
+  html[data-layout=port][data-input=touch] .pad-rotate-icon.right{
+    transform:scaleX(-1);
+  }
+}
+</style>
+
 </body>
 </html>
 
