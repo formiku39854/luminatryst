@@ -1864,6 +1864,7 @@ const curSpeed=()=>mode==='endless'?lvSpeed(level):mode==='attack'?5000:stSpeed(
 let grid,piece=null,queue=[],stageIdx=0,score=0,stock=START_STOCK,moveClr=0,selPage=-1,selSize=20,chain=0,maxChain=0,phase='title',prevPhase=null;
 let waitT=0,fallT=0,lockT=0,lockResets=0,groundContactElapsed=0,groundTouched=false,soft=false,moving=null,movingSet=new Set(),stepT=0,flash=null,blast=null,ignition=null,bombChain=null,fallGroupIds=null;
 let helpPrev=null,readyT=0,popups=[],parts=[],banner=null,das=null,lastRotFail=0,afterHelp=null,bonusTransfers=[];
+function clearGameplayInput(){das=null;soft=false;}
 let best={};try{best=JSON.parse(localStorage.getItem('luminousflux-stage-v1')||'{}')}catch(e){}
 function saveBest(){try{localStorage.setItem('luminousflux-stage-v1',JSON.stringify(best))}catch(e){}}
 // ベスト記録の付け替え表。STAGE_REMAPS[v] は版 v で行う付け替え（旧id→新id）。済んだ版は localStorage に記録し、二度は行わない
@@ -2271,20 +2272,15 @@ function cells(p){const dx=DX[p.o],dy=DY[p.o];return[{x:p.x+dx,y:p.y+dy,c:p.c[0]
 const fits=p=>cells(p).every(q=>q.x>=0&&q.x<W&&q.y>=0&&q.y<H&&!grid[q.y][q.x]);
 function grounded(){return !fits({...piece,y:piece.y-1})}
 function bumpLock(){if(grounded()){fallT=0;if(lockResets<15){lockT=0;lockResets++}}}
+// Cumulative time actually spent grounded; airborne time does not consume this limit.
 const MAX_GROUND_CONTACT_MS=5000;
 function tryMove(dx,dy){if(!piece)return false;const p={...piece,x:piece.x+dx,y:piece.y+dy};if(fits(p)){piece=p;return true}return false}
 function canMoveH(d){
-  if(!piece)return false;
+  if(!piece||![-1,1].includes(d))return false;
+  // Check both destination cells. A diagonally lower block may support the pair,
+  // but it does not overlap the pair's horizontal destination and must not snag it.
   const p={...piece,x:piece.x+d};
   if(!fits(p))return false;
-  // A vertical pair may not scrape past a block touching the lower leading corner.
-  // This is the narrow-gap snag rule; the floor itself is not treated as a side obstacle.
-  if(piece.o%2===0){
-    const cs=cells(piece);
-    const lower=cs[0].y<cs[1].y?cs[0]:cs[1];
-    const sideX=lower.x+d,belowY=lower.y-1;
-    if(belowY>=0&&grid[belowY][sideX])return false;
-  }
   piece=p;
   return true;
 }
@@ -2329,17 +2325,21 @@ function markSeen(){const n=SEEN.size;
     if(t===ICE&&m&&m.inner)SEEN.add(String(m.inner));if(m&&m.bid!=null)SEEN.add('big');if(t===SLOT&&m)for(const s of m.reel)if(s.t)SEEN.add(String(s.t))}
   if(phantoms.length)SEEN.add('ghost');for(const p of phantoms)for(const c of p.cells)SEEN.add(String(c[2]));if(swapHoles)SEEN.add('swap');
   if(SEEN.size!==n)try{localStorage.setItem('luminousflux.seen',JSON.stringify([...SEEN]))}catch(e){}}
+function syncPauseButtonLabel(){
+  const pauseButton=$('bPause');
+  if(pauseButton)pauseButton.textContent=mode==='attack'?'ポーズ':'ポーズ/中断';
+}
 function startStage(i){
-  mode='stage';setStage(i);armNitro=true;score=0;stock=START_STOCK;moveClr=0;chain=0;maxChain=0;popups=[];parts=[];banner=null;flash=blast=ignition=bombChain=null;bonusTransfers=[];swapFx=null;stageClearPending=false;exclFx=[];
+  clearGameplayInput();mode='stage';syncPauseButtonLabel();setStage(i);armNitro=true;score=0;stock=START_STOCK;moveClr=0;chain=0;maxChain=0;popups=[];parts=[];banner=null;flash=blast=ignition=bombChain=null;bonusTransfers=[];swapFx=null;stageClearPending=false;exclFx=[];
   resetColorSequence();queue=[randPiece(),randPiece(),randPiece()];hideOv();document.querySelector(".board").classList.remove("is-paused");piece=null;phase='ready';readyT=0;buildBg();drawNext();hud();markSeen();
 }
 function startEndless(L){
   L=Math.min(capMetric(L,MAX_LEVEL),maxSelectableStartLevel());
-  mode='endless';lvStart=level=L;cleared=0;grid=newGrid();meta=newMeta();phantoms=[];swapHoles=null;armNitro=false;score=0;moveClr=0;chain=0;maxChain=0;popups=[];parts=[];banner=null;flash=blast=ignition=bombChain=null;bonusTransfers=[];swapFx=null;stageClearPending=false;exclFx=[];
+  clearGameplayInput();mode='endless';syncPauseButtonLabel();lvStart=level=L;cleared=0;grid=newGrid();meta=newMeta();phantoms=[];swapHoles=null;armNitro=false;score=0;moveClr=0;chain=0;maxChain=0;popups=[];parts=[];banner=null;flash=blast=ignition=bombChain=null;bonusTransfers=[];swapFx=null;stageClearPending=false;exclFx=[];
   resetColorSequence();queue=[randPiece(),randPiece(),randPiece()];hideOv();document.querySelector(".board").classList.remove("is-paused");piece=null;phase='ready';buildBg();drawNext();hud();
 }
 function startAttack(){
-  mode='attack';lvStart=0;level=0;cleared=0;grid=newGrid();meta=newMeta();phantoms=[];swapHoles=null;armNitro=false;score=0;moveClr=0;chain=0;maxChain=0;popups=[];parts=[];banner=null;flash=blast=ignition=bombChain=null;bonusTransfers=[];swapFx=null;stageClearPending=false;exclFx=[];
+  clearGameplayInput();mode='attack';syncPauseButtonLabel();lvStart=0;level=0;cleared=0;grid=newGrid();meta=newMeta();phantoms=[];swapHoles=null;armNitro=false;score=0;moveClr=0;chain=0;maxChain=0;popups=[];parts=[];banner=null;flash=blast=ignition=bombChain=null;bonusTransfers=[];swapFx=null;stageClearPending=false;exclFx=[];
   attackT=0;attackUp=false;lastSec=-1;resetColorSequence();queue=[randPiece(),randPiece(),randPiece()];hideOv();document.querySelector(".board").classList.remove("is-paused");piece=null;phase='ready';buildBg();drawNext();hud();
 }
 function goStage(){if(phase!=='ready')return;sfx.rot();if(mode==='stage'){phase='preview';readyT=0}else spawn()}
@@ -2664,7 +2664,7 @@ function stageClear(){
   </div>`);
 }
 function gameOver(reason){
-  phase='over';sfx.over();hud();
+  clearGameplayInput();phase='over';sfx.over();hud();
   if(mode==='endless')return endlessOver(reason);
   if(mode==='attack')return attackFail(reason);
   showOv(`<div class="result-screen game-over-screen">
@@ -2677,20 +2677,20 @@ function gameOver(reason){
 function attackFail(reason){
   showOv(`<div class="result-screen attack-result-screen game-over-screen">
   <h2 class="en bad">GAME OVER</h2><p class="result-reason">${reason}</p>
-  <table class="sc result-stats"><tr><td>スコア</td><td>${score.toLocaleString()}点</td></tr><tr><td>最大連鎖</td><td>${maxChain}連鎖</td></tr><tr><td>消去数</td><td>${cleared.toLocaleString()}個</td></tr><tr><td>記録判定</td><td>記録対象外</td></tr></table>
+  <table class="sc result-stats"><tr><td>スコア</td><td>${String(score)}点</td></tr><tr><td>最大連鎖</td><td>${maxChain}連鎖</td></tr><tr><td>消去数</td><td>${String(cleared)}個</td></tr><tr><td>記録判定</td><td>記録対象外</td></tr></table>
   <p class="note result-note">スコアアタックは、3分間ゲームオーバーにならずに遊びきったときだけ記録されるよ。</p>
   <div class="row result-actions"><button class="btn main" data-act="retry">もう一度</button><button class="btn" data-act="title">メニュー</button></div>
   </div>`);
 }
 function finishAttack(){
-  phase='over';piece=null;sfx.fanfare();hud();
+  clearGameplayInput();phase='over';piece=null;sfx.fanfare();hud();
   const run={score,chain:maxChain,cleared,date:Date.now()},B=AT.best,nb=[];
   if(score>B.score){B.score=score;nb.push('スコア')}if(maxChain>B.chain){B.chain=maxChain;nb.push('連鎖')}if(cleared>B.cleared){B.cleared=cleared;nb.push('消去数')}
   AT.runs.push(run);AT.runs.sort((a,b)=>b.score-a.score);AT.runs=AT.runs.slice(0,20);saveAT();
   const rank=AT.runs.indexOf(run)+1;
   showOv(`<div class="result-screen attack-result-screen">
   <h2 class="en">TIME UP</h2><p class="lead result-reason">スコアアタック、3分間のプレイ結果だよ。</p>
-  <table class="sc result-stats"><tr><td>スコア</td><td>${score.toLocaleString()}点</td></tr><tr><td>最大連鎖</td><td>${maxChain}連鎖</td></tr><tr><td>消去数</td><td>${cleared.toLocaleString()}個</td></tr><tr><td>ランキング</td><td>${rank&&rank<=10?rank+'位':'圏外'}</td></tr></table>
+  <table class="sc result-stats"><tr><td>スコア</td><td>${String(score)}点</td></tr><tr><td>最大連鎖</td><td>${maxChain}連鎖</td></tr><tr><td>消去数</td><td>${String(cleared)}個</td></tr><tr><td>ランキング</td><td>${rank&&rank<=10?rank+'位':'圏外'}</td></tr></table>
   <p class="note result-note">${nb.length?'<em>自己ベストを更新したよ！ '+nb.join('・')+'</em>':'今回は自己ベストを更新できなかったよ。'}</p>
   <div class="row result-actions"><button class="btn main" data-act="retry">もう一度</button><button class="btn" data-act="title">メニュー</button></div>
   </div>`);
@@ -2703,7 +2703,7 @@ function endlessOver(reason){
   const rank=ED.runs.indexOf(run)+1;
   showOv(`<div class="result-screen game-over-screen">
   <h2 class="en bad">GAME OVER</h2><p class="result-reason">${reason}</p>
-  <table class="sc result-stats"><tr><td>スコア</td><td>${score.toLocaleString()}点</td></tr><tr><td>到達レベル</td><td>${lvStart} → ${level}</td></tr><tr><td>最大連鎖</td><td>${maxChain}連鎖</td></tr><tr><td>消去数</td><td>${cleared.toLocaleString()}個</td></tr>
+  <table class="sc result-stats"><tr><td>スコア</td><td>${String(score)}点</td></tr><tr><td>到達レベル</td><td>${lvStart} → ${level}</td></tr><tr><td>最大連鎖</td><td>${maxChain}連鎖</td></tr><tr><td>消去数</td><td>${String(cleared)}個</td></tr>
   <tr><td>ランキング</td><td>${rank&&rank<=10?rank+'位':'圏外'}</td></tr></table>
   <p class="note result-note">${nb.length?'<em>自己ベストを更新したよ！ '+nb.join('・')+'</em>':'今回は自己ベストを更新できなかったよ。'}</p>
   <div class="row result-actions"><button class="btn main" data-act="retry">もう一度</button><button class="btn" data-act="title">メニュー</button></div>
@@ -2743,8 +2743,7 @@ function update(dt){
   if(phase==='preview'){}else if(phase==='play'){
     if(mode==='stage'){const b=slotIdx();slotT+=dt;if(slotIdx()!==b)slotFlip=performance.now()}
     const onGround=grounded();
-    if(onGround&&!groundTouched)groundTouched=true;
-    if(groundTouched)groundContactElapsed+=dt;
+    if(onGround){if(!groundTouched)groundTouched=true;groundContactElapsed+=dt;}
     if(!onGround){lockT=0;const sp=curSpeed(),iv=soft?Math.min(60,sp):sp;fallT+=dt/iv;while(fallT>=1&&!grounded()){fallT-=1;piece.y--}if(grounded()){fallT=0;if(!groundTouched)groundTouched=true}}
     else{fallT=0;lockT+=dt;if(lockT>=500||groundContactElapsed>=MAX_GROUND_CONTACT_MS)lock()}
   }else if(phase==='fall'){stepT+=dt;if(stepT>=STEP){applyFall(moving);prepStep()}}
@@ -3078,7 +3077,7 @@ function hud(){if(mode==='attack')return hudAttack();const en=mode==='endless';
   $('hLeft').parentElement.style.display=en?'grid':'none';
   $('hChain').textContent=maxChain;
   $('l2').innerHTML='<i>WALL</i>';$('l3').innerHTML=en?'<i>BLOCK</i>':'<i>STOCK</i>';
-  $('hLeft').textContent=cleared.toLocaleString();
+  $('hLeft').textContent=String(cleared);
   const stl=$('stl');
   if(en){
     setHudModeTitle('ENDLESS','endless');
@@ -3119,7 +3118,7 @@ function hudAttack(){
   $('hHighScore').textContent=String(Math.max(savedHighScore,score));
   highScoreStat.classList.toggle('is-new-record',isNewHighScore);
   $('hScore').parentElement.style.display='none';$('hObs').parentElement.style.display='none';
-  $('hLeft').parentElement.style.display='grid';$('hLeft').textContent=cleared.toLocaleString();
+  $('hLeft').parentElement.style.display='grid';$('hLeft').textContent=String(cleared);
   $('hChain').textContent=maxChain;$('l3').innerHTML='<i>BLOCK</i>';
   setHudModeTitle('SCORE ATTACK','attack');requestAnimationFrame(fitStatValues)
 }
@@ -3204,7 +3203,7 @@ function readSuspendData(){
     const raw=localStorage.getItem(SUSPEND_STORAGE_KEY);
     if(!raw)return null;
     const d=JSON.parse(raw,suspendJsonReviver);
-    if(!d||d.version!==1||!['stage','endless','attack'].includes(d.mode))return null;
+    if(!d||![1,2].includes(d.version)||!['stage','endless','attack'].includes(d.mode))return null;
     // スコアアタックは中断対象外。旧バージョンで作られた中断データも再開候補にしない。
     if(d.mode==='attack')return null;
     if(!['play','fall','flash','ignite','blast','swap','wait','clearwait'].includes(d.phase))return null;
@@ -3218,8 +3217,8 @@ function suspendModeLabel(d){
     const st=STAGES[d.stageIdx];
     return `コンテスト　STAGE ${stageLabel(d.stageIdx)}${st?`「${st.name}」`:''}`;
   }
-  if(d.mode==='endless')return `エンドレス　LEVEL ${d.level}　SCORE ${capMetric(d.score,MAX_SCORE).toLocaleString()}`;
-  return `スコアアタック　残り ${fmtClock(ATK_MS-capMetric(d.attackT,ATK_MS))}　SCORE ${capMetric(d.score,MAX_SCORE).toLocaleString()}`;
+  if(d.mode==='endless')return `エンドレス　LEVEL ${d.level}　SCORE ${String(capMetric(d.score,MAX_SCORE))}`;
+  return `スコアアタック　残り ${fmtClock(ATK_MS-capMetric(d.attackT,ATK_MS))}　SCORE ${String(capMetric(d.score,MAX_SCORE))}`;
 }
 let suspendResumeMenuSnapshot=null;
 function suspendMenuButton(){
@@ -3257,7 +3256,7 @@ function captureSuspendData(){
   const countdownCells=[];
   for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(meta[y][x]&&countdownEligible.has(meta[y][x]))countdownCells.push([x,y]);
   return {
-    version:1,savedAt:Date.now(),mode,tMode,
+    version:2,savedAt:Date.now(),mode,tMode,
     lvStart,level,cleared,attackT,attackUp,lastSec,
     grid,piece,queue,stageIdx,score,stock,moveClr,chain,maxChain,
     phase:phase==='pause'?(prevPhase||'play'):phase,
@@ -3279,7 +3278,7 @@ function suspendPausePanel(){
 }
 function pauseScreen(){
   if(!['play','fall','flash','ignite','blast','swap','wait','clearwait'].includes(phase))return;
-  prevPhase=phase;phase='pause';document.querySelector('.board').classList.add('is-paused');das=null;soft=false;
+  prevPhase=phase;phase='pause';document.querySelector('.board').classList.add('is-paused');clearGameplayInput();
   suspendPausePanel();
 }
 function requestSuspend(){
@@ -3316,11 +3315,11 @@ function restoreSuspendedGame(){
     return;
   }
   try{
-    mode=d.mode;tMode=d.tMode||d.mode;
+    mode=d.mode;syncPauseButtonLabel();tMode=d.tMode||d.mode;
     lvStart=d.lvStart;level=d.level;cleared=d.cleared;attackT=d.attackT;attackUp=!!d.attackUp;lastSec=d.lastSec;
     grid=d.grid;meta=d.meta;piece=d.piece;queue=d.queue;stageIdx=d.stageIdx;score=d.score;stock=d.stock;moveClr=d.moveClr;chain=d.chain;maxChain=d.maxChain;
     phase=d.phase;prevPhase=null;
-    waitT=d.waitT;fallT=d.fallT;lockT=d.lockT;lockResets=d.lockResets;groundContactElapsed=Number.isFinite(d.groundContactElapsed)?Math.max(0,d.groundContactElapsed):0;groundTouched=!!d.groundTouched;soft=false;moving=d.moving;
+    waitT=d.waitT;fallT=d.fallT;lockT=d.lockT;lockResets=d.lockResets;groundContactElapsed=d.version>=2&&Number.isFinite(d.groundContactElapsed)?Math.max(0,d.groundContactElapsed):0;groundTouched=!!d.groundTouched;soft=false;moving=d.moving;
     movingSet=d.movingSet instanceof Set?d.movingSet:new Set(d.movingSet||[]);stepT=d.stepT;
     flash=d.flash;blast=d.blast;ignition=d.ignition;bombChain=d.bombChain;fallGroupIds=d.fallGroupIds;
     readyT=d.readyT;popups=d.popups||[];parts=d.parts||[];banner=d.banner;bonusTransfers=d.bonusTransfers||[];
@@ -3330,7 +3329,7 @@ function restoreSuspendedGame(){
     colorBag=d.colorBag||[];colorBagIndex=d.colorBagIndex||0;firstColorPending=!!d.firstColorPending;
     selLv=d.selLv??selLv;selPage=d.selPage??selPage;selSize=d.selSize??selSize;
     das=null;soft=false;lastRotFail=Number.isFinite(d.lastRotFailAge)&&d.lastRotFailAge<350?performance.now()-d.lastRotFailAge:0;
-    padPrev={};padRep={};lastFxT=0;
+    padRep={};lastFxT=0;
     buildBg();drawNext();hud();
     document.querySelector('.board').classList.remove('is-paused');
     localStorage.removeItem(SUSPEND_STORAGE_KEY);
@@ -3508,7 +3507,7 @@ function helpScreen(back){
   </details>
   <details class="help-details"><summary>記録・その他の操作</summary>
     <h3>記録</h3><p>コンテストモードに得点はないよ。ステージごとに「STOCKを何組残してクリアできたか」を記録して、このブラウザに保存するよ。ほかの端末へ移すときは、タイトル画面の「データ管理」を使ってね。</p>
-    <h3>回転できないとき</h3><p>狭い場所で回転できないときは、回転ボタンを素早く2回押すと上下が入れ替わるよ。地面に着いてから最長5秒で自動的に固定されるよ。</p>
+    <h3>回転できないとき</h3><p>狭い場所で回転できないときは、回転ボタンを素早く2回押すと上下が入れ替わるよ。地面に接地している時間が合計5秒になると自動的に固定されるよ。</p>
   </details>
   <div class="row"><button class="btn main" data-act="closehelp">閉じる</button></div></div>`);
   drawHelpScenes();
@@ -3628,12 +3627,12 @@ function dataDeleteScreen(message=''){
     </section>
     <section class="data-delete-item">
       <h3>エンドレス</h3>
-      <p>ハイスコア・自己ベスト・ランキングと、到達して解放したスタートレベルを削除するよ。今の最高スコアは${endlessScore.toLocaleString()}点。削除後はLv0〜50から選べるようになるよ。</p>
+      <p>ハイスコア・自己ベスト・ランキングと、到達して解放したスタートレベルを削除するよ。今の最高スコアは${String(endlessScore)}点。削除後はLv0〜50から選べるようになるよ。</p>
       <button class="btn" data-act="delete-endless" data-confirm="1">エンドレスの記録と解放状況を削除</button>
     </section>
     <section class="data-delete-item">
       <h3>スコアアタック</h3>
-      <p>ハイスコア・自己ベスト・ランキングを削除するよ。今の最高スコアは${attackScore.toLocaleString()}点だよ。</p>
+      <p>ハイスコア・自己ベスト・ランキングを削除するよ。今の最高スコアは${String(attackScore)}点だよ。</p>
       <button class="btn" data-act="delete-attack" data-confirm="1">スコアアタックのハイスコアを削除</button>
     </section>
     <div class="row"><button class="btn" data-act="manage">戻る</button></div>
@@ -3729,6 +3728,7 @@ function xferLoad(){const ta=$('xfIn');if(!ta)return;const d=xferDecode(ta.value
 
 /* ---------- input ---------- */
 function press(k){
+  if(phase!=='play')return;
   if(k==='L'||k==='R'){const d=k==='L'?-1:1;moveH(d);das={d,t:0,on:false}}
   else if(k==='D'){soft=true}else if(k==='DROP')hardDrop();else if(k==='ROTL')rotate(-1);else if(k==='ROTR')rotate(1);
 }
@@ -3743,7 +3743,8 @@ for(const b of document.querySelectorAll('.pad button')){const k=b.dataset.k;
   b.addEventListener('pointerdown',e=>{e.preventDefault();ac();if(phase==='ready'){goStage();return}b.setPointerCapture&&b.setPointerCapture(e.pointerId);press(k)});
   for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>release(k));}
 document.querySelector('.board').addEventListener('pointerdown',e=>{if(phase==='ready'){e.preventDefault();ac();goStage()}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseScreen()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearGameplayInput();pauseScreen()}});
+window.addEventListener('pagehide',clearGameplayInput);
 
 /* ---------- sound ---------- */
 let AC=null,muted=true,VOL=20/25;
@@ -3871,6 +3872,7 @@ document.addEventListener('mousemove',revealCursorTemporarily,{passive:true});
 document.addEventListener('mousedown',revealCursorTemporarily,{passive:true});
 document.addEventListener('wheel',revealCursorTemporarily,{passive:true});
 window.addEventListener('blur',()=>{
+  clearGameplayInput();
   if(cursorHideTimer!==null)clearTimeout(cursorHideTimer);
   document.body.classList.add('cursor-hidden');
 });
