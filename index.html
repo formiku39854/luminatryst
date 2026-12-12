@@ -103,6 +103,13 @@ button:focus-visible,#panel button:focus{outline:2px solid var(--yl);outline-off
   font-family: "M PLUS 1p", sans-serif !important;
 }
 </style>
+<style id="contest-results-regular-font">
+/* Contest clear and failure results use the regular UI font throughout. */
+.result-screen.contest-result-screen,
+.result-screen.contest-result-screen * {
+  font-family: "M PLUS 1p", sans-serif !important;
+}
+</style>
 </head>
 <body>
 <style>
@@ -2655,7 +2662,7 @@ function stageClear(){
   best[sid(stageIdx)]={left:Math.max(left,prevLeft??-1)};saveBest();
   const unlockedNow=!wasUnlocked&&baseCleared();
   hud();const last=stageIdx>=visibleCount()-1;
-  showOv(`<div class="result-screen">
+  showOv(`<div class="result-screen contest-result-screen">
   <h2 class="en">CONTEST</h2>
   <p class="lead result-reason">STAGE ${stageLabel(stageIdx)}「${STAGES[stageIdx].name}」をクリアしたよ！</p>
   <table class="sc result-stats"><tr><td>残りストック</td><td>${left}組</td></tr><tr><td>自己ベスト</td><td>${isLeft?left:prevLeft}組</td></tr><tr><td>最大連鎖</td><td>${maxChain}連鎖</td></tr></table>
@@ -2667,7 +2674,7 @@ function gameOver(reason){
   clearGameplayInput();phase='over';sfx.over();hud();
   if(mode==='endless')return endlessOver(reason);
   if(mode==='attack')return attackFail(reason);
-  showOv(`<div class="result-screen game-over-screen">
+  showOv(`<div class="result-screen contest-result-screen game-over-screen">
   <h2 class="en bad">GAME OVER</h2><p class="result-reason">${reason}</p>
   <table class="sc result-stats"><tr><td>残りストック</td><td>${stock}組</td></tr><tr><td>最大連鎖</td><td>${maxChain}連鎖</td></tr><tr><td>お邪魔残り</td><td>${countObs()}個</td></tr></table>
   <div class="row result-actions"><button class="btn main" data-act="retry">もう一度</button><button class="btn" data-act="title">ステージ選択</button></div>
