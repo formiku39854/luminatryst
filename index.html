@@ -124,6 +124,9 @@ body.vs-on .vs{display:flex}
 .panel .vs-ctl .btn.on{border-color:var(--yl);color:var(--yl);box-shadow:0 0 10px #ffd91a55}
 .vs-ctl b{font-size:clamp(24px,5vmin,32px);min-width:3.4em;text-align:center;color:#fff}
 .vs-ctl.vs-stages{display:grid;grid-template-columns:1fr;gap:6px}
+.vs-ctl .vs-select{display:block;flex:1 1 220px;width:min(100%,320px);min-width:0;min-height:44px;padding:8px 34px 8px 12px;border:1px solid #2ee6ff66;border-radius:4px;background:#0b101a;color:#c9f7ff;font:800 14px/1.25 "M PLUS 1p",sans-serif;letter-spacing:.02em;color-scheme:dark}
+.vs-ctl .vs-select:focus-visible{outline:2px solid var(--yl);outline-offset:3px}
+.vs-ctl .vs-select option{background:#0a0e17;color:#e4ebf5}
 .vs-stages .stg.on{border-color:var(--yl);box-shadow:0 0 10px #ffd91a55}.vs-stages .stg.on em{color:var(--yl)}
 @media (max-width:560px){.vs-row{grid-template-columns:1fr}}</style>
 <style id="pad-pause-tools">/* ポーズ画面の「遊び方・音・音量」の行（コントローラーでも操作できるよう、右側の道具をポーズ画面にも置く） */
@@ -1564,7 +1567,8 @@ const isLit=k=>(ignition&&ignition.cells.has(k))||(blast&&blast.litCells.has(k))
 function inkText(g,fn,t,cx,cy){t=String(t);g.textAlign='left';g.textBaseline='alphabetic';const m=g.measureText(t);
   g[fn](t,cx-(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2,cy+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2)}
 function drawNum(n,px,py,col,glow,size){ctx.save();ctx.font=`700 ${size}px "Seg157Extra2Black","M PLUS 1p",monospace`;
-  ctx.fillStyle=col;ctx.shadowColor=glow;ctx.shadowBlur=8;inkText(ctx,'fillText',n,px+CELL/2,py+CELL/2);ctx.restore()}
+  const xOffset = String(n) === "1" ? -1 : 0;
+  ctx.fillStyle=col;ctx.shadowColor=glow;ctx.shadowBlur=8;inkText(ctx, "fillText", n, px + CELL / 2 + xOffset, py + CELL / 2);ctx.restore()}
 function drawFlashCell(img,px,py,z){const f=flash.t,sc=f>260?1-(f-260)/160:1;ctx.save();ctx.globalAlpha=Math.floor(f/70)%2?.45:1;ctx.translate(px+z/2,py+z/2);ctx.scale(sc,sc);ctx.drawImage(img,-z/2,-z/2,z,z);ctx.globalAlpha=.5;ctx.fillStyle='#fff';rr(ctx,-z/2+2,-z/2+2,z-4,z-4,6);ctx.fill();ctx.restore()}
 // カウントダウンの数字は7セグメント表示で描く
 const SEG={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg'};
@@ -1634,7 +1638,7 @@ function drawMini(t,m,px,py,z){if(!t)return;
   let img=tiles[t];if(t===RAIN)img=rainTiles[15];else if(t===DBOMB)img=dbTiles[m.dir];else if(t===ICE)img=tiles.iceEmpty;
   if(img)ctx.drawImage(img,px,py,z,z);
   if(t===CNT){ctx.save();ctx.font='700 9px "Seg157Extra2Black",monospace';ctx.fillStyle='#8ffbe3';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(m.n),px+z/2,py+z/2+1);ctx.restore()}
-  if(t===GLASS){ctx.save();ctx.font=`700 ${Math.max(10,Math.min(13,z*.38))}px "Seg157Extra2Black","M PLUS 1p",monospace`;ctx.fillStyle='#fff';inkText(ctx,'fillText',m.n,px+z/2,py+z/2);ctx.restore()}}
+  if(t===GLASS){ctx.save();ctx.font=`700 ${Math.max(10,Math.min(13,z*.38))}px "Seg157Extra2Black","M PLUS 1p",monospace`;ctx.fillStyle='#fff';inkText(ctx,'fillText',m.n,px+z/2-1,py+z/2);ctx.restore()}}
 function drawSlotFace(m,px,py){ctx.drawImage(tiles[SLOT],px,py,CELL,CELL);
   const s=slotNow(m),z=CELL-12;ctx.save();ctx.beginPath();ctx.rect(px+5,py+5,CELL-10,CELL-10);ctx.clip();
   if(s.t)drawMini(s.t,s.m,px+6,py+6,z);else{ctx.strokeStyle='rgba(255,216,74,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px+12,py+CELL/2);ctx.lineTo(px+CELL-12,py+CELL/2);ctx.stroke()}
@@ -2237,8 +2241,8 @@ function drawHelpScenes(){
 const VS_KEY='luminousflux.vs';
 const VS_MAX_LV=50;
 // お邪魔の種類。一列（9個そろった段）と、ばらばら（1〜8個）で別々に選ぶ
-const VS_OJ=[['round','角丸'],['hround','固い角丸'],['square','四角'],['hsquare','固い四角']];
-const VS_OJ_EN={round:'Round',hround:'Hard Round',square:'Square',hsquare:'Hard Square'},vsOj=()=>VS_OJ.map(([v,l])=>[v,LANG==='en'?VS_OJ_EN[v]:l]);
+const VS_OJ=[['round','角丸'],['hround','固い角丸'],['square','四角'],['hsquare','固い四角'],['ice8','色＋氷'],['icebw','色＋氷(白黒)'],['icer','色＋氷(虹)'],['icebwr','色＋氷(白黒虹)']];
+const VS_OJ_EN={round:'Round',hround:'Hard Round',square:'Square',hsquare:'Hard Square',ice8:'Color + Ice',icebw:'Color + Ice (B/W)',icer:'Color + Ice (Rainbow)',icebwr:'Color + Ice (B/W + Rainbow)'},vsOj=()=>VS_OJ.map(([v,l])=>[v,LANG==='en'?VS_OJ_EN[v]:l]);
 const VS_DEFAULTS={fmt:'battle',p1:'human',com1:4,opp:'com',com:4,comV:3,lv:0,rate:30,dropRow:'round',dropRest:'round',stage:0,pieceMode:'same',deadline:'lose',hc1:5,hc2:5,mgStart:120,mgMode:'q',last:'1p'};
 let VS={...VS_DEFAULTS};
 try{const v=JSON.parse(localStorage.getItem(VS_KEY)||'{}');if(v&&typeof v==='object'){
@@ -2287,6 +2291,7 @@ function vsScreen(focusSel=null,keep=false){
   if(TOUCH)VS.opp='com';// タッチ端末では2PはCOMに固定（2Pの「参加」は出さない）
   const f=VS.fmt,tab=(k,l)=>`<button class="md${f===k?' on':''}" data-act="vsfmt" data-v="${k}"><span class="md-label">${l}</span></button>`;
   const pick=(act,cur,list)=>list.map(([v,l])=>`<button class="btn${cur===v?' on':''}" data-act="${act}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`).join('');
+  const select=(act,cur,list)=>`<select class="vs-select" data-act="${act}" data-v="${cur}" aria-label="${act==='vsdropall'?TL('お邪魔（一括）','Junk (both)'):act==='vsdroprow'?TL('一列のお邪魔','Row junk'):TL('ばらばらのお邪魔','Scattered junk')}">${list.map(([v,l])=>`<option value="${v}"${cur===v?' selected':''}>${l}</option>`).join('')}</select>`;
   const num=(act,val,steps)=>steps.filter(d=>d<0).map(d=>`<button class="btn" data-act="${act}" data-d="${d}">−${-d}</button>`).join('')+`<b class="en">${val}</b>`+steps.filter(d=>d>0).map(d=>`<button class="btn" data-act="${act}" data-d="${d}">+${d}</button>`).join('');
   const desc={battle:TL('色ブロックを消してお邪魔を送り合う対戦だよ。相手を積み上げさせて、最後まで残った方の勝ち。','Clear color blocks to send junk at each other. Make your opponent top out, and the last one standing wins.'),
     contest:TL('2人とも同じステージから始めて、WALLを先に全部なくした方の勝ちだよ。STOCKは無制限で、お邪魔は送れないよ。','Both players start on the same stage, and whoever clears every WALL first wins. STOCK is unlimited, and you can\'t send junk.'),
@@ -2300,9 +2305,9 @@ function vsScreen(focusSel=null,keep=false){
   if(f==='battle')rows+=`<div class="vs-row"><span>${TL('レート','RATE')}</span><div class="vs-ctl">${num('vsrate',VS.rate,[-10,-1,1,10])}</div></div>
     <div class="vs-row"><span>${TL('1Pのハンデ','1P handicap')}</span><div class="vs-ctl">${num('vshc1',VS.hc1,[-1,1])}<small class="note">${TL('5が標準（ハンデなし）。小さいほど有利 → 1Pのレート','5 is standard (no handicap). Lower is easier → 1P RATE')} ${vsHcRate(VS.rate,VS.hc1)}</small></div></div>
     <div class="vs-row"><span>${TL('2Pのハンデ','2P handicap')}</span><div class="vs-ctl">${num('vshc2',VS.hc2,[-1,1])}<small class="note">${TL('5が標準（ハンデなし）。小さいほど有利 → 2Pのレート','5 is standard (no handicap). Lower is easier → 2P RATE')} ${vsHcRate(VS.rate,VS.hc2)}</small></div></div>
-    <div class="vs-row"><span>${TL('お邪魔（一括）','Junk (both)')}</span><div class="vs-ctl">${pick('vsdropall',VS.dropRow===VS.dropRest?VS.dropRow:'',vsOj())}<small class="note">${TL('一列・ばらばらを同じにする','Sets Row and Scattered to the same type')}</small></div></div>
-    <div class="vs-row"><span>${TL('一列（9個）','Row (9)')}</span><div class="vs-ctl">${pick('vsdroprow',VS.dropRow,vsOj())}</div></div>
-    <div class="vs-row"><span>${TL('ばらばら（1〜8個）','Scattered (1–8)')}</span><div class="vs-ctl">${pick('vsdroprest',VS.dropRest,vsOj())}</div></div>
+    <div class="vs-row"><span>${TL('お邪魔（一括）','Junk (both)')}</span><div class="vs-ctl">${select('vsdropall',VS.dropRow===VS.dropRest?VS.dropRow:'',[['',TL('個別設定','Separate')],...vsOj()])}<small class="note">${TL('一列・ばらばらを同じにする','Sets Row and Scattered to the same type')}</small></div></div>
+    <div class="vs-row"><span>${TL('一列（9個）','Row (9)')}</span><div class="vs-ctl">${select('vsdroprow',VS.dropRow,vsOj())}</div></div>
+    <div class="vs-row"><span>${TL('ばらばら（1〜8個）','Scattered (1–8)')}</span><div class="vs-ctl">${select('vsdroprest',VS.dropRest,vsOj())}</div></div>
     <div class="vs-row"><span>${TL('ラインより上のお邪魔','Junk above the line')}</span><div class="vs-ctl">${pick('vsdeadline',VS.deadline,[['lose',TL('残ったら負け','Lose if any remain')],['clear',TL('消える','Vanish')]])}<small class="note">${TL('お邪魔が降り終わったとき、赤いラインより上に残った分の扱い','What happens to junk left above the red line after it finishes falling')}</small></div></div>
     <div class="vs-row"><span>${TL('マージンタイム','Margin Time')}</span><div class="vs-ctl">${num('vsmgstep',VS.mgStart<0?'OFF':VS.mgStart,[-10,-1,1,10])}<button class="btn${VS.mgStart<0?' on':''}" data-act="vsmgoff" aria-pressed="${VS.mgStart<0}">OFF</button><small class="note">${VS.mgStart<0?TL('レートは最後まで変わらないよ','The RATE stays the same the whole match'):TL('この時間を過ぎると、16秒ごとにレートが下がるよ','After this time, the RATE drops every 16 seconds')}</small></div></div>${VS.mgStart<0?'':`
     <div class="vs-row"><span>${TL('レートの下がり方','How the RATE drops')}</span><div class="vs-ctl">${pick('vsmgmode',VS.mgMode,[['q',TL('×3/4ずつ','×3/4 each')],['p',TL('−10%ずつ','−10% each')]])}<small class="note">${VS.mgMode==='p'?`${VS.rate}→${Math.max(1,Math.round(VS.rate*.9))}→${Math.max(1,Math.round(VS.rate*.8))}→… ${TL('最低1','min 1')}`:`${VS.rate}→${Math.max(1,Math.floor(VS.rate*.75))}→${Math.max(1,Math.floor(VS.rate*.5625))}→… ${TL('最低1','min 1')}`}</small></div></div>`}`;
@@ -2314,7 +2319,7 @@ function vsScreen(focusSel=null,keep=false){
     <p class="lead">${desc}</p><div class="vs-set">${rows}</div>
     <div class="row"><button class="btn" data-act="vswinreset">${TL('勝ち数をリセット','Reset wins')}<br>(${VSM.wins[0]} - ${VSM.wins[1]})</button><button class="btn" data-act="vsreset">${TL('初期ルールに戻す','Default rules')}</button><button class="btn main" data-act="vsstart"${vsCanPlay()?'':' disabled'}>${TL('対戦開始','Start Match')}</button></div>${TOUCH?`<p class="note vs-land-note"${vsCanPlay()?' hidden':''}>${TL('横向きにすると対戦を始められるよ。','Turn your device sideways to start a match.')}</p>`:''}`,focusSel||'[data-act=vsstart]',sc);}
 function vsAct(a,b){
-  const v=b.dataset.v,d=+b.dataset.d||0,cl=(x,lo,hi)=>Math.max(lo,Math.min(hi,x)),again=sel=>{saveVS();vsScreen(sel,true)};
+  const v=b.tagName==='SELECT'?b.value:b.dataset.v,d=+b.dataset.d||0,cl=(x,lo,hi)=>Math.max(lo,Math.min(hi,x)),again=sel=>{saveVS();vsScreen(sel,true)};
   if(a==='root'){rootScreen();return true}
   if(a==='help'&&vsActive){helpScreen('restore');return true}// 対戦中の「遊び方」は、閉じるとポーズ画面に戻る
   if(a==='onep'){VS.last='1p';saveVS();titleScreen();return true}
@@ -2323,7 +2328,7 @@ function vsAct(a,b){
   if(a==='vsp1'){VS.p1=v;again(`[data-act=vsp1][data-v="${v}"]`);return true}
   if(a==='vscom1'){VS.com1=cl(VS.com1+d,COM_MIN_LV,COM_MAX_LV);again(`[data-act=vscom1][data-d="${d}"]`);return true}
   if(a==='vsopp'){if(TOUCH&&v!=='com')return true;VS.opp=v;again(`[data-act=vsopp][data-v="${v}"]`);return true}
-  if(a==='vsdropall'){VS.dropRow=VS.dropRest=v;again(`[data-act=vsdropall][data-v="${v}"]`);return true}
+  if(a==='vsdropall'){if(v)VS.dropRow=VS.dropRest=v;again(`[data-act=vsdropall][data-v="${v}"]`);return true}
   if(a==='vsdroprow'){VS.dropRow=v;again(`[data-act=vsdroprow][data-v="${v}"]`);return true}
   if(a==='vsdroprest'){VS.dropRest=v;again(`[data-act=vsdroprest][data-v="${v}"]`);return true}
   if(a==='vsmgstep'){VS.mgStart=cl((VS.mgStart<0?120:VS.mgStart)+d,0,9999);again(`[data-act=vsmgstep][data-d="${d}"]`);return true}
@@ -2356,8 +2361,9 @@ function vsAct(a,b){
    ・途中でゲームオーバーになったら相手の勝ち。時間切れなら得点 → 消去数が少ない方 → 最大連鎖が多い方 → 引き分け。
    ・1人用の記録（ランキング・自己ベスト）は一切変えない。 */
 function vsSaveWins(){try{localStorage.setItem(VS_WINS_KEY,JSON.stringify(VSM.wins))}catch(e){}}
-function vsSaveState(o){o.countT=countT;o.countN=countN;o.mode=mode;o.lvStart=lvStart;o.level=level;o.cleared=cleared;o.attackT=attackT;o.attackUp=attackUp;o.lastSec=lastSec;o.grid=grid;o.piece=piece;o.queue=queue;o.stageIdx=stageIdx;o.score=score;o.stock=stock;o.moveClr=moveClr;o.chain=chain;o.maxChain=maxChain;o.phase=phase;o.prevPhase=prevPhase;o.waitT=waitT;o.fallT=fallT;o.lockT=lockT;o.lockResets=lockResets;o.groundContactElapsed=groundContactElapsed;o.groundTouched=groundTouched;o.soft=soft;o.moving=moving;o.movingSet=movingSet;o.stepT=stepT;o.flash=flash;o.blast=blast;o.ignition=ignition;o.bombChain=bombChain;o.fallGroupIds=fallGroupIds;o.readyT=readyT;o.popups=popups;o.parts=parts;o.banner=banner;o.das=das;o.rotStuck=rotStuck;o.bonusTransfers=bonusTransfers;o.swapFx=swapFx;o.stageClearPending=stageClearPending;o.meta=meta;o.bigSeq=bigSeq;o.phantoms=phantoms;o.swapHoles=swapHoles;o.swapDone=swapDone;o.turnAny=turnAny;o.armNitro=armNitro;o.countdownEligible=countdownEligible;o.slotT=slotT;o.slotFlip=slotFlip;o.colorBag=colorBag;o.colorBagIndex=colorBagIndex;o.firstColorPending=firstColorPending;o.pieceFx=pieceFx;o.exclFx=exclFx;o.lastFxT=lastFxT;o.bgC=bgC;o.pieceRng=pieceRng;o.vsAcc=vsAcc;o.vsFall=vsFall;o.vsFallReserved=vsFallReserved;o.vsPowerFx=vsPowerFx;o.vsFallClearFx=vsFallClearFx;o.vsDeadlineClearFx=vsDeadlineClearFx;o.vsDropped=vsDropped;o.vsFinishPending=vsFinishPending;o.vsTurnHadCancel=vsTurnHadCancel;o.vsTurnHadClear=vsTurnHadClear;o.vsSent=vsSent;o.held=[...heldGameplayInputs]}
-function vsLoadState(o){countT=o.countT||0;countN=o.countN||0;mode=o.mode;lvStart=o.lvStart;level=o.level;cleared=o.cleared;attackT=o.attackT;attackUp=o.attackUp;lastSec=o.lastSec;grid=o.grid;piece=o.piece;queue=o.queue;stageIdx=o.stageIdx;score=o.score;stock=o.stock;moveClr=o.moveClr;chain=o.chain;maxChain=o.maxChain;phase=o.phase;prevPhase=o.prevPhase;waitT=o.waitT;fallT=o.fallT;lockT=o.lockT;lockResets=o.lockResets;groundContactElapsed=o.groundContactElapsed;groundTouched=o.groundTouched;soft=o.soft;moving=o.moving;movingSet=o.movingSet;stepT=o.stepT;flash=o.flash;blast=o.blast;ignition=o.ignition;bombChain=o.bombChain;fallGroupIds=o.fallGroupIds;readyT=o.readyT;popups=o.popups;parts=o.parts;banner=o.banner;das=o.das;rotStuck=o.rotStuck;bonusTransfers=o.bonusTransfers;swapFx=o.swapFx;stageClearPending=o.stageClearPending;meta=o.meta;bigSeq=o.bigSeq;phantoms=o.phantoms;swapHoles=o.swapHoles;swapDone=o.swapDone;turnAny=o.turnAny;armNitro=o.armNitro;countdownEligible=o.countdownEligible;slotT=o.slotT;slotFlip=o.slotFlip;colorBag=o.colorBag;colorBagIndex=o.colorBagIndex;firstColorPending=o.firstColorPending;pieceFx=o.pieceFx;exclFx=o.exclFx;lastFxT=o.lastFxT;bgC=o.bgC;pieceRng=o.pieceRng;vsAcc=o.vsAcc||0;vsFall=o.vsFall||0;vsFallReserved=o.vsFallReserved||0;vsPowerFx=o.vsPowerFx||[];vsFallClearFx=o.vsFallClearFx||[];vsDeadlineClearFx=o.vsDeadlineClearFx||[];vsDropped=!!o.vsDropped;vsFinishPending=!!o.vsFinishPending;vsTurnHadCancel=!!o.vsTurnHadCancel;vsTurnHadClear=!!o.vsTurnHadClear;vsSent=o.vsSent||0;heldGameplayInputs.clear();for(const k of o.held||[])heldGameplayInputs.add(k)}
+let vsIceBags={};
+function vsSaveState(o){o.countT=countT;o.countN=countN;o.mode=mode;o.lvStart=lvStart;o.level=level;o.cleared=cleared;o.attackT=attackT;o.attackUp=attackUp;o.lastSec=lastSec;o.grid=grid;o.piece=piece;o.queue=queue;o.stageIdx=stageIdx;o.score=score;o.stock=stock;o.moveClr=moveClr;o.chain=chain;o.maxChain=maxChain;o.phase=phase;o.prevPhase=prevPhase;o.waitT=waitT;o.fallT=fallT;o.lockT=lockT;o.lockResets=lockResets;o.groundContactElapsed=groundContactElapsed;o.groundTouched=groundTouched;o.soft=soft;o.moving=moving;o.movingSet=movingSet;o.stepT=stepT;o.flash=flash;o.blast=blast;o.ignition=ignition;o.bombChain=bombChain;o.fallGroupIds=fallGroupIds;o.readyT=readyT;o.popups=popups;o.parts=parts;o.banner=banner;o.das=das;o.rotStuck=rotStuck;o.bonusTransfers=bonusTransfers;o.swapFx=swapFx;o.stageClearPending=stageClearPending;o.meta=meta;o.bigSeq=bigSeq;o.phantoms=phantoms;o.swapHoles=swapHoles;o.swapDone=swapDone;o.turnAny=turnAny;o.armNitro=armNitro;o.countdownEligible=countdownEligible;o.slotT=slotT;o.slotFlip=slotFlip;o.colorBag=colorBag;o.colorBagIndex=colorBagIndex;o.firstColorPending=firstColorPending;o.pieceFx=pieceFx;o.exclFx=exclFx;o.lastFxT=lastFxT;o.bgC=bgC;o.pieceRng=pieceRng;o.vsAcc=vsAcc;o.vsFall=vsFall;o.vsFallReserved=vsFallReserved;o.vsPowerFx=vsPowerFx;o.vsFallClearFx=vsFallClearFx;o.vsDeadlineClearFx=vsDeadlineClearFx;o.vsDropped=vsDropped;o.vsFinishPending=vsFinishPending;o.vsTurnHadCancel=vsTurnHadCancel;o.vsTurnHadClear=vsTurnHadClear;o.vsSent=vsSent;o.vsIceBags=vsIceBags;o.held=[...heldGameplayInputs]}
+function vsLoadState(o){countT=o.countT||0;countN=o.countN||0;mode=o.mode;lvStart=o.lvStart;level=o.level;cleared=o.cleared;attackT=o.attackT;attackUp=o.attackUp;lastSec=o.lastSec;grid=o.grid;piece=o.piece;queue=o.queue;stageIdx=o.stageIdx;score=o.score;stock=o.stock;moveClr=o.moveClr;chain=o.chain;maxChain=o.maxChain;phase=o.phase;prevPhase=o.prevPhase;waitT=o.waitT;fallT=o.fallT;lockT=o.lockT;lockResets=o.lockResets;groundContactElapsed=o.groundContactElapsed;groundTouched=o.groundTouched;soft=o.soft;moving=o.moving;movingSet=o.movingSet;stepT=o.stepT;flash=o.flash;blast=o.blast;ignition=o.ignition;bombChain=o.bombChain;fallGroupIds=o.fallGroupIds;readyT=o.readyT;popups=o.popups;parts=o.parts;banner=o.banner;das=o.das;rotStuck=o.rotStuck;bonusTransfers=o.bonusTransfers;swapFx=o.swapFx;stageClearPending=o.stageClearPending;meta=o.meta;bigSeq=o.bigSeq;phantoms=o.phantoms;swapHoles=o.swapHoles;swapDone=o.swapDone;turnAny=o.turnAny;armNitro=o.armNitro;countdownEligible=o.countdownEligible;slotT=o.slotT;slotFlip=o.slotFlip;colorBag=o.colorBag;colorBagIndex=o.colorBagIndex;firstColorPending=o.firstColorPending;pieceFx=o.pieceFx;exclFx=o.exclFx;lastFxT=o.lastFxT;bgC=o.bgC;pieceRng=o.pieceRng;vsAcc=o.vsAcc||0;vsFall=o.vsFall||0;vsFallReserved=o.vsFallReserved||0;vsPowerFx=o.vsPowerFx||[];vsFallClearFx=o.vsFallClearFx||[];vsDeadlineClearFx=o.vsDeadlineClearFx||[];vsDropped=!!o.vsDropped;vsFinishPending=!!o.vsFinishPending;vsTurnHadCancel=!!o.vsTurnHadCancel;vsTurnHadClear=!!o.vsTurnHadClear;vsSent=o.vsSent||0;vsIceBags=o.vsIceBags||{};heldGameplayInputs.clear();for(const k of o.held||[])heldGameplayInputs.add(k)}
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 // 勝ち数は、対戦の形式やルールを変えても続けて数える（ページを開き直しても残る）。設定画面のボタンで0に戻せる
 const VS_WINS_KEY='luminousflux.vswins';
@@ -2385,7 +2391,19 @@ function vsBuild(){
   document.body.insertBefore(el,ov);VSM.el=el;
   addEventListener('resize',()=>{if(vsActive)vsLayout()});}
 const vsTitle=()=>VSM.fmt==='contest'?'VS CONTEST':VSM.fmt==='battle'?TL('VS OJAMA BATTLE','VS JUNK BATTLE'):'VS SCORE ATTACK';
-const VS_OJ_T={round:ROBS,hround:RHARD,square:OBS,hsquare:HARD};
+const VS_ICE_POOLS={
+  ice8:[1,2,3,4,5,6,7,8],
+  icebw:[1,2,3,4,5,6,7,8,WHITE,BLACK],
+  icer:[1,2,3,4,5,6,7,8,RAIN],
+  icebwr:[1,2,3,4,5,6,7,8,WHITE,BLACK,RAIN]
+};
+const VS_OJ_T={
+  round:{tile:ROBS},hround:{tile:RHARD},square:{tile:OBS},hsquare:{tile:HARD},
+  ice8:{tile:ICE,bag:'ice8',symbols:VS_ICE_POOLS.ice8},
+  icebw:{tile:ICE,bag:'icebw',symbols:VS_ICE_POOLS.icebw},
+  icer:{tile:ICE,bag:'icer',symbols:VS_ICE_POOLS.icer},
+  icebwr:{tile:ICE,bag:'icebwr',symbols:VS_ICE_POOLS.icebwr}
+};
 const vsOjName=k=>(vsOj().find(([v])=>v===k)||['',''])[1];
 const vsDropText=()=>VSM.dropRow===VSM.dropRest?TL('すべて'+vsOjName(VSM.dropRow)+'お邪魔','All '+vsOjName(VSM.dropRow)+' junk'):TL('一列 '+vsOjName(VSM.dropRow)+'／ばらばら '+vsOjName(VSM.dropRest),'Row: '+vsOjName(VSM.dropRow)+' / Scattered: '+vsOjName(VSM.dropRest));
 const vsPower=()=>Math.floor(vsAcc/vsMyRate());
@@ -2417,7 +2435,16 @@ function vsRate(){const base=Math.max(1,VSM.rate);if(VSM.fmt!=='battle'||!(VSM.m
 const vsMgText=()=>VSM.mgStart>=0?TL(`マージン ${VSM.mgStart}秒〜 ${VSM.mgMode==='p'?'−10%':'×3/4'}`,`Margin ${VSM.mgStart}s+ ${VSM.mgMode==='p'?'−10%':'×3/4'}`):TL('マージンなし','No margin');
 // 降らせるお邪魔の種類。rows＝そろった段の数、rest＝ばらばらに降る数（8個以下）
 function vsDropKinds(){
-  return{row:VS_OJ_T[VSM.dropRow]||ROBS,rest:VS_OJ_T[VSM.dropRest]||ROBS};}
+  return{row:VS_OJ_T[VSM.dropRow]||VS_OJ_T.round,rest:VS_OJ_T[VSM.dropRest]||VS_OJ_T.round};}
+// 氷の中身は候補をシャッフルした袋から引く。同じ袋の候補が一巡するまでは重複しない。
+function vsNextIceInner(spec){
+  const key=spec.bag;let bag=vsIceBags[key];
+  if(!Array.isArray(bag)||!bag.length){
+    bag=spec.symbols.slice();
+    for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}
+    vsIceBags[key]=bag;
+  }
+  return bag.pop();}
 // お邪魔を盤面のいちばん上に置いて、ふつうの落下で落とす。8個以下はばらばらの列に1個ずつ、9個で1段。最大5段（45個）
 function vsDropOjama(n){
   const rows=Math.floor(n/9),rest=n%9,k=vsDropKinds();
@@ -2427,8 +2454,13 @@ function vsDropOjama(n){
   const L=rows+(rest?1:0);
   for(let x=0;x<W;x++){
     let top=H;while(top>0&&!grid[top-1][x])top--;// top：この列で、上から続く空きのいちばん下
-    for(let i=0;i<L;i++){const y=H-L+i,t=i<rows?k.row:extra.has(x)?k.rest:0;
-      if(t&&y>=top){grid[y][x]=t;meta[y][x]=null}}// 置けない分（列がほぼいっぱい）は降らせない。その列はどのみちデッドラインを越えて負けになる
+    for(let i=0;i<L;i++){
+      const y=H-L+i,spec=i<rows?k.row:extra.has(x)?k.rest:null;
+      if(spec&&y>=top){
+        if(spec.tile===ICE){const inner=vsNextIceInner(spec);grid[y][x]=ICE;meta[y][x]={inner,im:inner===RAIN?{open:15}:null}}
+        else{grid[y][x]=spec.tile;meta[y][x]=null}
+      }
+    }// 置けない分（列がほぼいっぱい）は降らせない。その列はどのみちデッドラインを越えて負けになる
   }}
 // デッドライン（赤いライン）より上に、お邪魔が1個でも残っているか（「負け」ルールでは残っていたら負け）
 // 「消える」ルール：デッドラインより上に残ったお邪魔は、通常のお邪魔破壊に似たフェード演出と「しゅっ」の音で消す。
@@ -2436,7 +2468,7 @@ function vsClearOjamaAboveLine(){
   let cleared=0;
   for(let y=LINE;y<H;y++)for(let x=0;x<W;x++){
     const t=grid[y][x];
-    if(t===OBS||t===HARD||t===ROBS||t===RHARD){vsDeadlineClearFx.push({x,y,tile:t,t:0});grid[y][x]=0;meta[y][x]=null;cleared++}}
+    if(t===OBS||t===HARD||t===ROBS||t===RHARD||t===ICE){const m=meta[y][x];vsDeadlineClearFx.push({x,y,tile:t,meta:m?{...m,im:m.im?{...m.im}:null}:null,t:0});grid[y][x]=0;meta[y][x]=null;cleared++}}
   fallGroupIds=null;
   if(cleared)sfx.deadlineShuu();
   return cleared;}
@@ -2452,10 +2484,11 @@ function drawVsDeadlineClearFx(){
     const px=fx.x*CELL+CELL/2+shake,py=(H-1-fx.y)*CELL+CELL/2;
     ctx.save();ctx.translate(px,py);ctx.scale(scale,scale);ctx.globalAlpha=fade;
     if(fx.tile===OBS||fx.tile===HARD)paintSlab(-CELL/2,-CELL/2,CELL,CELL,fx.tile===HARD,{u:1,d:1,l:1,r:1},0);
+    else if(fx.tile===ICE){const m=fx.meta||{};if(m.inner===RAIN){const im=m.im||{},r=rainTiles[(im.open==null?15:im.open)&15];if(r)ctx.drawImage(r,-CELL/2,-CELL/2,CELL,CELL)}else if(m.inner&&tiles[m.inner])ctx.drawImage(tiles[m.inner],-CELL/2,-CELL/2,CELL,CELL);ctx.drawImage(m.inner?tiles[ICE]:tiles.iceEmpty,-CELL/2,-CELL/2,CELL,CELL)}
     else if(tiles[fx.tile])ctx.drawImage(tiles[fx.tile],-CELL/2,-CELL/2,CELL,CELL);
     if(fx.t<100){ctx.globalAlpha=(1-fx.t/100)*.34;ctx.fillStyle='#fff';ctx.fillRect(-CELL/2,-CELL/2,CELL,CELL)}
     ctx.restore();}}
-function vsOjamaAboveLine(){for(let y=LINE;y<H;y++)for(let x=0;x<W;x++){const t=grid[y][x];if(t===OBS||t===HARD||t===ROBS||t===RHARD)return true}return false}
+function vsOjamaAboveLine(){for(let y=LINE;y<H;y++)for(let x=0;x<W;x++){const t=grid[y][x];if(t===OBS||t===HARD||t===ROBS||t===RHARD||t===ICE)return true}return false}
 /* POWERの光の玉：連鎖が終わると相手の盤面へ約0.6秒で飛び、届いた時点で相手のFALLに加わる。
    途中で向かってくる相手の玉があれば、そこへぶつかりに行く。ぶつかったら必ず発散させ、差し引きで多い方の残りがそのまま飛び続ける（同じ数なら両方消える）。
    玉の位置は対戦画面（1268×866）の座標。盤面のキャンバスは左が(12,12)、右が(835,12)から421×842。 */
@@ -2588,7 +2621,7 @@ function vsSetupPlayers(){
   VSM.seed=(Math.random()*4294967296)>>>0;VSM.players=[0,1].map(i=>({st:null,done:null,cv:VSM.players[i]&&VSM.players[i].cv,cx:VSM.players[i]&&VSM.players[i].cx}));VSM.cur=0;
   for(let i=0;i<2;i++){
     // 1人ずつ別の入れ物（Set）を持たせる（同じものを共有すると、相手の盤面の印まで消えてしまう）
-    pieceRng=VSM.pieceMode==='same'?mulberry32(VSM.seed):Math.random;countdownEligible=new Set();movingSet=new Set();
+    pieceRng=VSM.pieceMode==='same'?mulberry32(VSM.seed):Math.random;countdownEligible=new Set();movingSet=new Set();vsIceBags={};
     vsAcc=0;vsFall=0;vsFallReserved=0;vsDropped=false;vsFinishPending=false;vsTurnHadCancel=false;vsTurnHadClear=false;vsSent=0;vsPowerFx=[];vsFallClearFx=[];vsDeadlineClearFx=[];
     if(VSM.fmt==='contest'){clearGameplayInput();mode='stage';setStage(0);armNitro=true;stock=VS_STOCK;readyT=0;beginRun()}
     else if(VSM.fmt==='battle')startEndless(0);// お邪魔バトルは色だけが落ちてくる盤面（得点はエンドレスのレベル0と同じ。レベルは上がらない）
@@ -2627,14 +2660,31 @@ function vsJoin(src){
   if(VSM.srcs.includes(src))return;
   const i=VSM.srcs.findIndex(s=>s==null);if(i<0)return;// 空いている人の席に、先に押した人から入る
   VSM.srcs[i]=src;sfx.rot();vsJoinScreen();}
+let vsWakeLock=null,vsWakeRequestId=0,vsWakeRequestPending=false;
+const vsWakeWanted=()=>TOUCH&&vsActive&&VSM.started&&!VSM.paused&&!VSM.over&&VSM.ai.length===2&&VSM.ai.every(Boolean);
+function vsWakeRelease(){
+  vsWakeRequestId++;vsWakeRequestPending=false;
+  const lock=vsWakeLock;vsWakeLock=null;
+  if(lock){try{const p=lock.release();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+}
+function vsWakeSync(){
+  if(!vsWakeWanted()){vsWakeRelease();return}
+  if(!navigator.wakeLock||typeof navigator.wakeLock.request!=='function'||(vsWakeLock&&!vsWakeLock.released)||vsWakeRequestPending)return;
+  const id=++vsWakeRequestId;vsWakeRequestPending=true;
+  try{navigator.wakeLock.request('screen').then(lock=>{
+    if(id!==vsWakeRequestId||!vsWakeWanted()){try{const p=lock.release();if(p&&p.catch)p.catch(()=>{})}catch(e){};return}
+    vsWakeLock=lock;
+    lock.addEventListener('release',()=>{if(vsWakeLock===lock){vsWakeLock=null;if(vsWakeWanted()&&!document.hidden)vsWakeSync()}});
+  }).catch(()=>{}).finally(()=>{if(id===vsWakeRequestId)vsWakeRequestPending=false})}catch(e){vsWakeRequestPending=false}
+}
 function vsStartMatch(){
   hideOv();VSM.started=true;VSM.paused=false;
   for(let i=0;i<2;i++){vsUse(i);clearGameplayInput();phase='ready';goStage()}
-  vsUse(0);if(TOUCH&&!vsTouchLand())vsPause();}// タッチ端末で縦向きのまま始まったら、すぐポーズする
+  vsUse(0);if(TOUCH&&!vsTouchLand())vsPause();else vsWakeSync();}// タッチ端末で縦向きのまま始まったら、すぐポーズする
 function vsOnEnd(kind){
   const P=VSM.players[VSM.cur];if(P.done)return;P.done=kind;
   const all=VSM.players.every(p=>p.done);
-  if(kind==='over'||kind==='clear'||all){if(!VSM.over){VSM.over=true;VSM.endT=performance.now()+(kind==='timeup'?900:1400)}}}
+  if(kind==='over'||kind==='clear'||all){if(!VSM.over){VSM.over=true;vsWakeSync();VSM.endT=performance.now()+(kind==='timeup'?900:1400)}}}
 function vsDecide(){
   const [a,b]=VSM.players,sa=a.st,sb=b.st;
   if(a.done==='over'&&b.done==='over')return{w:-1,why:TL('2人同時にゲームオーバーになったよ。','Both players hit game over at the same time.')};
@@ -2663,16 +2713,17 @@ function vsShowResult(){
     <div class="row result-actions"><button class="btn main" data-act="vsretry">${TL('もう一度','Rematch')}</button><button class="btn" data-act="vsquit" data-pad-back="1">${TL('対戦設定へ','Match Settings')}</button><button class="btn" data-act="vsroot">${TL('最初の画面へ','Home')}</button></div></div>`);}
 function vsPause(){
   if(!vsActive||!VSM.started||VSM.over||VSM.paused)return;
-  VSM.paused=true;for(let i=0;i<2;i++){vsUse(i);clearGameplayInput()}vsUse(0);
+  VSM.paused=true;vsWakeSync();for(let i=0;i<2;i++){vsUse(i);clearGameplayInput()}vsUse(0);
   vsPausePanel();}
 // ポーズ画面（タッチ端末で縦向きのときは「続ける」を押せなくして、横向きに戻すよう案内する）
 function vsPausePanel(){const port=TOUCH&&!vsTouchLand();
   showOv(`<h2 class="en">PAUSE</h2><p class="lead">${vsTitle()}</p>${port?`<p class="note">${TL('横向きに戻すと続けられるよ。','Turn your device sideways to continue.')}</p>`:''}
     <div class="row"><button class="btn main" data-act="vsresume" data-pad-back="1"${port?' disabled':''}>${TL('続ける','Continue')}</button><button class="btn" data-act="vsretry" data-confirm="1">${TL('最初から','Restart')}</button><button class="btn" data-act="vsquit" data-confirm="1">${TL('対戦設定へ','Match Settings')}</button><button class="btn" data-act="vsroot" data-confirm="1">${TL('最初の画面へ','Home')}</button></div>
     <div class="row pause-tools"><button class="btn" data-act="help">${TL('遊び方','How to Play')}</button><button class="btn" data-act="sound">${sndLabel()}</button><label class="vol"><span>${TL('音量','Volume')}</span><input type="range" class="vol-mirror" min="0" max="100" step="5" value="${$('vol').value}" aria-label="${TL('音量','Volume')}"><b>${$('vol').value}</b></label></div>`);}
-function vsResume(){if(!VSM.paused||(TOUCH&&!vsTouchLand()))return;VSM.paused=false;hideOv()}
+function vsResume(){if(!VSM.paused||(TOUCH&&!vsTouchLand()))return;VSM.paused=false;hideOv();vsWakeSync()}
 function vsRetry(){const srcs=VSM.srcs.slice();vsSetupPlayers();VSM.srcs=srcs;VSM.padPrev={};VSM.joining=false;hideOv();vsStartMatch()}
 function vsExit(){
+  vsWakeRelease();
   for(let i=0;i<2&&VSM.players[i];i++){vsUse(i);clearGameplayInput()}if(VSM.players[0])vsUse(0);
   vsActive=false;vsStageDef=null;VSM.started=false;VSM.joining=false;pieceRng=Math.random;countdownEligible=new Set();movingSet=new Set();document.body.classList.remove('vs-on');
   if(TOUCH)vsTouchUnmount();
@@ -3322,7 +3373,7 @@ function helpScreen(back){
     <p>対戦設定の「ハンデ」（0〜10）は、その人のレートだけに×0.5〜×1.5をかけるよ。5が標準（ハンデなし）。数字が小さいほどレートが下がって、同じ連鎖でもお邪魔をたくさん送れるよ。</p>
     <p>対戦設定の「マージンタイム」を過ぎると、16秒ごとにレートが下がって（×3/4ずつ、または初めのレートの10%ずつ。最低1）、同じ連鎖でも送れるお邪魔がだんだん増えていくよ。</p>
     <p>降ってくるお邪魔は、8個以下ならばらばらの列に1個ずつ、9個でちょうど1段分。一度に降るのは最大5段（45個）までだよ。降り終わったときに赤いラインより上に残ったお邪魔の扱いは、対戦設定で選べるよ。「残ったら負け」なら1個でも残ると負け、「消える」なら「しゅっ」と消えるよ。</p>
-    <p>お邪魔の種類は対戦設定で選べるよ。9個そろって降る「一列」と、1〜8個で降る「ばらばら」のそれぞれに、角丸・固い角丸・四角・固い四角の4つから選べる（一括でそろえることもできるよ）。四角のお邪魔はコンテストと同じく、となりのお邪魔とくっついて落ちるよ。角丸はくっつかずに1個ずつ落ちるよ。</p>
+    <p>${TL('お邪魔の種類は対戦設定で選べるよ。9個そろって降る「一列」と、1〜8個で降る「ばらばら」のそれぞれに、角丸・固い角丸・四角・固い四角に加えて、色＋氷（8色）・色＋氷（白黒）・色＋氷（虹）・色＋氷（白黒虹）を選べる（一括でそろえることもできるよ）。氷の中身は候補が一巡するまで重複しないよ。四角のお邪魔はとなりのお邪魔とくっついて落ち、角丸は1個ずつ落ちるよ。','In Versus settings, choose the junk type separately for full rows (9) and scattered pieces (1–8), or set both at once. Alongside Round, Hard Round, Square and Hard Square, you can choose Color + Ice with 8 colors, black and white, rainbow, or all of them. Each ice-symbol pool is shuffled so every candidate appears before one repeats. Square junk falls connected; round junk falls separately.')}</p>
     <h3>コンテスト</h3><p>2人とも同じ対戦用ステージから始めて、WALLを先に全部なくした方の勝ち。STOCKは無制限で、お邪魔は送れないよ。盤面上部の右に残りのWALL、中央の列のTIMEに経過時間が出るよ。2人が同時にWALLをなくしたら引き分けだよ。</p>
     <h3>スコアアタック</h3><p>3分間のスコア勝負。同点なら消したブロックの数が少ない方、それも同じなら最大連鎖が多い方の勝ちだよ。</p>
     <p>勝ち数は、形式やルールを変えても続けて数えるよ。0に戻したいときは、対戦設定の「勝ち数をリセット」を押してね。コントローラーのL1（Switchのコントローラーは ZL）で全画面の切り替えもできるよ。</p>
@@ -3337,7 +3388,8 @@ function helpScreen(back){
   <div class="row"><button class="btn main" data-act="closehelp">閉じる</button></div></div>`);
   drawHelpScenes();}
 function resume(){hideOv();document.querySelector('.board').classList.remove('is-paused');phase=prevPhase||'play'}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;ac();const a=b.dataset.act;
+document.addEventListener('change',e=>{const b=e.target.closest('select[data-act]');if(!b)return;ac();if(vsAct(b.dataset.act,b))return;});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='SELECT')return;ac();const a=b.dataset.act;
   if(b.dataset.confirm&&!b.dataset.armed){b.dataset.armed='1';b.textContent=TL('もう一度押すと'+b.textContent,'Press again: '+b.textContent);b.classList.add('main');return}
   if(vsAct(a,b))return;
   if(a==='start'){const i=+b.dataset.i;if(i===0&&!storyPrologueSeen()&&!best[sid(0)])playStory(0,()=>startStage(0));else startStage(i)}
@@ -3843,8 +3895,8 @@ for(const b of document.querySelectorAll('.pad button')){const k=b.dataset.k;
   b.addEventListener('pointerdown',e=>{e.preventDefault();ac();if(vsActive){b.setPointerCapture&&b.setPointerCapture(e.pointerId);vsTouchKey(k,true);return}if(phase==='ready'){goStage();return}b.setPointerCapture&&b.setPointerCapture(e.pointerId);press(k)});
   for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{if(vsActive){vsTouchKey(k,false);return}release(k)});}
 document.querySelector('.board').addEventListener('pointerdown',e=>{if(phase==='ready'){e.preventDefault();ac();goStage()}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){clearGameplayInput();pauseScreen()}});
-window.addEventListener('pagehide',clearGameplayInput);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(vsActive)vsWakeRelease();clearGameplayInput();pauseScreen()}else if(vsActive)vsWakeSync()});
+window.addEventListener('pagehide',()=>{clearGameplayInput();vsWakeRelease()});
 /* ---------- sound ---------- */
 let AC=null,muted=true,VOL=20/25;
 let activeSfxVoices=0;
@@ -4004,7 +4056,7 @@ function stagePreviewCanvas(st){
   const tile=(t,mt,px,py,s)=>{g.save();g.translate(px,py);
     if(t===OBS||t===HARD)zkSlab(g,s,t===HARD);else if(t===FIX)zkSlab(g,s,false,true);
     else{let img=s>z?bigTiles[t]:tiles[t];if(t===RAIN)img=rainTiles[mt&&mt.open!=null?mt.open:15];else if(t===DBOMB)img=(s>z?bigDbTiles:dbTiles)[mt?mt.dir:0];if(img)g.drawImage(img,0,0,s,s)}
-    if((t===CNT||t===GLASS)&&mt&&mt.n!=null){g.font='700 10px "Seg157Extra2Black",monospace';g.fillStyle=t===CNT?'#8ffbe3':'#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(String(mt.n),s/2,s/2+.5)}
+    if((t===CNT||t===GLASS)&&mt&&mt.n!=null){g.font='700 10px "Seg157Extra2Black",monospace';g.fillStyle=t===CNT?'#8ffbe3':'#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(String(mt.n),s/2,s/2-.5)}
     g.restore()};
   for(const e of ents){const cs=e.cells;
     if(cs.length>1){const x0=Math.min(...cs.map(a=>a[0])),y1=Math.max(...cs.map(a=>a[1]));tile(cs[0][2],cs[0][3],x0*z,Y(y1),z*2)}
