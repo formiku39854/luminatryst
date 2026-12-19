@@ -477,6 +477,8 @@ html[data-layout=land] .pad .wide{font-size:max(12px,17*var(--p))}
   .result-screen table.sc.result-stats td{padding-top:5px;padding-bottom:5px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 #story{position:fixed;inset:0;z-index:2147483000;display:none;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}#story.on{display:block}#story canvas{display:block}
+/* ものがたりの開始・終了フェード中に、背後のゲーム盤面やHUDが透けないようにする。 */
+body.story-active .wrap{visibility:hidden!important}
 .story-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}</style>
 <div class="wrap">
   <div class="cab">
@@ -3486,6 +3488,7 @@ function storyEnsureEl(){if(storyEl)return;storyEl=document.createElement('div')
   addEventListener('keydown',e=>{if(!story)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(['Enter','Space',' ','Escape','KeyZ','KeyX','ArrowDown','ArrowRight'].includes(e.code||e.key)||e.key===' ')storyAdvance()},true);
   addEventListener('resize',()=>{if(story)story.layout=null})}
 function playStory(k,onEnd){storyEnsureEl();if(k===0)storyMarkPrologue();
+  document.body.classList.add("story-active");
   story={k,page:0,chars:0,t0:performance.now(),tType:0,stage:'white',onEnd,layout:null,padPrev:true};
   storyEl.style.opacity='1';storyEl.classList.add('on');stageTipHide();requestAnimationFrame(storyFrame)}
 function storyAdvance(){const s=story;if(!s)return;const now=performance.now();
@@ -3530,7 +3533,7 @@ function storyFrame(now){const s=story;if(!s)return;if(!s.layout)storyLayout(s);
   if(s.stage==='white'&&t>=WHITE_MS){s.stage='reveal';hideOv()}
   if(s.stage==='reveal'&&t>=WHITE_MS+REVEAL_MS){s.stage='type';s.tType=now}
   const sceneA=s.stage==='white'?0:1,whiteA=s.stage==='white'?Math.min(1,t/WHITE_MS):s.stage==='reveal'?1-(t-WHITE_MS)/REVEAL_MS:0;
-  let outA=1;if(s.stage==='out'){outA=Math.max(0,1-(now-s.tOut)/650);storyEl.style.opacity=String(outA);if(outA<=0){const finish=s.onEnd;s.onEnd=null;story=null;storyEl.classList.remove('on');storyEl.style.opacity='1';if(finish)finish();return}}else{storyEl.style.opacity='1'}
+  let outA=1;if(s.stage==='out'){outA=Math.max(0,1-(now-s.tOut)/650);storyEl.style.opacity=String(outA);if(outA<=0){const finish=s.onEnd;s.onEnd=null;story=null;storyEl.classList.remove('on');storyEl.style.opacity='1';document.body.classList.remove("story-active");if(finish)finish();return}}else{storyEl.style.opacity='1'}
   g.globalAlpha=outA;
   if(sceneA){g.globalAlpha=1;g.fillStyle='#04060b';g.fillRect(0,0,innerWidth,innerHeight);g.globalAlpha=outA;
     if(s.tale!=null)taleDrawScene(g,L,s,now,t,WHITE_MS,outA);else{
@@ -3574,6 +3577,7 @@ const taleLabel=i=>'BLOCK '+String(i+1).padStart(2,'0')+' / '+String(BLOCK_TALES
 const sPages=s=>s.tale!=null?talePages(s.tale):storyPages(s.k);
 const sLabel=s=>s.tale!=null?taleLabel(s.tale):storyLabel(s.k);
 function playTale(i,onEnd){storyEnsureEl();
+  document.body.classList.add("story-active");
   story={k:STORY_LAST,tale:i,page:0,chars:0,t0:performance.now(),tType:0,stage:'white',onEnd,layout:null,padPrev:true};
   storyEl.style.opacity='1';storyEl.classList.add('on');stageTipHide();requestAnimationFrame(storyFrame)}
 // ブロックの絵（大きさ S）。影のぼかしが大きさに合うよう、なるべく S を直接渡して描く
