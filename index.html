@@ -3750,7 +3750,8 @@ const ZUKAN=[
  ['ghost',['ghost'],'透明ブロック','対応する「！」ブロックが起動すると現れるよ。それまでは、ほかのブロックをすり抜けるよ。透明なお邪魔ブロックもWALLに数えるよ。'],
  ['slot',[SLOT],'スロット','落下中のペアを操作している間、2秒ごとに絵柄が変わるよ。隣で色ブロックが消えたり爆風が当たったりすると、そのときの絵柄のブロックに変わるよ。'],];
 const ZUKAN_EN={col:['Color Blocks (8 colors)','Color blocks of the same color clear when they connect up, down, left, or right. They fall in pairs.'],obs:['Junk Block','Breaks when color blocks clear next to it or a blast hits it. Connected junk blocks fall together.'],fix:['Fixed Block','Never breaks and never moves. It holds up other blocks and stops blasts too.'],bomb:['Bomb','Goes off when color blocks clear next to it, sending blasts up, down, left, and right. If a blast reaches another bomb, that one blows up too.'],hard:['Hard Junk','Tougher than normal junk. Hit from one direction, it turns into normal junk; hit from two or more directions at once, it breaks.'],robs:['Round Junk',"Like junk blocks, it breaks when color blocks clear next to it or a blast hits it. Like color blocks, it doesn't stick to other blocks."],rhard:['Hard Round Junk',"Like hard junk, it turns into round junk when hit from one direction and breaks when hit from two or more at once. It doesn't stick to other blocks."],rain:['Rainbow Block','Connects with any color block that touches one of its open sides, whatever the color. Rainbow blocks also connect with each other along open sides.'],wb:['White & Black Blocks',"Like the 8 color blocks, they clear when matching colors connect up, down, left, or right. They never fall as pairs; they're only placed at the start. To clear them, clear the blocks around them so they drop, and bring matching colors together."],cnt:['Countdown','Its number goes down by 1 every time you place a pair. At 0 it turns into hard junk, but until then you can break it by clearing color blocks next to it.'],glass:['Glass','The number shows how close it is to breaking, and always starts at 5. It goes down when color blocks clear next to it, and the glass breaks at 0. A blast breaks it in one hit.'],light:['Light Block','When color blocks clear next to it, every block of that color on the board clears.'],dbomb:['One-Way Bomb','Only sends a blast in the direction its arrow points. There\'s also a 2×2 "Big One-Way Bomb."'],big:['Big Blocks',"Large 2×2 blocks. They come as color blocks (white and black too), junk, round junk, bombs, and more. A big junk block still counts as just 1 WALL. Big hard junk won't break in one go unless it's hit from two or more directions at once; two lanes hitting from the same side count as one direction. Big bombs send out thick blasts. Big one-way bombs send a thick 2-lane blast only in the arrow's direction."],ice:['Ice',"Has a block frozen inside. It melts when color blocks clear next to it or a blast hits it, and the block inside comes out. Ice doesn't stop blasts; they keep going past it."],fobs:['Fixed Junk',"Junk that doesn't fall. When color blocks clear next to it or a blast hits it, it turns into a fixed block, and after that it stops blasts too."],fhard:['Hard Fixed Junk','Tougher than normal fixed junk. Hit from one direction, it turns into fixed junk; hit from two or more directions at once, it becomes a fixed block.'],swap:['Swap Holes',"After you place a pair and that move's clears and blasts finish, the blocks in the two holes trade places."],nitro:['Nitro','Goes off when it falls, when a block lands on it, when color blocks clear next to it, or when a blast hits it! It blows away everything in the 5×5 area around it.'],excl:['! Block','Pops and disappears when color blocks clear next to it or a blast hits it. Then its matching invisible blocks appear.'],ghost:['Invisible Block','Appears when its matching "!" block goes off. Until then, other blocks pass right through it. Invisible junk blocks count as WALLs too.'],slot:['Slot',"While you're moving a falling pair, its picture changes every 2 seconds. When color blocks clear next to it or a blast hits it, it turns into whatever block it's showing."]};
-function zukanScreen(returnToPause=false){const seen=k=>!k||k.some(t=>SEEN.has(String(t)));let n=0;
+function allFirst100Cleared(){for(let i=1;i<=100;i++){const r=best[String(i).padStart(4,'0')]||best[String(i)];if(!r||r.left==null)return false;}return true;}
+function zukanScreen(returnToPause=false){const allFirst100=allFirst100Cleared(),seen=k=>allFirst100||!k||k.some(t=>SEEN.has(String(t)));let n=0;
   const closeAction=returnToPause?'closezukan':'title';
   // 1〜100面のあいだに全種類のブロックが登場するので、最初から22種類すべてを図鑑に並べる。
   // まだ出会っていないブロックは「？？？」で伏せる。
@@ -3817,7 +3818,7 @@ function XBW(){const a=[];let cur=0,n=0;return{put(v,bits){v=Math.max(0,Math.flo
 function XBR(bs){let i=0;return{get(bits){let v=0;for(let k=0;k<bits;k++){const by=bs[i>>3];if(by===undefined)throw new Error('short');v=v*2+((by>>(7-(i&7)))&1);i++}return v}}}
 const xfRemapV=()=>0;// ステージの付け替え表は廃止。引継ぎコードの形式を保つため、版番号の欄は0のまま残す
 function xferEncode(){
-  const w=XBW(),cap=(v,m)=>Math.min(m,Math.max(0,Math.floor(v||0)));w.put(3,8);w.put(xfRemapV(),8);
+  const w=XBW(),cap=(v,m)=>Math.min(m,Math.max(0,Math.floor(v||0)));w.put(4,8);w.put(xfRemapV(),8);
   const ids=Object.keys(best).filter(k=>best[k]&&best[k].left!=null).map(k=>parseInt(k,10)).filter(n=>n>0&&n<16384);
   const mx=ids.length?Math.max(...ids):0,set=new Set(ids);w.put(mx,14);
   for(let i=1;i<=mx;i++)w.put(set.has(i)?1:0,1);
@@ -3830,6 +3831,9 @@ function xferEncode(){
   // 版3：スコアアタック（CHAINを10ビットで保存）
   const A=AT.best||{},ar=(AT.runs||[]).slice(0,10);scb(A);w.put(ar.length,5);
   for(const r of ar){scb(r);day(r)}
+  // 版4：ブロック図鑑の発見状態。ZUKANの共通キー順で保存する。
+  const seenIndexes=ZUKAN.map(([key,ks],i)=>ks&&ks.some(t=>SEEN.has(String(t)))?i:-1).filter(i=>i>=0);
+  w.put(seenIndexes.length,5);for(const i of seenIndexes)w.put(i,5);
   const P=w.bytes(),hsh=xfHash(P),rnd=xfStream(hsh),out=[hsh>>>24,(hsh>>>16)&255,(hsh>>>8)&255,hsh&255,...P.map(b=>b^rnd())];
   return 'LF'+btoa(String.fromCharCode(...out)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 function xferDecode(code){
@@ -3838,7 +3842,7 @@ function xferDecode(code){
   const bs=[...raw].map(c=>c.charCodeAt(0));if(bs.length<6)return null;
   const hsh=((bs[0]<<24)|(bs[1]<<16)|(bs[2]<<8)|bs[3])>>>0,rnd=xfStream(hsh),P=bs.slice(4).map(b=>b^rnd());
   if(xfHash(P)!==hsh)return null;
-  try{const r=XBR(P),ver=r.get(8);if(ver!==1&&ver!==2&&ver!==3)return null;const chainBits=ver>=3?10:8,rv=r.get(8),mx=r.get(14),ids=[];
+  try{const r=XBR(P),ver=r.get(8);if(ver!==1&&ver!==2&&ver!==3&&ver!==4)return null;const chainBits=ver>=3?10:8,rv=r.get(8),mx=r.get(14),ids=[];
     for(let i=1;i<=mx;i++)if(r.get(1))ids.push(i);
     const stages={};for(const i of ids)stages[String(i).padStart(4,'0')]=r.get(10);
     const S=()=>capMetric(r.get(44),MAX_SCORE),C=()=>capMetric(r.get(chainBits),MAX_CHAIN),K=()=>capMetric(r.get(32),MAX_BLOCKS),L=()=>capMetric(r.get(16),MAX_LEVEL),D=()=>XF_EPOCH+r.get(16)*864e5;
@@ -3846,12 +3850,21 @@ function xferDecode(code){
     const n=r.get(5);for(let k=0;k<n;k++)e.runs.push({score:S(),chain:C(),cleared:K(),level:L(),start:L(),date:D()});
     const at={best:{score:0,chain:0,cleared:0},runs:[]};
     if(ver>=2){at.best={score:S(),chain:C(),cleared:K()};const m=r.get(5);for(let k=0;k<m;k++)at.runs.push({score:S(),chain:C(),cleared:K(),date:D()})}
-    return {rv,stages,endless:e,attack:at}}catch(err){return null}}
+    const seenKeys=[];
+    if(ver>=4){const sn=r.get(5);for(let k=0;k<sn;k++){const ix=r.get(5);if(ix<ZUKAN.length&&ZUKAN[ix][1])seenKeys.push(ZUKAN[ix][0])}}
+    return {rv,stages,endless:e,attack:at,seen:seenKeys}}catch(err){return null}}
 function xferMerge(d){
   // 古い並び順で書き出されたコードなら、今の番号に付け替える
   let st=d.stages;
   let ns=0,up=0;for(const id in st){const cur=best[id];if(!cur||cur.left==null){best[id]={left:st[id]};ns++}else if(st[id]>cur.left){cur.left=st[id];up++}}
   saveBest();
+  // 図鑑の発見履歴は、受信側の記録を消さずに合算する。
+  const beforeSeen=SEEN.size;
+  for(const key of (Array.isArray(d.seen)?d.seen:[])){
+    const entry=ZUKAN.find(z=>z[0]===key);
+    if(entry&&entry[1])for(const t of entry[1])SEEN.add(String(t));
+  }
+  if(SEEN.size!==beforeSeen)try{localStorage.setItem('luminousflux.seen',JSON.stringify([...SEEN]))}catch(e){}
   const E=d.endless,B=ED.best;ED.maxLv=Math.max(ED.maxLv||0,E.maxLv);for(const k of ['score','chain','cleared','level'])B[k]=Math.max(B[k]||0,E.best[k]);
   const key=r=>[r.score,r.chain,r.cleared,r.level,r.start,Math.floor((r.date-XF_EPOCH)/864e5)].join(',');const seen=new Set(ED.runs.map(key));
   for(const r of E.runs)if(!seen.has(key(r))){ED.runs.push(r);seen.add(key(r))}
@@ -3866,7 +3879,7 @@ function xferScreen(){
   showOv(`<div class="xf"><h2>${TL('データ引継ぎ','Transfer Data')}</h2>
   <p class="lead">${TL('ほかの端末やブラウザと記録をまとめられるよ。それぞれのいい方の記録が残るから、どちらかの記録が消えることはないよ。','Combine your records with another device or browser. The better record of each one is kept, so neither side loses anything.')}</p>
   <h3>${TL('この端末の記録を書き出す','Export this device\'s records')}</h3>
-  <p class="note">${TL(`クリア記録が${cnt}面ぶんと、エンドレス・スコアアタックの記録が入っているよ。コピーして、メールやメモなどで移したい端末に送ってね。`,`This holds clear records for ${cnt} stages plus your Endless and Score Attack records. Copy it and send it to the other device by email, a note, or however you like.`)}</p>
+  <p class="note">${TL(`クリア記録が${cnt}面ぶんと、ブロック図鑑の発見履歴、エンドレス・スコアアタックの記録が入っているよ。コピーして、メールやメモなどで移したい端末に送ってね。`,`This holds clear records for ${cnt} stages, your Blockpedia discoveries, and your Endless and Score Attack records. Copy it and send it to the other device by email, a note, or however you like.`)}</p>
   <div class="segcode-wrap"><textarea id="xfOut" class="segcode-input" rows="4" readonly spellcheck="false" aria-label="${TL('引き継ぎコード','Transfer code')}">${code}</textarea></div>
   <div class="row"><button class="btn main" data-act="xcopy">${TL('コードをコピー','Copy Code')}</button></div>
   <h3>${TL('ほかの端末の記録を読み込む','Import records from another device')}</h3>
@@ -3879,7 +3892,7 @@ function xferCopy(){const ta=$('xfOut');if(!ta)return;const fall=()=>{ta.focus()
 function xferLoad(){const ta=$('xfIn');if(!ta)return;const d=xferDecode(ta.value);
   if(!d){xferMsg(TL('このコードは使えないよ。途中で切れていないか、書き換わっていないか確かめてね。','This code doesn\'t work. Make sure it isn\'t cut off or changed.'),false);return}
   const {ns,up}=xferMerge(d);ta.value='';const o=$('xfOut');if(o)o.value=xferEncode();
-  xferMsg(TL(`読み込んだよ。新しくクリア済みになった面は${ns}、記録がよくなった面は${up}。エンドレスとスコアアタックの記録もまとめたよ。`,`Imported! Newly cleared stages: ${ns}. Stages with better records: ${up}. Your Endless and Score Attack records were combined too.`),true)}
+  xferMsg(TL(`読み込んだよ。新しくクリア済みになった面は${ns}、記録がよくなった面は${up}。ブロック図鑑の発見履歴、エンドレスとスコアアタックの記録もまとめたよ。`,`Imported! Newly cleared stages: ${ns}. Stages with better records: ${up}. Your Endless and Score Attack records were combined too.`),true)}
 /* ---------- input ---------- */
 function press(k){
   // 左右移動・ソフトドロップは、ピース解決中も押下状態だけ記録しておく。
