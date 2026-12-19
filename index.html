@@ -482,6 +482,10 @@ html[data-layout=land] .pad .wide{font-size:max(12px,17*var(--p))}
    親 .wrap だけでなく子要素にも明示的に非表示を適用する。 */
 body.story-active .wrap,
 body.story-active .wrap *{visibility:hidden!important}
+/* The responsive range-input rule has higher specificity and sets visibility:visible!important.
+   Hide the complete persistent volume control explicitly during story playback and its exit fade. */
+body.story-active .wrap .btns>.vol,
+body.story-active .wrap .btns>.vol>input[type=range]{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 .story-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}</style>
 <div class="wrap">
   <div class="cab">
