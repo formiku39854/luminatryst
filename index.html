@@ -3223,7 +3223,7 @@ function vsNextDraw(){
   const n=$('vsNext'),g=n.getContext('2d'),s=n.width/300;g.setTransform(s,0,0,s,0,0);g.clearRect(0,0,300,VS_NX_H);
   const put=(pr,x,y,z)=>{if(!pr)return;pr.forEach((c,row)=>{const t=tiles[c];if(t)g.drawImage(t,x,y+row*z,z,z)})};
   // 大きさ（47・42・37・33）と組の間の空き（26）は、1人用のNEXTと同じ比率。1Pは左寄せで上、2Pは右寄せで下（左右反転）
-  let x=0;[47,42,37,33].forEach((z,i)=>{put(q[0][i],x,36,z);x+=z+26});
+  let x=0;[47,42,37,33].forEach((z,i)=>{put(q[0][i],x,48,z);x+=z+26});
   x=300;[47,42,37,33].forEach((z,i)=>{x-=z;put(q[1][i],x,VS_NX_H-38-2*z,z);x-=26});}
 function vsHud(){
   const [a,b]=VSM.players.map(p=>p.st),set=(id,v)=>{const e=$(id);v=String(v);if(e.textContent!==v)e.textContent=v};
