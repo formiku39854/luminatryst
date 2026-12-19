@@ -1395,7 +1395,11 @@ function endTurn(){
     stageClearPending=false;return stageClear();}
   stageClearPending=false;
   if(aboveLine()){countdownEligible.clear();return gameOver(TL('色ブロックが赤いラインより上に積み上がっちゃったよ','Color blocks piled up above the red line.'))}
-  // クリア判定後に、手の開始時点で有効だったタイマーだけを減らす。
+  // 1組を置いた手のカウントダウンは、次のペアを出す直前に1回だけ減らす。
+  // ただし、その手で起動した透明ブロックが今の盤面に具現化できる場合は、
+  // 上の pending 判定から具現化→落下→消去・爆風へ戻り、それらがすべて終わってから減らす。
+  // 具現化できない透明ブロックが残っているだけなら、待たずにこの手の分を減らす。
+  // countdownEligible は lock 時点で記録してあるため、この手の途中で新たに出たタイマーは減らさない。
   tickCountdowns();hud();
   phase='wait';waitT=0;}
 function applyBonus(a){if(a.applied)return;a.applied=true;stock=Math.min(MAX_STOCK,stock+a.bonus);hud()}
@@ -3897,6 +3901,14 @@ for(const b of document.querySelectorAll('.pad button')){const k=b.dataset.k;
 document.querySelector('.board').addEventListener('pointerdown',e=>{if(phase==='ready'){e.preventDefault();ac();goStage()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(vsActive)vsWakeRelease();clearGameplayInput();pauseScreen()}else if(vsActive)vsWakeSync()});
 window.addEventListener('pagehide',()=>{clearGameplayInput();vsWakeRelease()});
+// iPhone Safari: after locking the screen or switching apps, retry audio only
+// on the next genuine user gesture (ac() is called by the input handlers).
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){recoverAudioAfterVisibility();}
+  else{recoverAudioAfterVisibility();}
+});
+window.addEventListener("pageshow",recoverAudioAfterVisibility);
+window.addEventListener("focus",recoverAudioAfterVisibility);
 /* ---------- sound ---------- */
 let AC=null,muted=true,VOL=20/25;
 let activeSfxVoices=0;
@@ -3905,16 +3917,43 @@ const MAX_SFX_VOICES=24;
 try{const savedMute=localStorage.getItem("luminousflux.mute");if(savedMute!==null)muted=savedMute==="1"}catch(e){}
 function setWebAudioSessionType(type){try{if(navigator.audioSession)navigator.audioSession.type=type}catch(e){}}
 setWebAudioSessionType(muted?"ambient":"playback");
+let audioResumePending=false,audioResumeAttempt=0,audioRecreateOnGesture=false;
+function createAudioContext(){
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)return null;
+  try{return new AudioContextClass({latencyHint:"interactive"})}
+  catch(e){try{return new AudioContextClass()}catch(ignore){return null}}
+}
 function ac(){
   try{
-    if(!AC){
-      const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-      if(!AudioContextClass)return;
-      try{AC=new AudioContextClass({latencyHint:"interactive"})}
-      catch(e){AC=new AudioContextClass()}}
-    if(AC.state==="suspended"){
-      const resumePromise=AC.resume();
-      if(resumePromise&&typeof resumePromise.catch==="function")resumePromise.catch(()=>{});}}catch(e){}}
+    if(!AC||AC.state==="closed"||audioRecreateOnGesture){
+      const old=AC;audioRecreateOnGesture=false;AC=createAudioContext();
+      if(old)try{old.close()}catch(ignore){}
+      activeSfxVoices=0;
+    }
+    if(!AC)return null;
+    if(AC.state!=="running"){
+      const target=AC,attempt=++audioResumeAttempt;
+      audioResumePending=true;
+      let resumePromise;
+      try{resumePromise=target.resume()}catch(e){resumePromise=Promise.reject(e)}
+      if(resumePromise&&typeof resumePromise.then==="function"){
+        resumePromise.then(()=>{
+          if(AC===target&&target.state==="running")audioResumePending=false;
+        }).catch(()=>{
+          if(AC!==target||attempt!==audioResumeAttempt)return;
+          /* A rejected/closed context is replaced on the next user gesture. */
+          audioResumePending=true;
+          audioRecreateOnGesture=true;
+        });
+      }else if(target.state==="running")audioResumePending=false;
+    }else audioResumePending=false;
+    return AC;
+  }catch(e){audioResumePending=true;return AC;}}
+function recoverAudioAfterVisibility(){
+  audioResumePending=true;
+  /* Do not resume here: Safari may require a fresh user gesture. */
+}
 function beep(f,d,type,v,f2,delay=0){
   if(!AC||muted||activeSfxVoices>=MAX_SFX_VOICES)return;
   let o=null,g=null;
