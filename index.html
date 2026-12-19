@@ -3441,7 +3441,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='xcopy')xferCopy();
   else if(a==='xload')xferLoad();
   else if(a==='lang'){LANG=LANG==='en'?'ja':'en';try{localStorage.setItem(LANG_KEY,LANG)}catch(e){}refreshLang();rootScreen();setTimeout(()=>{const b=panel.querySelector('[data-act=lang]');if(b)b.focus()},0)}
-  else if(a==='sound'){muted=!muted;setWebAudioSessionType(muted?'ambient':'playback');if(!muted)ac();for(const x of document.querySelectorAll('[data-act=sound]'))x.textContent=sndLabel();try{localStorage.setItem('luminousflux.mute',muted?'1':'0')}catch(e){}}});
+  else if(a==='sound'){muted=!muted;setWebAudioSessionType(muted?'ambient':'playback');if(!muted){lastAudioGestureAt=-Infinity;unlockAudioFromGesture()}for(const x of document.querySelectorAll('[data-act=sound]'))x.textContent=sndLabel();try{localStorage.setItem('luminousflux.mute',muted?'1':'0')}catch(e){}}});
 /* ---------- ものがたり（コンテスト） ----------
    ・はじまり（STORY 00）は、初めて1面を選んだときに出す。以後は5の倍数の面を初めてクリアした瞬間に1話ずつ（STORY 01〜20）。
    ・クリアした瞬間に画面がホワイトアウトし、真っ白になったら景色とメッセージウィンドウが浮かび上がる。閉じると今までどおり結果画面へ。
@@ -3942,7 +3942,18 @@ window.addEventListener("pageshow",recoverAudioAfterVisibility);
 window.addEventListener("focus",recoverAudioAfterVisibility);
 // Cover taps/clicks on the whole game UI, not only the playfield and control pad.
 // AudioContext creation/resume must happen directly inside a user gesture on Safari.
-document.addEventListener("pointerdown",()=>{ac();},{capture:true,passive:true});
+let lastAudioGestureAt=-Infinity;
+function unlockAudioFromGesture(){
+  if(muted)return;
+  const now=performance.now();
+  // iOS Safariではtouchstartとpointerdownの両方が届く場合があるため重複を抑える。
+  if(now-lastAudioGestureAt<80)return;
+  lastAudioGestureAt=now;
+  ac();
+}
+// タッチ端末ではtouchstartも監視し、Safariのユーザー操作内で音声をアンロックする。
+document.addEventListener("touchstart",unlockAudioFromGesture,{capture:true,passive:true});
+document.addEventListener("pointerdown",unlockAudioFromGesture,{capture:true,passive:true});
 /* ---------- sound ---------- */
 let AC=null,muted=true,VOL=20/25;
 let activeSfxVoices=0;
@@ -3951,7 +3962,7 @@ const MAX_SFX_VOICES=24;
 try{const savedMute=localStorage.getItem("luminousflux.mute");if(savedMute!==null)muted=savedMute==="1"}catch(e){}
 function setWebAudioSessionType(type){try{if(navigator.audioSession)navigator.audioSession.type=type}catch(e){}}
 setWebAudioSessionType(muted?"ambient":"playback");
-let audioResumePending=false,audioResumeAttempt=0,audioRecreateOnGesture=false,audioWasHidden=false;
+let audioResumePending=false,audioResumeAttempt=0;
 function createAudioContext(){
   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
   if(!AudioContextClass)return null;
@@ -3959,40 +3970,49 @@ function createAudioContext(){
   catch(e){try{return new AudioContextClass()}catch(ignore){return null}}
 }
 function ac(){
+  // 音がOFFの間はAudioContextを作らない。
+  // ONに切り替えたクリック／タッチの中で初期化することで、iOS Safariの
+  // ユーザー操作による音声アンロック条件を満たしやすくする。
+  if(muted)return AC;
   try{
-    if(!AC||AC.state==="closed"||audioRecreateOnGesture){
-      const old=AC;audioRecreateOnGesture=false;AC=createAudioContext();
-      if(old)try{old.close()}catch(ignore){}
+    if(!AC||AC.state==="closed"){
+      AC=createAudioContext();
       activeSfxVoices=0;
     }
     if(!AC)return null;
-    if(AC.state!=="running"){
-      const target=AC,attempt=++audioResumeAttempt;
+    const target=AC;
+    if(target.state!=="running"){
+      const attempt=++audioResumeAttempt;
       audioResumePending=true;
       let resumePromise;
-      try{resumePromise=target.resume()}catch(e){resumePromise=Promise.reject(e)}
+      try{resumePromise=target.resume()}catch(e){resumePromise=null}
       if(resumePromise&&typeof resumePromise.then==="function"){
         resumePromise.then(()=>{
           if(AC===target&&target.state==="running")audioResumePending=false;
         }).catch(()=>{
-          if(AC!==target||attempt!==audioResumeAttempt)return;
-          /* A rejected/closed context is replaced on the next user gesture. */
-          audioResumePending=true;
-          audioRecreateOnGesture=true;
+          // 強制的にContextを交換せず、次のユーザー操作でresumeを再試行する。
+          if(AC===target&&attempt===audioResumeAttempt)audioResumePending=true;
         });
-      }else if(target.state==="running")audioResumePending=false;
+      }else audioResumePending=target.state!=="running";
     }else audioResumePending=false;
-    return AC;
+
+    // iPhone Safari向けの無音バッファ再生。
+    // AudioContextがrunningと報告していても、復帰直後の出力経路を
+    // ユーザー操作中に一度起こすため、極短い無音ソースをdestinationへ流す。
+    try{
+      const buffer=target.createBuffer(1,1,target.sampleRate);
+      const source=target.createBufferSource();
+      source.buffer=buffer;
+      source.connect(target.destination);
+      source.start(0);
+      source.disconnect();
+    }catch(ignore){}
+    return target;
   }catch(e){audioResumePending=true;return AC;}}
 function recoverAudioAfterVisibility(){
-  if(document.hidden){audioWasHidden=true;audioResumePending=true;return;}
-  if(audioWasHidden){
-    audioWasHidden=false;
-    audioResumePending=true;
-    // Safari may report "running" even though the old output route is silent.
-    // Force a fresh AudioContext on the next pointer/key gesture instead.
-    audioRecreateOnGesture=true;
-  }else audioResumePending=true;
+  // visibilitychange / pageshow / focusの中ではresumeやcloseを呼ばない。
+  // Safariが求めるユーザー操作が発生したときにac()がresumeを行う。
+  audioResumePending=true;
 }
 function beep(f,d,type,v,f2,delay=0){
   if(!AC||muted||activeSfxVoices>=MAX_SFX_VOICES)return;
