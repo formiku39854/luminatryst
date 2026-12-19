@@ -477,8 +477,11 @@ html[data-layout=land] .pad .wide{font-size:max(12px,17*var(--p))}
   .result-screen table.sc.result-stats td{padding-top:5px;padding-bottom:5px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 #story{position:fixed;inset:0;z-index:2147483000;display:none;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}#story.on{display:block}#story canvas{display:block}
-/* ものがたりの開始・終了フェード中に、背後のゲーム盤面やHUDが透けないようにする。 */
-body.story-active .wrap{visibility:hidden!important}
+/* ものがたりの開始・終了フェード中はゲーム画面全体を隠す。
+   レスポンシブ用の音量バーには visibility:visible!important があるため、
+   親 .wrap だけでなく子要素にも明示的に非表示を適用する。 */
+body.story-active .wrap,
+body.story-active .wrap *{visibility:hidden!important}
 .story-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}</style>
 <div class="wrap">
   <div class="cab">
