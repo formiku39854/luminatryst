@@ -529,8 +529,8 @@ html[data-layout=land] .pad .wide{font-size:max(12px,17*var(--p))}
   </div>
 </div>
 <div class="ov" id="ov"><div class="panel" id="panel"></div></div>
-<script src="data/stages.js?v=7decb7b5"></script>
-<script src="data/story.js?v=f385d849"></script>
+<script src="data/stages.js?v=7decb7b4"></script>
+<script src="data/story.js?v=f385d848"></script>
 <script>{
 // 表示言語：保存した選択があればそれ、なければブラウザの言語設定（日本語以外は英語）。
 const LANG_KEY='luminousflux.lang';
@@ -1734,7 +1734,8 @@ function render(){
     const leftX=6,rightX=FW-6,midX=FW*.5;
     const labelY=ly-48,valueY=ly-7;
     // 見出しは画面上で10px（中央の小さい見出しは9px）より小さくならないようにする。上限は、ほかの文字に重ならない大きさ
-    const ds=vsActive&&VSM.ds?VSM.ds:hudDs,labS=Math.min(24,Math.max(14,10/ds)),subS=Math.min(22,Math.max(9,9/ds));
+    const ds=vsActive&&VSM.ds?VSM.ds:hudDs,pcHudScale=document.documentElement.dataset.layout==='land'&&document.documentElement.dataset.input==='mouse'?1.5:1,
+      labS=Math.min(24,Math.max(14,10/ds))*pcHudScale,subS=Math.min(22,Math.max(9,9/ds))*pcHudScale;
     const fieldText=(value,align,x,y,size,color,shadow,blur=8,scaleX=1)=>{
       ctx.textAlign=align;ctx.font=`700 ${size}px "Seg157Extra2Black",Consolas,monospace`;
       ctx.fillStyle=color;ctx.shadowColor=shadow;ctx.shadowBlur=blur;
@@ -3504,10 +3505,13 @@ function storyLayout(s){const cv=storyEl.querySelector('canvas'),d=Math.min(2,de
   cv.width=Math.round(vw*d);cv.height=Math.round(vh*d);cv.style.width=vw+'px';cv.style.height=vh+'px';
   // 縦長の画面は「景色の下にウィンドウ」、横長の画面は「景色の右にウィンドウ」
   const land=vw>vh*1.15;let fs,mx,my,mw,mh0,wx,wy,ww,wh;
-  if(land){const H=vh-16;mh0=H;mw=Math.min(H*.8,(vw-28)*.5);const avail=vw-28-mw;fs=Math.max(13,Math.min(34,H*.075,avail/15.0));
-    ww=Math.min(avail,fs*16.5);wh=fs*1.3+fs*1.55*4+fs*1.6;const x0=(vw-(mw+12+ww))/2;mx=x0;my=8;wx=x0+mw+12;wy=(vh-wh)/2}
-  else{const W=Math.min(vw-16,520),H=Math.min(vh-16,W*1.6),x0=(vw-W)/2,y0=(vh-H)/2;fs=Math.max(15,Math.min(34,W*.065));
-    wh=fs*1.3+fs*1.55*4+fs*1.6;mw=W;mh0=H-wh-10;mx=x0;my=y0;wx=x0;wy=y0+H-wh;ww=W}
+  if(land){const H=vh-16;mw=Math.min(H*.8,(vw-28)*.5);const avail=vw-28-mw;
+    // Story text is 1.5x larger on desktop too; the window grows vertically with it.
+    fs=Math.max(13,Math.min(51,H*.09,avail/16.5));
+    ww=Math.min(avail,fs*16.5);wh=fs*1.3+fs*1.55*4+fs*1.6;mh0=Math.max(0,H-wh-10);
+    const x0=(vw-(mw+12+ww))/2;mx=x0;my=8;wx=x0+mw+12;wy=(vh-wh)/2}
+  else{const W=Math.min(vw-16,520),H=Math.min(vh-16,W*1.6),x0=(vw-W)/2,y0=(vh-H)/2;fs=Math.max(15,Math.min(51,W*.0975));
+    wh=fs*1.3+fs*1.55*4+fs*1.6;mw=W;mh0=Math.max(0,H-wh-10);mx=x0;my=y0;wx=x0;wy=y0+H-wh;ww=W}
   if(s.tale!=null){s.layout=taleLayout(s,{d,fs,lh:fs*1.55,mx,my,mw,mapH:mh0,wx,wy,ww,winH:wh});return}
   const lh=fs*1.55,cs=mw/STORY_COLS,rows=Math.ceil(mh0/cs/2)*2,G=storyGrid(rows);
   const prev=s.k>0?s.k-1:0,mk=(kk,skip,lt)=>{const c=document.createElement('canvas');c.width=Math.round(mw*d);c.height=Math.round(rows*cs*d);const g=c.getContext('2d');g.scale(d,d);
@@ -3901,14 +3905,14 @@ for(const b of document.querySelectorAll('.pad button')){const k=b.dataset.k;
 document.querySelector('.board').addEventListener('pointerdown',e=>{if(phase==='ready'){e.preventDefault();ac();goStage()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(vsActive)vsWakeRelease();clearGameplayInput();pauseScreen()}else if(vsActive)vsWakeSync()});
 window.addEventListener('pagehide',()=>{clearGameplayInput();vsWakeRelease()});
-// iPhone Safari: after locking the screen or switching apps, retry audio only
-// on the next genuine user gesture (ac() is called by the input handlers).
-document.addEventListener("visibilitychange",()=>{
-  if(document.hidden){recoverAudioAfterVisibility();}
-  else{recoverAudioAfterVisibility();}
-});
+// iPhone Safari: switching to another tab can leave a running AudioContext
+// connected to a silent output. Recreate it on the first real gesture after return.
+document.addEventListener("visibilitychange",recoverAudioAfterVisibility);
 window.addEventListener("pageshow",recoverAudioAfterVisibility);
 window.addEventListener("focus",recoverAudioAfterVisibility);
+// Cover taps/clicks on the whole game UI, not only the playfield and control pad.
+// AudioContext creation/resume must happen directly inside a user gesture on Safari.
+document.addEventListener("pointerdown",()=>{ac();},{capture:true,passive:true});
 /* ---------- sound ---------- */
 let AC=null,muted=true,VOL=20/25;
 let activeSfxVoices=0;
@@ -3917,7 +3921,7 @@ const MAX_SFX_VOICES=24;
 try{const savedMute=localStorage.getItem("luminousflux.mute");if(savedMute!==null)muted=savedMute==="1"}catch(e){}
 function setWebAudioSessionType(type){try{if(navigator.audioSession)navigator.audioSession.type=type}catch(e){}}
 setWebAudioSessionType(muted?"ambient":"playback");
-let audioResumePending=false,audioResumeAttempt=0,audioRecreateOnGesture=false;
+let audioResumePending=false,audioResumeAttempt=0,audioRecreateOnGesture=false,audioWasHidden=false;
 function createAudioContext(){
   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
   if(!AudioContextClass)return null;
@@ -3951,8 +3955,14 @@ function ac(){
     return AC;
   }catch(e){audioResumePending=true;return AC;}}
 function recoverAudioAfterVisibility(){
-  audioResumePending=true;
-  /* Do not resume here: Safari may require a fresh user gesture. */
+  if(document.hidden){audioWasHidden=true;audioResumePending=true;return;}
+  if(audioWasHidden){
+    audioWasHidden=false;
+    audioResumePending=true;
+    // Safari may report "running" even though the old output route is silent.
+    // Force a fresh AudioContext on the next pointer/key gesture instead.
+    audioRecreateOnGesture=true;
+  }else audioResumePending=true;
 }
 function beep(f,d,type,v,f2,delay=0){
   if(!AC||muted||activeSfxVoices>=MAX_SFX_VOICES)return;
