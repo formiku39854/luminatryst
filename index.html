@@ -2286,8 +2286,8 @@ function drawHelpScenes(){
 const VS_KEY='luminousflux.vs';
 const VS_MAX_LV=100;// 落下の速さは、エンドレスのLv100相当まで
 // お邪魔の種類。一列（9個そろった段）と、ばらばら（1〜8個）で別々に選ぶ
-const VS_OJ=[['round','角丸'],['hround','固い角丸'],['square','四角'],['hsquare','固い四角'],['color','色'],['colorbw','色(白黒)'],['colorr','色(虹)'],['colorbwr','色(白黒虹)'],['ice8','色＋氷'],['icebw','色＋氷(白黒)'],['icer','色＋氷(虹)'],['icebwr','色＋氷(白黒虹)']];
-const VS_OJ_EN={round:'Round',hround:'Hard Round',square:'Square',hsquare:'Hard Square',color:'Color',colorbw:'Color (B/W)',colorr:'Color (Rainbow)',colorbwr:'Color (B/W + Rainbow)',ice8:'Color + Ice',icebw:'Color + Ice (B/W)',icer:'Color + Ice (Rainbow)',icebwr:'Color + Ice (B/W + Rainbow)'},vsOj=()=>VS_OJ.map(([v,l])=>[v,LANG==='en'?VS_OJ_EN[v]:l]);
+const VS_OJ=[['round','角丸'],['hround','固い角丸'],['square','四角'],['hsquare','固い四角'],['color','色'],['colorbw','色(白黒)'],['colorr','色(虹)'],['colorbwr','色(白黒虹)'],['bw','白黒'],['ice8','色＋氷'],['icebw','色＋氷(白黒)'],['icer','色＋氷(虹)'],['icebwr','色＋氷(白黒虹)']];
+const VS_OJ_EN={round:'Round',hround:'Hard Round',square:'Square',hsquare:'Hard Square',color:'Color',colorbw:'Color (B/W)',colorr:'Color (Rainbow)',colorbwr:'Color (B/W + Rainbow)',bw:'Black & White (Random Pairs)',ice8:'Color + Ice',icebw:'Color + Ice (B/W)',icer:'Color + Ice (Rainbow)',icebwr:'Color + Ice (B/W + Rainbow)'},vsOj=()=>VS_OJ.map(([v,l])=>[v,LANG==='en'?VS_OJ_EN[v]:l]);
 const VS_DEFAULTS={fmt:'battle',p1:'human',com1:4,opp:'com',com:4,comV:3,lv1:0,lv2:0,rate:30,dropRow:'round',dropRest:'round',stage:0,pieceMode:'same',deadline:'lose',hc1:5,hc2:5,mgStart:120,mgMode:'q',last:'1p'};
 let VS={...VS_DEFAULTS};
 try{const v=JSON.parse(localStorage.getItem(VS_KEY)||'{}');if(v&&typeof v==='object'){
@@ -2400,6 +2400,7 @@ function vsAct(a,b){
   if(a==='vspause'){vsPause();return true}
   if(a==='vsresume'){vsResume();return true}
   if(a==='vsretry'){vsRetry();return true}
+  if(a==='vsrestartjoin'){vsRestartJoin();return true}
   if(a==='vsquit'){vsExit();vsScreen();return true}
   if(a==='vsroot'){vsExit();rootScreen();return true}
   return false;}
@@ -2460,6 +2461,7 @@ const VS_OJ_T={
   colorbw:{bag:'colorbw',symbols:VS_COLOR_POOLS.colorbw},
   colorr:{bag:'colorr',symbols:VS_COLOR_POOLS.colorr},
   colorbwr:{bag:'colorbwr',symbols:VS_COLOR_POOLS.colorbwr},
+  bw:{bag:'bw',symbols:[WHITE,BLACK],pairRandom:true},
   ice8:{tile:ICE,bag:'ice8',symbols:VS_ICE_POOLS.ice8},
   icebw:{tile:ICE,bag:'icebw',symbols:VS_ICE_POOLS.icebw},
   icer:{tile:ICE,bag:'icer',symbols:VS_ICE_POOLS.icer},
@@ -2497,9 +2499,27 @@ const vsMgText=()=>VSM.mgStart>=0?TL(`マージン ${VSM.mgStart}秒〜 ${VSM.mg
 // 降らせるお邪魔の種類。rows＝そろった段の数、rest＝ばらばらに降る数（8個以下）
 function vsDropKinds(){
   return{row:VS_OJ_T[VSM.dropRow]||VS_OJ_T.round,rest:VS_OJ_T[VSM.dropRest]||VS_OJ_T.round};}
+// 「白黒」はFALLの1回分について、2個ずつ独立に [白, 黒] / [黒, 白] を抽選して連結する。
+function vsMakeBWSequence(count){
+  const sequence=[];
+  for(let i=0;i<count;i+=2){
+    if(Math.random()<.5)sequence.push(WHITE,BLACK);
+    else sequence.push(BLACK,WHITE);
+  }
+  return sequence.slice(0,count);
+}
 // 色ブロック・氷の中身は候補をシャッフルした袋から引く。同じ候補が一巡するまでは重複しない。
 function vsNextOjamaSymbol(spec){
-  const key=spec.bag;let bag=vsIceBags[key];
+  const key=spec.bag;
+  if(spec.pairRandom){
+    let state=vsIceBags[key];
+    if(!state||!Array.isArray(state.sequence)||state.index>=state.sequence.length){
+      state={sequence:vsMakeBWSequence(2),index:0};
+      vsIceBags[key]=state;
+    }
+    return state.sequence[state.index++];
+  }
+  let bag=vsIceBags[key];
   if(!Array.isArray(bag)||!bag.length){
     bag=spec.symbols.slice();
     for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}
@@ -2509,6 +2529,10 @@ function vsNextOjamaSymbol(spec){
 // お邪魔を盤面のいちばん上に置いて、ふつうの落下で落とす。8個以下はばらばらの列に1個ずつ、9個で1段。最大5段（45個）
 function vsDropOjama(n){
   const rows=Math.floor(n/9),rest=n%9,k=vsDropKinds();
+  // 白黒ブロックの抽選列はFALL 1回ごとに作り直す。各2個組の向きは独立してランダム。
+  const bwCount=(k.row.pairRandom?rows*9:0)+(k.rest.pairRandom?rest:0);
+  if(bwCount>0)vsIceBags.bw={sequence:vsMakeBWSequence(bwCount),index:0};
+  else delete vsIceBags.bw;
   const cols=[...Array(W).keys()];for(let i=cols.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cols[i],cols[j]]=[cols[j],cols[i]]}
   const extra=new Set(cols.slice(0,rest));
   // 盤面のいちばん上の L 段に置く（段の分は高さをそろえて横につなげ、ばらばらの分はその上の段）
@@ -2714,7 +2738,7 @@ function vsJoinScreenTouch(){
     <div class="row"><button class="btn main" data-act="vsgo"${ok?'':' disabled'}>${TL('ゲーム開始','Start Game')}</button><button class="btn" data-act="vsjoincancel" data-pad-back="1">${TL('やめる','Cancel')}</button></div>`);}
 const vsJoinFull=()=>VSM.srcs.every(s=>s!=null);
 // 参加がそろったら「ゲーム開始」ボタンで始める（参加した人の○・Enterでも可。COM同士なら誰の入力でも可）
-function vsGo(){if(!VSM.joining||!vsJoinFull()||(TOUCH&&!vsTouchLand()))return;VSM.joining=false;sfx.rot();vsStartMatch()}
+function vsGo(){if(!VSM.joining||!vsJoinFull()||(TOUCH&&!vsTouchLand()))return;sfx.rot();vsStartMatch('join')}
 function vsJoin(src){
   if(!VSM.joining)return;
   if(vsJoinFull()){if(VSM.srcs.includes(src)||VSM.ai.every(a=>a))vsGo();return}
@@ -2738,7 +2762,14 @@ function vsWakeSync(){
     lock.addEventListener('release',()=>{if(vsWakeLock===lock){vsWakeLock=null;if(vsWakeWanted()&&!document.hidden)vsWakeSync()}});
   }).catch(()=>{}).finally(()=>{if(id===vsWakeRequestId)vsWakeRequestPending=false})}catch(e){vsWakeRequestPending=false}
 }
-function vsStartMatch(){
+function vsStartMatch(entry){
+  // 通常開始は必ず準備画面の「ゲーム開始」から。準備画面を省略できるのは結果画面の「もう一度」だけ。
+  if(entry==='join'){
+    if(!VSM.joining||!vsJoinFull()||(TOUCH&&!vsTouchLand()))return;
+  }else if(entry!=='rematch'){
+    vsJoinScreen();return;
+  }
+  VSM.joining=false;
   hideOv();VSM.started=true;VSM.paused=false;
   for(let i=0;i<2;i++){vsUse(i);clearGameplayInput();phase='ready';goStage()}
   vsUse(0);if(TOUCH&&!vsTouchLand())vsPause();else vsWakeSync();}// タッチ端末で縦向きのまま始まったら、すぐポーズする
@@ -2779,10 +2810,11 @@ function vsPause(){
 // ポーズ画面（タッチ端末で縦向きのときは「続ける」を押せなくして、横向きに戻すよう案内する）
 function vsPausePanel(){const port=TOUCH&&!vsTouchLand();
   showOv(`<h2 class="en">PAUSE</h2><p class="lead">${vsTitle()}</p>${port?`<p class="note">${TL('横向きに戻すと続けられるよ。','Turn your device sideways to continue.')}</p>`:''}
-    <div class="row"><button class="btn main" data-act="vsresume" data-pad-back="1"${port?' disabled':''}>${TL('続ける','Continue')}</button><button class="btn" data-act="vsretry" data-confirm="1">${TL('最初から','Restart')}</button><button class="btn" data-act="vsquit" data-confirm="1">${TL('対戦設定へ','Match Settings')}</button><button class="btn" data-act="vsroot" data-confirm="1">${TL('最初の画面へ','Home')}</button></div>
+    <div class="row"><button class="btn main" data-act="vsresume" data-pad-back="1"${port?' disabled':''}>${TL('続ける','Continue')}</button><button class="btn" data-act="vsrestartjoin" data-confirm="1">${TL('最初から','Restart')}</button><button class="btn" data-act="vsquit" data-confirm="1">${TL('対戦設定へ','Match Settings')}</button><button class="btn" data-act="vsroot" data-confirm="1">${TL('最初の画面へ','Home')}</button></div>
     <div class="row pause-tools"><button class="btn" data-act="help">${TL('遊び方','How to Play')}</button><button class="btn" data-act="sound">${sndLabel()}</button><label class="vol"><span>${TL('音量','Volume')}</span><input type="range" class="vol-mirror" min="0" max="100" step="5" value="${$('vol').value}" aria-label="${TL('音量','Volume')}"><b>${$('vol').value}</b></label></div>`);}
 function vsResume(){if(!VSM.paused||(TOUCH&&!vsTouchLand()))return;VSM.paused=false;hideOv();vsWakeSync()}
-function vsRetry(){const srcs=VSM.srcs.slice();vsSetupPlayers();VSM.srcs=srcs;VSM.padPrev={};VSM.joining=false;hideOv();vsStartMatch()}
+function vsRetry(){const srcs=VSM.srcs.slice();vsSetupPlayers();VSM.srcs=srcs;VSM.padPrev={};VSM.padRep={};VSM.joining=false;hideOv();vsStartMatch('rematch')}
+function vsRestartJoin(){const srcs=VSM.srcs.slice();vsSetupPlayers();VSM.srcs=srcs;VSM.padPrev={};VSM.padRep={};vsJoinScreen()}
 function vsExit(){
   vsWakeRelease();
   for(let i=0;i<2&&VSM.players[i];i++){vsUse(i);clearGameplayInput()}if(VSM.players[0])vsUse(0);
@@ -3434,7 +3466,7 @@ function helpScreen(back){
     <p>対戦設定の「ハンデ」（0〜10）は、その人のレートだけに×0.5〜×1.5をかけるよ。5が標準（ハンデなし）。数字が小さいほどレートが下がって、同じ連鎖でもお邪魔をたくさん送れるよ。</p>
     <p>対戦設定の「マージンタイム」を過ぎると、16秒ごとにレートが下がって（×3/4ずつ、または初めのレートの10%ずつ。最低1）、同じ連鎖でも送れるお邪魔がだんだん増えていくよ。</p>
     <p>降ってくるお邪魔は、8個以下ならばらばらの列に1個ずつ、9個でちょうど1段分。一度に降るのは最大5段（45個）までだよ。降り終わったときに赤いラインより上に残ったお邪魔の扱いは、対戦設定で選べるよ。「残ったら負け」なら1個でも残ると負け、「消える」なら「しゅっ」と消えるよ。</p>
-    <p>${TL('お邪魔の種類は対戦設定で選べるよ。一列（9個）と、ばらばら（1〜8個）を別々に選べるよ。角丸・固い角丸・四角・固い四角に加えて、色ブロックそのものが直接落ちてくる「色」「色(白黒)」「色(虹)」「色(白黒虹)」と、色ブロックを氷に閉じこめた「色＋氷」4種類があるよ。「色」は8色、「色(白黒)」は白と黒、「色(虹)」は虹、「色(白黒虹)」は白・黒・虹も候補に入るよ。色ブロックは同じ色が2個以上つながると消えて、虹は開いた辺でどの色ともつながるよ。色ブロックと氷の中身は、候補が一巡するまで重複しないよ。四角のお邪魔はとなりのお邪魔とくっついて落ち、角丸は1個ずつ落ちるよ。色ブロックとして落ちてきたものは、赤いラインより上に残ると通常の色ブロックと同じくゲームオーバーになるよ。','In Versus settings, choose the type separately for a full row (9) and scattered pieces (1–8). Along with Round, Hard Round, Square and Hard Square, you can choose direct-falling Color, Color (B/W), Color (Rainbow), or Color (B/W + Rainbow) blocks, as well as the four Color + Ice types. The direct Color types drop actual blocks, not ice. Matching colors clear when 2 or more connect; Rainbow connects to any color along an open side. Each color or ice-content pool is shuffled so every candidate appears before one repeats. Square junk sticks to neighboring junk and falls together; Round junk falls one at a time. Direct-falling color blocks use the normal color-block top-out rule.')}</p>
+    <p>${TL('お邪魔の種類は対戦設定で選べるよ。一列（9個）と、ばらばら（1〜8個）を別々に選べるよ。角丸・固い角丸・四角・固い四角に加えて、色ブロックそのものが直接落ちてくる「色」「色(白黒)」「色(虹)」「色(白黒虹)」「白黒」と、色ブロックを氷に閉じこめた「色＋氷」4種類があるよ。「色」は8色、「色(白黒)」は8色に白・黒を加えた候補、「色(虹)」は8色に虹を加えた候補、「色(白黒虹)」は8色に白・黒・虹を加えた候補だよ。「白黒」はFALLが降るたびに、2個ずつペアを作って、各ペアごとに[白, 黒]か[黒, 白]を独立して抽選し、それらをつなげて落とすよ。だからペアの境目では同じ色が続くこともあるよ。奇数個なら最後の1個は次に抽選したペアの先頭になるよ。色ブロックは同じ色が2個以上つながると消えて、虹は開いた辺でどの色ともつながるよ。色ブロックと氷の中身は、候補が一巡するまで重複しないよ。四角のお邪魔はとなりのお邪魔とくっついて落ち、角丸は1個ずつ落ちるよ。色ブロックとして落ちてきたものは、赤いラインより上に残ると通常の色ブロックと同じくゲームオーバーになるよ。','In Versus settings, choose the type separately for a full row (9) and scattered pieces (1–8). Along with Round, Hard Round, Square and Hard Square, you can choose direct-falling Color, Color (B/W), Color (Rainbow), or Color (B/W + Rainbow) blocks, as well as alternating Black & White and the four Color + Ice types. The direct Color types drop actual blocks, not ice. For Black & White, each FALL drop builds independent two-block pairs, randomly choosing [White, Black] or [Black, White] for each pair, then concatenating them. Adjacent pairs may therefore put the same color side by side. If the count is odd, the final single block is the first member of another randomly chosen pair. Matching colors clear when 2 or more connect; Rainbow connects to any color along an open side. Each color or ice-content pool is shuffled so every candidate appears before one repeats. Square junk sticks to neighboring junk and falls together; Round junk falls one at a time. Direct-falling color blocks use the normal color-block top-out rule.')}</p>
     <h3>コンテスト</h3><p>2人とも同じ対戦用ステージから始めて、WALLを先に全部なくした方の勝ち。STOCKは無制限で、お邪魔は送れないよ。盤面上部の右に残りのWALL、中央の列のTIMEに経過時間が出るよ。2人が同時にWALLをなくしたら引き分けだよ。</p>
     <h3>スコアアタック</h3><p>3分間のスコア勝負。同点なら消したブロックの数が少ない方、それも同じなら最大連鎖が多い方の勝ちだよ。</p>
     <p>勝ち数は、形式やルールを変えても続けて数えるよ。0に戻したいときは、対戦設定の「勝ち数をリセット」を押してね。コントローラーのL1（Switchのコントローラーは ZL）で全画面の切り替えもできるよ。</p>
