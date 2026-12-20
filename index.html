@@ -2286,8 +2286,8 @@ function drawHelpScenes(){
 const VS_KEY='luminousflux.vs';
 const VS_MAX_LV=100;// 落下の速さは、エンドレスのLv100相当まで
 // お邪魔の種類。一列（9個そろった段）と、ばらばら（1〜8個）で別々に選ぶ
-const VS_OJ=[['round','角丸'],['hround','固い角丸'],['square','四角'],['hsquare','固い四角'],['ice8','色＋氷'],['icebw','色＋氷(白黒)'],['icer','色＋氷(虹)'],['icebwr','色＋氷(白黒虹)']];
-const VS_OJ_EN={round:'Round',hround:'Hard Round',square:'Square',hsquare:'Hard Square',ice8:'Color + Ice',icebw:'Color + Ice (B/W)',icer:'Color + Ice (Rainbow)',icebwr:'Color + Ice (B/W + Rainbow)'},vsOj=()=>VS_OJ.map(([v,l])=>[v,LANG==='en'?VS_OJ_EN[v]:l]);
+const VS_OJ=[['round','角丸'],['hround','固い角丸'],['square','四角'],['hsquare','固い四角'],['color','色'],['colorbw','色(白黒)'],['colorr','色(虹)'],['colorbwr','色(白黒虹)'],['ice8','色＋氷'],['icebw','色＋氷(白黒)'],['icer','色＋氷(虹)'],['icebwr','色＋氷(白黒虹)']];
+const VS_OJ_EN={round:'Round',hround:'Hard Round',square:'Square',hsquare:'Hard Square',color:'Color',colorbw:'Color (B/W)',colorr:'Color (Rainbow)',colorbwr:'Color (B/W + Rainbow)',ice8:'Color + Ice',icebw:'Color + Ice (B/W)',icer:'Color + Ice (Rainbow)',icebwr:'Color + Ice (B/W + Rainbow)'},vsOj=()=>VS_OJ.map(([v,l])=>[v,LANG==='en'?VS_OJ_EN[v]:l]);
 const VS_DEFAULTS={fmt:'battle',p1:'human',com1:4,opp:'com',com:4,comV:3,lv1:0,lv2:0,rate:30,dropRow:'round',dropRest:'round',stage:0,pieceMode:'same',deadline:'lose',hc1:5,hc2:5,mgStart:120,mgMode:'q',last:'1p'};
 let VS={...VS_DEFAULTS};
 try{const v=JSON.parse(localStorage.getItem(VS_KEY)||'{}');if(v&&typeof v==='object'){
@@ -2448,8 +2448,18 @@ const VS_ICE_POOLS={
   icer:[1,2,3,4,5,6,7,8,RAIN],
   icebwr:[1,2,3,4,5,6,7,8,WHITE,BLACK,RAIN]
 };
+const VS_COLOR_POOLS={
+  color:[1,2,3,4,5,6,7,8],
+  colorbw:[1,2,3,4,5,6,7,8,WHITE,BLACK],
+  colorr:[1,2,3,4,5,6,7,8,RAIN],
+  colorbwr:[1,2,3,4,5,6,7,8,WHITE,BLACK,RAIN]
+};
 const VS_OJ_T={
   round:{tile:ROBS},hround:{tile:RHARD},square:{tile:OBS},hsquare:{tile:HARD},
+  color:{bag:'color',symbols:VS_COLOR_POOLS.color},
+  colorbw:{bag:'colorbw',symbols:VS_COLOR_POOLS.colorbw},
+  colorr:{bag:'colorr',symbols:VS_COLOR_POOLS.colorr},
+  colorbwr:{bag:'colorbwr',symbols:VS_COLOR_POOLS.colorbwr},
   ice8:{tile:ICE,bag:'ice8',symbols:VS_ICE_POOLS.ice8},
   icebw:{tile:ICE,bag:'icebw',symbols:VS_ICE_POOLS.icebw},
   icer:{tile:ICE,bag:'icer',symbols:VS_ICE_POOLS.icer},
@@ -2487,8 +2497,8 @@ const vsMgText=()=>VSM.mgStart>=0?TL(`マージン ${VSM.mgStart}秒〜 ${VSM.mg
 // 降らせるお邪魔の種類。rows＝そろった段の数、rest＝ばらばらに降る数（8個以下）
 function vsDropKinds(){
   return{row:VS_OJ_T[VSM.dropRow]||VS_OJ_T.round,rest:VS_OJ_T[VSM.dropRest]||VS_OJ_T.round};}
-// 氷の中身は候補をシャッフルした袋から引く。同じ袋の候補が一巡するまでは重複しない。
-function vsNextIceInner(spec){
+// 色ブロック・氷の中身は候補をシャッフルした袋から引く。同じ候補が一巡するまでは重複しない。
+function vsNextOjamaSymbol(spec){
   const key=spec.bag;let bag=vsIceBags[key];
   if(!Array.isArray(bag)||!bag.length){
     bag=spec.symbols.slice();
@@ -2507,10 +2517,10 @@ function vsDropOjama(n){
     let top=H;while(top>0&&!grid[top-1][x])top--;// top：この列で、上から続く空きのいちばん下
     for(let i=0;i<L;i++){
       const y=H-L+i,spec=i<rows?k.row:extra.has(x)?k.rest:null;
-      if(spec&&y>=top){
-        if(spec.tile===ICE){const inner=vsNextIceInner(spec);grid[y][x]=ICE;meta[y][x]={inner,im:inner===RAIN?{open:15}:null}}
-        else{grid[y][x]=spec.tile;meta[y][x]=null}
-      }
+      if(!spec||y<top)continue;
+      if(spec.tile===ICE){const inner=vsNextOjamaSymbol(spec);grid[y][x]=ICE;meta[y][x]={inner,im:inner===RAIN?{open:15}:null}}
+      else if(spec.bag){grid[y][x]=vsNextOjamaSymbol(spec);meta[y][x]=null}
+      else{grid[y][x]=spec.tile;meta[y][x]=null}
     }// 置けない分（列がほぼいっぱい）は降らせない。その列はどのみちデッドラインを越えて負けになる
   }}
 // デッドライン（赤いライン）より上に、お邪魔が1個でも残っているか（「負け」ルールでは残っていたら負け）
@@ -3424,7 +3434,7 @@ function helpScreen(back){
     <p>対戦設定の「ハンデ」（0〜10）は、その人のレートだけに×0.5〜×1.5をかけるよ。5が標準（ハンデなし）。数字が小さいほどレートが下がって、同じ連鎖でもお邪魔をたくさん送れるよ。</p>
     <p>対戦設定の「マージンタイム」を過ぎると、16秒ごとにレートが下がって（×3/4ずつ、または初めのレートの10%ずつ。最低1）、同じ連鎖でも送れるお邪魔がだんだん増えていくよ。</p>
     <p>降ってくるお邪魔は、8個以下ならばらばらの列に1個ずつ、9個でちょうど1段分。一度に降るのは最大5段（45個）までだよ。降り終わったときに赤いラインより上に残ったお邪魔の扱いは、対戦設定で選べるよ。「残ったら負け」なら1個でも残ると負け、「消える」なら「しゅっ」と消えるよ。</p>
-    <p>${TL('お邪魔の種類は対戦設定で選べるよ。9個そろって降る「一列」と、1〜8個で降る「ばらばら」のそれぞれに、角丸・固い角丸・四角・固い四角に加えて、色＋氷（8色）・色＋氷（白黒）・色＋氷（虹）・色＋氷（白黒虹）を選べる（一括でそろえることもできるよ）。氷の中身は候補が一巡するまで重複しないよ。四角のお邪魔はとなりのお邪魔とくっついて落ち、角丸は1個ずつ落ちるよ。','In Versus settings, choose the junk type separately for full rows (9) and scattered pieces (1–8), or set both at once. Alongside Round, Hard Round, Square and Hard Square, you can choose Color + Ice with 8 colors, black and white, rainbow, or all of them. Each ice-symbol pool is shuffled so every candidate appears before one repeats. Square junk falls connected; round junk falls separately.')}</p>
+    <p>${TL('お邪魔の種類は対戦設定で選べるよ。一列（9個）と、ばらばら（1〜8個）を別々に選べるよ。角丸・固い角丸・四角・固い四角に加えて、色ブロックそのものが直接落ちてくる「色」「色(白黒)」「色(虹)」「色(白黒虹)」と、色ブロックを氷に閉じこめた「色＋氷」4種類があるよ。「色」は8色、「色(白黒)」は白と黒、「色(虹)」は虹、「色(白黒虹)」は白・黒・虹も候補に入るよ。色ブロックは同じ色が2個以上つながると消えて、虹は開いた辺でどの色ともつながるよ。色ブロックと氷の中身は、候補が一巡するまで重複しないよ。四角のお邪魔はとなりのお邪魔とくっついて落ち、角丸は1個ずつ落ちるよ。色ブロックとして落ちてきたものは、赤いラインより上に残ると通常の色ブロックと同じくゲームオーバーになるよ。','In Versus settings, choose the type separately for a full row (9) and scattered pieces (1–8). Along with Round, Hard Round, Square and Hard Square, you can choose direct-falling Color, Color (B/W), Color (Rainbow), or Color (B/W + Rainbow) blocks, as well as the four Color + Ice types. The direct Color types drop actual blocks, not ice. Matching colors clear when 2 or more connect; Rainbow connects to any color along an open side. Each color or ice-content pool is shuffled so every candidate appears before one repeats. Square junk sticks to neighboring junk and falls together; Round junk falls one at a time. Direct-falling color blocks use the normal color-block top-out rule.')}</p>
     <h3>コンテスト</h3><p>2人とも同じ対戦用ステージから始めて、WALLを先に全部なくした方の勝ち。STOCKは無制限で、お邪魔は送れないよ。盤面上部の右に残りのWALL、中央の列のTIMEに経過時間が出るよ。2人が同時にWALLをなくしたら引き分けだよ。</p>
     <h3>スコアアタック</h3><p>3分間のスコア勝負。同点なら消したブロックの数が少ない方、それも同じなら最大連鎖が多い方の勝ちだよ。</p>
     <p>勝ち数は、形式やルールを変えても続けて数えるよ。0に戻したいときは、対戦設定の「勝ち数をリセット」を押してね。コントローラーのL1（Switchのコントローラーは ZL）で全画面の切り替えもできるよ。</p>
