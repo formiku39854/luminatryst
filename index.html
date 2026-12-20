@@ -2347,7 +2347,7 @@ function vsScreen(focusSel=null,keep=false){
   const player=i=>{
     const isCom=i===0?VS.p1==='com':VS.opp==='com',lvK=i===0?'lv1':'lv2',lvV=VS[lvK],hcK=i===0?'hc1':'hc2';
     const who=i===0?pick('vsp1',VS.p1,[['human',TL('参加','Player')],['com','COM']])
-      :TOUCH?pick('vsopp','com',[['com','COM']])+`<small class="note">${TL('スマホ・タブレットでは2PはCOMだよ','On phones and tablets, 2P is COM')}</small>`:pick('vsopp',VS.opp,[['2p',TL('参加','Player')],['com','COM']]);
+      :TOUCH?pick('vsopp','com',[['com','COM']]):pick('vsopp',VS.opp,[['2p',TL('参加','Player')],['com','COM']]);
     let h=row(TL('操作する人','Controller'),who);
     h+=row(TL('落下の速さ','Fall speed'),num('vslv'+(i+1),lvV,[-10,-1,1,10])+`<small class="note">${TL(`エンドレスのレベル${lvV}相当`,`Same as Endless level ${lvV}`)}</small>`);
     if(f==='battle')h+=row(TL('ハンデ','Handicap'),num('vshc'+(i+1),VS[hcK],[-1,1])+`<small class="note">${TL(`5が標準（ハンデなし）。小さいほど有利 → ${i+1}Pのレート`,`5 is standard (no handicap). Lower is easier → ${i+1}P RATE`)} ${vsHcRate(VS.rate,VS[hcK])}</small>`);
@@ -2617,6 +2617,9 @@ function vsBattleEndTurn(){
   vsBattleFinishTurn();}
 // POWERの到着を待ってから、相殺がなかった組ならFALLを降らせる。最後にデッドライン判定。
 function vsBattleFinishTurn(){
+  // 色ブロックが赤いラインより上にはみ出していたら、この時点で敗北確定。
+  // POWERの移動中やFALLの残り数に関係なく、お邪魔を追加で降らせない。
+  if(aboveLine())return gameOver(TL('色ブロックが赤いラインより上に積み上がっちゃったよ','Color blocks piled up above the red line.'));
   // POWERの移動中はFALLを降らせない。すべて着弾してから残数を確定する。
   if(vsPowerFx.length){vsFinishPending=true;phase='wait';waitT=0;return}
   vsFinishPending=false;
@@ -2633,7 +2636,6 @@ function vsBattleFinishTurn(){
     vsDropped=false;}
   if(VSM.deadline==='clear')vsClearOjamaAboveLine();// 「消える」ルール：ラインより上に残ったお邪魔は、演出つきで消す
   else if(vsOjamaAboveLine())return gameOver(TL('お邪魔が赤いラインより上に積み上がっちゃったよ','Junk piled up above the red line.'));
-  if(aboveLine())return gameOver(TL('色ブロックが赤いラインより上に積み上がっちゃったよ','Color blocks piled up above the red line.'));
   phase='wait';waitT=0;}
 // 相殺の数字が FALL に届いたら減らす。全消しならピンク、残っていれば青のエフェクトと効果音。余りは光の玉で相手へ
 function vsUpdatePowerFx(dt){
@@ -3787,6 +3789,7 @@ function storyListScreen(focus){let rows='';
   // 100面をクリアしたら、ちいさな ひかりが ブロックたちのことを語る話が加わる
   const tales=baseCleared()?BLOCK_TALES.map((b,i)=>`<button class="stg done" data-act="taleplay" data-i="${i}"><em>${String(i+1).padStart(2,'0')}</em><strong>${talePages(i)[0][0]}</strong><small>${taleName(i)}</small></button>`).join(''):'';
   showOv(`<h2 class="en">STORY</h2><p class="lead">${TL('これまでに読んだものがたりを、もう一度読めるよ。','Read the stories you\'ve seen so far again.')}</p>
+  <div class="row story-back-top"><button class="btn" data-act="title" data-pad-back="1">${TL('戻る','Back')}</button></div>
   <div class="stages story-list">${rows}</div>
   ${tales?`<h3>${TL('ひかりの おはなし','THE LIGHT\'S TALES')}</h3><p class="lead">${TL('ちいさな ひかりが、これまでに であった ブロックたちの ことを はなして くれるよ。','The tiny light shares its thoughts about the blocks it met along the way.')}</p>
   <div class="stages story-list tale-list">${tales}</div>`:''}
