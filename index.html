@@ -116,7 +116,8 @@ body.vs-on .vs{display:flex}
 .root-mode small{font-size:13px;color:var(--dim);font-weight:400}
 .root-mode .badge{display:inline-block;margin-left:10px;padding:1px 8px;border:1px solid var(--yl);border-radius:3px;color:var(--yl);font-size:12px;letter-spacing:0;vertical-align:middle;text-shadow:none}
 .panel .btn.root-mode:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
-.vs-set{display:grid;gap:12px;margin:14px 0 4px}
+.vs-set{display:grid;grid-template-columns:1fr;gap:12px;margin:14px 0 4px}.vs-player-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.vs-player-panel,.vs-common-panel{min-width:0;padding:12px;border:1px solid #2ee6ff44;border-radius:6px;background:#0b101a66}.vs-player-panel h3,.vs-common-panel h3{margin:0 0 10px;color:var(--cy);font-size:16px;letter-spacing:.06em}.vs-player-fields,.vs-common-fields{display:grid;grid-template-columns:1fr;gap:10px}.vs-common-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.vs-player-panel .vs-row,.vs-common-panel .vs-row{grid-template-columns:7.5em minmax(0,1fr);min-width:0}.vs-player-panel .vs-row,.vs-common-panel .vs-row{padding:3px 0}
+.vs-row{grid-template-columns:7.5em minmax(0,1fr);min-width:0}.vs-player-panel .vs-row{padding:3px 0}.vs-common-panel .vs-row{padding:3px 0}
 .vs-row{display:grid;grid-template-columns:8.5em minmax(0,1fr);align-items:center;gap:10px}
 .vs-row>span{color:var(--dim);font-size:14px}
 .vs-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -128,7 +129,7 @@ body.vs-on .vs{display:flex}
 .vs-ctl .vs-select:focus-visible{outline:2px solid var(--yl);outline-offset:3px}
 .vs-ctl .vs-select option{background:#0a0e17;color:#e4ebf5}
 .vs-stages .stg.on{border-color:var(--yl);box-shadow:0 0 10px #ffd91a55}.vs-stages .stg.on em{color:var(--yl)}
-@media (max-width:560px){.vs-row{grid-template-columns:1fr}}</style>
+@media (max-width:760px){.vs-player-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.vs-common-fields{grid-template-columns:1fr}}@media (max-width:560px) and (orientation:portrait){.vs-player-grid{grid-template-columns:1fr}.vs-player-panel .vs-row,.vs-common-panel .vs-row{grid-template-columns:1fr}}@media (max-width:560px) and (orientation:landscape){.vs-player-panel .vs-row,.vs-common-panel .vs-row{grid-template-columns:1fr}.vs-common-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
 <style id="pad-pause-tools">/* ポーズ画面の「遊び方・音・音量」の行（コントローラーでも操作できるよう、右側の道具をポーズ画面にも置く） */
 .panel .row.pause-tools{align-items:center}
 .panel .row.pause-tools .vol{display:flex;align-items:center;gap:10px;flex:1 1 220px;min-width:200px;color:var(--dim);font-size:14px}
@@ -623,7 +624,7 @@ const VS_POWER_OUT_MS=310,VS_DEADLINE_CLEAR_MS=420;
 // vsStageDef：対戦のコンテストで使う VS_STAGES の1面（1人用の STAGES の代わりに読む）
 const VS_STOCK=999999;// 対戦のコンテストはSTOCK無制限（減っても尽きない数にしておく）
 // 対戦中か／対戦の落下の速さ（エンドレスのレベル相当）
-const curSpeed=()=>vsActive?lvSpeed(vsSpeedLv):mode==='endless'?lvSpeed(level):mode==='attack'?5000:stSpeed(stageIdx);
+const curSpeed=()=>vsActive?lvSpeed((VSM.speedLv||[vsSpeedLv,vsSpeedLv])[VSM.cur]??vsSpeedLv):mode==='endless'?lvSpeed(level):mode==='attack'?5000:stSpeed(stageIdx);
 let grid,piece=null,queue=[],stageIdx=0,score=0,stock=START_STOCK,moveClr=0,selPage=-1,selSize=20,chain=0,maxChain=0,phase='title',prevPhase=null;
 let waitT=0,fallT=0,lockT=0,lockResets=0,groundContactElapsed=0,groundTouched=false,soft=false,moving=null,movingSet=new Set(),stepT=0,flash=null,blast=null,ignition=null,bombChain=null,fallGroupIds=null;
 let helpPrev=null,readyT=0,popups=[],parts=[],banner=null,das=null,rotStuck=0,afterHelp=null,bonusTransfers=[];
@@ -1580,7 +1581,8 @@ const isLit=k=>(ignition&&ignition.cells.has(k))||(blast&&blast.litCells.has(k))
 function inkText(g,fn,t,cx,cy){t=String(t);g.textAlign='left';g.textBaseline='alphabetic';const m=g.measureText(t);
   g[fn](t,cx-(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2,cy+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2)}
 function drawNum(n,px,py,col,glow,size){ctx.save();ctx.font=`700 ${size}px "Seg157Extra2Black","M PLUS 1p",monospace`;
-  ctx.fillStyle=col;ctx.shadowColor=glow;ctx.shadowBlur=8;inkText(ctx, "fillText", n, px + CELL / 2, py + CELL / 2);ctx.restore()}
+  const xOffset = String(n) === "1" ? -1 : 0;
+  ctx.fillStyle=col;ctx.shadowColor=glow;ctx.shadowBlur=8;inkText(ctx, "fillText", n, px + CELL / 2 + xOffset, py + CELL / 2);ctx.restore()}
 function drawFlashCell(img,px,py,z){const f=flash.t,sc=f>260?1-(f-260)/160:1;ctx.save();ctx.globalAlpha=Math.floor(f/70)%2?.45:1;ctx.translate(px+z/2,py+z/2);ctx.scale(sc,sc);ctx.drawImage(img,-z/2,-z/2,z,z);ctx.globalAlpha=.5;ctx.fillStyle='#fff';rr(ctx,-z/2+2,-z/2+2,z-4,z-4,6);ctx.fill();ctx.restore()}
 // カウントダウンの数字は7セグメント表示で描く
 const SEG={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg'};
@@ -1650,7 +1652,7 @@ function drawMini(t,m,px,py,z){if(!t)return;
   let img=tiles[t];if(t===RAIN)img=rainTiles[15];else if(t===DBOMB)img=dbTiles[m.dir];else if(t===ICE)img=tiles.iceEmpty;
   if(img)ctx.drawImage(img,px,py,z,z);
   if(t===CNT){ctx.save();ctx.font='700 9px "Seg157Extra2Black",monospace';ctx.fillStyle='#8ffbe3';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(m.n),px+z/2,py+z/2+1);ctx.restore()}
-  if(t===GLASS){ctx.save();ctx.font=`700 ${Math.max(10,Math.min(13,z*.38))}px "Seg157Extra2Black","M PLUS 1p",monospace`;ctx.fillStyle='#fff';inkText(ctx,'fillText',m.n,px+z/2,py+z/2);ctx.restore()}}
+  if(t===GLASS){ctx.save();ctx.font=`700 ${Math.max(10,Math.min(13,z*.38))}px "Seg157Extra2Black","M PLUS 1p",monospace`;ctx.fillStyle='#fff';inkText(ctx,'fillText',m.n,px+z/2-1,py+z/2);ctx.restore()}}
 function drawSlotFace(m,px,py){ctx.drawImage(tiles[SLOT],px,py,CELL,CELL);
   const s=slotNow(m),z=CELL-12;ctx.save();ctx.beginPath();ctx.rect(px+5,py+5,CELL-10,CELL-10);ctx.clip();
   if(s.t)drawMini(s.t,s.m,px+6,py+6,z);else{ctx.strokeStyle='rgba(255,216,74,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px+12,py+CELL/2);ctx.lineTo(px+CELL-12,py+CELL/2);ctx.stroke()}
@@ -2256,7 +2258,7 @@ const VS_MAX_LV=50;
 // お邪魔の種類。一列（9個そろった段）と、ばらばら（1〜8個）で別々に選ぶ
 const VS_OJ=[['round','角丸'],['hround','固い角丸'],['square','四角'],['hsquare','固い四角'],['ice8','色＋氷'],['icebw','色＋氷(白黒)'],['icer','色＋氷(虹)'],['icebwr','色＋氷(白黒虹)']];
 const VS_OJ_EN={round:'Round',hround:'Hard Round',square:'Square',hsquare:'Hard Square',ice8:'Color + Ice',icebw:'Color + Ice (B/W)',icer:'Color + Ice (Rainbow)',icebwr:'Color + Ice (B/W + Rainbow)'},vsOj=()=>VS_OJ.map(([v,l])=>[v,LANG==='en'?VS_OJ_EN[v]:l]);
-const VS_DEFAULTS={fmt:'battle',p1:'human',com1:4,opp:'com',com:4,comV:3,lv:0,rate:30,dropRow:'round',dropRest:'round',stage:0,pieceMode:'same',deadline:'lose',hc1:5,hc2:5,mgStart:120,mgMode:'q',last:'1p'};
+const VS_DEFAULTS={fmt:'battle',p1:'human',com1:4,opp:'com',com:4,comV:3,lv:0,lv1:0,lv2:0,rate:30,dropRow:'round',dropRest:'round',stage:0,pieceMode:'same',deadline:'lose',hc1:5,hc2:5,mgStart:120,mgMode:'q',last:'1p'};
 let VS={...VS_DEFAULTS};
 try{const v=JSON.parse(localStorage.getItem(VS_KEY)||'{}');if(v&&typeof v==='object'){
   // COMの強さは Lv1〜5 → Lv1〜9 → Lv0〜9 と広げた。前の版で保存した数字は新しい段階に読み替える
@@ -2271,7 +2273,7 @@ try{const v=JSON.parse(localStorage.getItem(VS_KEY)||'{}');if(v&&typeof v==='obj
   if(!['same','different'].includes(VS.pieceMode))VS.pieceMode='same';
   if(!['lose','clear'].includes(VS.deadline))VS.deadline='lose';
   VS.hc1=c(VS.hc1,0,10,5);VS.hc2=c(VS.hc2,0,10,5);
-  VS.mgStart=+VS.mgStart<0?-1:c(VS.mgStart,0,9999,120);if(!['q','p'].includes(VS.mgMode))VS.mgMode='q';VS.lv=c(VS.lv,0,VS_MAX_LV,0);VS.rate=c(VS.rate,1,1000,30);VS.stage=c(VS.stage,0,VS_STAGES.length-1,0);
+  VS.mgStart=+VS.mgStart<0?-1:c(VS.mgStart,0,9999,120);if(!['q','p'].includes(VS.mgMode))VS.mgMode='q';VS.lv=c(VS.lv,0,VS_MAX_LV,0);VS.lv1=c(VS.lv1,0,VS_MAX_LV,VS.lv);VS.lv2=c(VS.lv2,0,VS_MAX_LV,VS.lv);VS.rate=c(VS.rate,1,1000,30);VS.stage=c(VS.stage,0,VS_STAGES.length-1,0);
   // 前の版の「お邪魔の落ち方」（drop）からの引き継ぎ
   const old={round:['round','round'],rowNormal:['square','round'],normal:['square','square'],smallHard:['round','hround']}[VS.drop];delete VS.drop;
   const ok=k=>VS_OJ.some(([v])=>v===k);
@@ -2304,28 +2306,34 @@ function vsScreen(focusSel=null,keep=false){
   if(TOUCH)VS.opp='com';// タッチ端末では2PはCOMに固定（2Pの「参加」は出さない）
   const f=VS.fmt,tab=(k,l)=>`<button class="md${f===k?' on':''}" data-act="vsfmt" data-v="${k}"><span class="md-label">${l}</span></button>`;
   const pick=(act,cur,list)=>list.map(([v,l])=>`<button class="btn${cur===v?' on':''}" data-act="${act}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`).join('');
-  const select=(act,cur,list)=>`<select class="vs-select" data-act="${act}" data-v="${cur}" aria-label="${act==='vsdropall'?TL('お邪魔（一括）','Junk (both)'):act==='vsdroprow'?TL('一列のお邪魔','Row junk'):TL('ばらばらのお邪魔','Scattered junk')}">${list.map(([v,l])=>`<option value="${v}"${cur===v?' selected':''}>${l}</option>`).join('')}</select>`;
+  const select=(act,cur,list)=>pick(act,cur,list);
   const num=(act,val,steps)=>steps.filter(d=>d<0).map(d=>`<button class="btn" data-act="${act}" data-d="${d}">−${-d}</button>`).join('')+`<b class="en">${val}</b>`+steps.filter(d=>d>0).map(d=>`<button class="btn" data-act="${act}" data-d="${d}">+${d}</button>`).join('');
   const desc={battle:TL('色ブロックを消してお邪魔を送り合う対戦だよ。相手を積み上げさせて、最後まで残った方の勝ち。','Clear color blocks to send junk at each other. Make your opponent top out, and the last one standing wins.'),
     contest:TL('2人とも同じステージから始めて、WALLを先に全部なくした方の勝ちだよ。STOCKは無制限で、お邪魔は送れないよ。','Both players start on the same stage, and whoever clears every WALL first wins. STOCK is unlimited, and you can\'t send junk.'),
     attack:TL('3分間のスコア勝負だよ。同点なら消したブロックの数が少ない方、それも同じなら最大連鎖が多い方の勝ち。','A 3-minute score battle. On a tie, whoever cleared fewer blocks wins; if that\'s tied too, the higher max chain wins.')}[f];
-  let rows=`<div class="vs-row"><span>1P</span><div class="vs-ctl">${pick('vsp1',VS.p1,[['human',TL('参加','Player')],['com','COM']])}${VS.p1==='com'&&VS.opp==='com'?`<small class="note">${TL('COM同士の対戦を観戦できるよ','You can watch COM vs. COM')}</small>`:''}</div></div>`;
-  if(VS.p1==='com')rows+=`<div class="vs-row"><span>${TL('1PのCOMの強さ','1P COM strength')}</span><div class="vs-ctl">${num('vscom1','Lv.'+VS.com1,[-1,1])}</div></div>`;
-  rows+=`<div class="vs-row"><span>2P</span><div class="vs-ctl">${TOUCH?pick('vsopp','com',[['com','COM']])+`<small class="note">${TL('スマホ・タブレットでは2PはCOMだよ','On phones and tablets, 2P is COM')}</small>`:pick('vsopp',VS.opp,[['2p',TL('参加','Player')],['com','COM']])}</div></div>`;
-  if(VS.opp==='com')rows+=`<div class="vs-row"><span>${TL('2PのCOMの強さ','2P COM strength')}</span><div class="vs-ctl">${num('vscom','Lv.'+VS.com,[-1,1])}</div></div>`;
-  rows+=`<div class="vs-row"><span>${TL('落下の速さ','Fall speed')}</span><div class="vs-ctl">${num('vslv',VS.lv,[-5,-1,1,5])}<small class="note">${TL(`エンドレスのレベル${VS.lv}相当`,`Same as Endless level ${VS.lv}`)}</small></div></div>`;
-  rows+=`<div class="vs-row"><span>${TL('組ブロック','Pairs')}</span><div class="vs-ctl">${pick('vspieces',VS.pieceMode,[['same',TL('2人とも同じ','Same for both')],['different',TL('別々に生成','Separate')]])}<small class="note">${TL('別々の場合は1人用と同じ方法で、それぞれ生成するよ。','With Separate, each player\'s pairs are made the same way as in 1 Player.')}</small></div></div>`;
+  const playerPanel=(n)=>{
+    const is1=n===1,who=is1?VS.p1:VS.opp,comLv=is1?VS.com1:VS.com,hc=is1?VS.hc1:VS.hc2,lv=is1?VS.lv1:VS.lv2;
+    const opAct=is1?'vsp1':'vsopp',comAct=is1?'vscom1':'vscom',lvAct=is1?'vslv1':'vslv2',hcAct=is1?'vshc1':'vshc2';
+    const operator=is1?pick(opAct,who,[['human',TL('参加','Player')],['com','COM']]):(TOUCH?pick(opAct,'com',[['com','COM']])+`<small class="note">${TL('スマホ・タブレットでは2PはCOMだよ','On phones and tablets, 2P is COM')}</small>`:pick(opAct,who,[['2p',TL('参加','Player')],['com','COM']]));
+    return `<section class="vs-player-panel"><h3>${n}P</h3><div class="vs-player-fields">
+      <div class="vs-row"><span>${TL('操作担当','Controller')}</span><div class="vs-ctl">${operator}</div></div>
+      ${who==='com'?`<div class="vs-row"><span>${TL('COMの強さ','COM strength')}</span><div class="vs-ctl">${num(comAct,'Lv.'+comLv,[-1,1])}</div></div>`:''}
+      <div class="vs-row"><span>${TL('落下速度','Fall speed')}</span><div class="vs-ctl">${num(lvAct,lv,[-5,-1,1,5])}<small class="note">${TL(`エンドレスのレベル${lv}相当`,`Same as Endless level ${lv}`)}</small></div></div>
+      ${f==='battle'?`<div class="vs-row"><span>${TL('ハンデ','Handicap')}</span><div class="vs-ctl">${num(hcAct,hc,[-1,1])}<small class="note">${TL('5が標準（ハンデなし）。小さいほど有利 → レート','5 is standard (no handicap). Lower is easier → RATE')} ${vsHcRate(VS.rate,hc)}</small></div></div>`:''}
+    </div></section>`;
+  };
+  let rows=`<div class="vs-player-grid">${playerPanel(1)}${playerPanel(2)}</div><section class="vs-common-panel"><h3>${TL('共通設定','Shared settings')}</h3><div class="vs-common-fields">
+    <div class="vs-row"><span>${TL('組ブロック','Pairs')}</span><div class="vs-ctl">${pick('vspieces',VS.pieceMode,[['same',TL('2人とも同じ','Same for both')],['different',TL('別々に生成','Separate')]])}<small class="note">${TL('別々の場合は1人用と同じ方法で、それぞれ生成するよ。','With Separate, each player gets pairs in the same way as 1 Player.')}</small></div></div>`;
   if(f==='battle')rows+=`<div class="vs-row"><span>${TL('レート','RATE')}</span><div class="vs-ctl">${num('vsrate',VS.rate,[-10,-1,1,10])}</div></div>
-    <div class="vs-row"><span>${TL('1Pのハンデ','1P handicap')}</span><div class="vs-ctl">${num('vshc1',VS.hc1,[-1,1])}<small class="note">${TL('5が標準（ハンデなし）。小さいほど有利 → 1Pのレート','5 is standard (no handicap). Lower is easier → 1P RATE')} ${vsHcRate(VS.rate,VS.hc1)}</small></div></div>
-    <div class="vs-row"><span>${TL('2Pのハンデ','2P handicap')}</span><div class="vs-ctl">${num('vshc2',VS.hc2,[-1,1])}<small class="note">${TL('5が標準（ハンデなし）。小さいほど有利 → 2Pのレート','5 is standard (no handicap). Lower is easier → 2P RATE')} ${vsHcRate(VS.rate,VS.hc2)}</small></div></div>
     <div class="vs-row"><span>${TL('お邪魔（一括）','Junk (both)')}</span><div class="vs-ctl">${select('vsdropall',VS.dropRow===VS.dropRest?VS.dropRow:'',[['',TL('個別設定','Separate')],...vsOj()])}<small class="note">${TL('一列・ばらばらを同じにする','Sets Row and Scattered to the same type')}</small></div></div>
     <div class="vs-row"><span>${TL('一列（9個）','Row (9)')}</span><div class="vs-ctl">${select('vsdroprow',VS.dropRow,vsOj())}</div></div>
     <div class="vs-row"><span>${TL('ばらばら（1〜8個）','Scattered (1–8)')}</span><div class="vs-ctl">${select('vsdroprest',VS.dropRest,vsOj())}</div></div>
     <div class="vs-row"><span>${TL('ラインより上のお邪魔','Junk above the line')}</span><div class="vs-ctl">${pick('vsdeadline',VS.deadline,[['lose',TL('残ったら負け','Lose if any remain')],['clear',TL('消える','Vanish')]])}<small class="note">${TL('お邪魔が降り終わったとき、赤いラインより上に残った分の扱い','What happens to junk left above the red line after it finishes falling')}</small></div></div>
     <div class="vs-row"><span>${TL('マージンタイム','Margin Time')}</span><div class="vs-ctl">${num('vsmgstep',VS.mgStart<0?'OFF':VS.mgStart,[-10,-1,1,10])}<button class="btn${VS.mgStart<0?' on':''}" data-act="vsmgoff" aria-pressed="${VS.mgStart<0}">OFF</button><small class="note">${VS.mgStart<0?TL('レートは最後まで変わらないよ','The RATE stays the same the whole match'):TL('この時間を過ぎると、16秒ごとにレートが下がるよ','After this time, the RATE drops every 16 seconds')}</small></div></div>${VS.mgStart<0?'':`
     <div class="vs-row"><span>${TL('レートの下がり方','How the RATE drops')}</span><div class="vs-ctl">${pick('vsmgmode',VS.mgMode,[['q',TL('×3/4ずつ','×3/4 each')],['p',TL('−10%ずつ','−10% each')]])}<small class="note">${VS.mgMode==='p'?`${VS.rate}→${Math.max(1,Math.round(VS.rate*.9))}→${Math.max(1,Math.round(VS.rate*.8))}→… ${TL('最低1','min 1')}`:`${VS.rate}→${Math.max(1,Math.floor(VS.rate*.75))}→${Math.max(1,Math.floor(VS.rate*.5625))}→… ${TL('最低1','min 1')}`}</small></div></div>`}`;
-  if(f==='contest')rows+=`<div class="vs-row"><span>${TL('ステージ','Stage')}</span><div class="vs-ctl vs-stages">${VS_STAGES.map((s,i)=>`<button class="stg${VS.stage===i?' on':''}" data-act="vsstage" data-v="${i}" data-stage-tip="v:${i}" aria-pressed="${VS.stage===i}"><em>${vsEsc(s.id)}</em><strong>${LANG==='en'?'':vsEsc(s.name)}</strong><small></small></button>`).join('')}</div></div>`;
-  if(f==='attack')rows+=`<div class="vs-row"><span>${TL('制限時間','Time limit')}</span><div class="vs-ctl"><b class="en">3:00</b></div></div>`;
+  rows+='</div></section>';
+  if(f==='contest')rows+=`<section class="vs-common-panel"><h3>${TL('ステージ設定','Stage settings')}</h3><div class="vs-row"><span>${TL('ステージ','Stage')}</span><div class="vs-ctl vs-stages">${VS_STAGES.map((s,i)=>`<button class="stg${VS.stage===i?' on':''}" data-act="vsstage" data-v="${i}" data-stage-tip="v:${i}" aria-pressed="${VS.stage===i}"><em>${vsEsc(s.id)}</em><strong>${LANG==='en'?'':vsEsc(s.name)}</strong><small></small></button>`).join('')}</div></div></section>`;
+  if(f==='attack')rows+=`<section class="vs-common-panel"><h3>${TL('スコアアタック設定','Score Attack settings')}</h3><div class="vs-row"><span>${TL('制限時間','Time limit')}</span><div class="vs-ctl"><b class="en">3:00</b></div></div></section>`;
   showOv(`<h2 class="en">VS MODE</h2>
     <div class="row top"><button class="btn" data-act="root" data-pad-back="1">${TL('← 最初の画面','← Home')}</button><button class="btn" data-act="help">${TL('遊び方','How to Play')}</button></div>
     <div class="modes">${tab('battle',TL('お邪魔<br class="md-mobile-break">バトル','Junk <br class="md-mobile-break">Battle'))}${tab('contest',TL('コンテスト','Contest'))}${tab('attack',TL('スコア<br class="md-mobile-break">アタック','Score <br class="md-mobile-break">Attack'))}</div>
@@ -2354,7 +2362,7 @@ function vsAct(a,b){
   if(a==='vsmgmode'){VS.mgMode=v;again(`[data-act=vsmgmode][data-v="${v}"]`);return true}
   if(a==='vsstage'){VS.stage=cl(+v,0,VS_STAGES.length-1);again(`[data-act=vsstage][data-v="${v}"]`);return true}
   if(a==='vscom'){VS.com=cl(VS.com+d,COM_MIN_LV,COM_MAX_LV);again(`[data-act=vscom][data-d="${d}"]`);return true}
-  if(a==='vslv'){VS.lv=cl(VS.lv+d,0,VS_MAX_LV);again(`[data-act=vslv][data-d="${d}"]`);return true}
+  if(a==='vslv1'||a==='vslv2'){const k=a==='vslv1'?'lv1':'lv2';VS[k]=cl(VS[k]+d,0,VS_MAX_LV);VS.lv=VS[k];again(`[data-act=${a}][data-d="${d}"]`);return true}if(a==='vslv'){VS.lv=cl(VS.lv+d,0,VS_MAX_LV);VS.lv1=VS.lv2=VS.lv;again(`[data-act=vslv][data-d="${d}"]`);return true}
   if(a==='vsrate'){VS.rate=cl(VS.rate+d,1,1000);again(`[data-act=vsrate][data-d="${d}"]`);return true}
   if(a==='vsstart'){if(!vsCanPlay())return true;vsBegin();return true}
   if(a==='vsgo'){vsGo();return true}
@@ -2643,7 +2651,7 @@ function vsSetupPlayers(){
   vsLoadState(VSM.players[0].st);VSM.cur=0;
   VSM.over=VSM.shown=VSM.paused=VSM.started=VSM.whistled=false;VSM.t=0;VSM.shots=[];VSM.fx=[];}
 function vsBegin(){
-  vsBuild();vsActive=true;vsSpeedLv=VS.lv;VSM.fmt=['contest','battle'].includes(VS.fmt)?VS.fmt:'attack';VSM.rate=VS.rate;VSM.pieceMode=VS.pieceMode;VSM.deadline=VS.deadline;VSM.hc=[VS.hc1,VS.hc2];VSM.mgStart=VS.mgStart;VSM.mgMode=VS.mgMode;VSM.dropRow=VS.dropRow;VSM.dropRest=VS.dropRest;VSM.ai=[VS.p1==='com',TOUCH||VS.opp==='com'];VSM.aiLv=[VS.com1,VS.com];vsStageDef=VSM.fmt==='contest'?VS_STAGES[VS.stage]:null;vsCenter();document.body.classList.add('vs-on');clearGameplayInput();
+  vsBuild();vsActive=true;vsSpeedLv=VS.lv;VSM.speedLv=[VS.lv1,VS.lv2];VSM.fmt=['contest','battle'].includes(VS.fmt)?VS.fmt:'attack';VSM.rate=VS.rate;VSM.pieceMode=VS.pieceMode;VSM.deadline=VS.deadline;VSM.hc=[VS.hc1,VS.hc2];VSM.mgStart=VS.mgStart;VSM.mgMode=VS.mgMode;VSM.dropRow=VS.dropRow;VSM.dropRest=VS.dropRest;VSM.ai=[VS.p1==='com',TOUCH||VS.opp==='com'];VSM.aiLv=[VS.com1,VS.com];vsStageDef=VSM.fmt==='contest'?VS_STAGES[VS.stage]:null;vsCenter();document.body.classList.add('vs-on');clearGameplayInput();
   vsSetupPlayers();if(TOUCH)vsTouchMount();vsLayout();VSM.srcs=VSM.ai.map(a=>a?'com':null);if(TOUCH&&!VSM.ai[0])VSM.srcs[0]='touch';VSM.padPrev={};VSM.padRep={};vsJoinScreen();}// タッチ端末の1Pは、画面のボタンで遊ぶ人（'touch'）。参加の操作はいらない
 function vsJoinScreen(){
   VSM.joining=true;
@@ -4154,7 +4162,7 @@ function stagePreviewCanvas(st){
   const tile=(t,mt,px,py,s)=>{g.save();g.translate(px,py);
     if(t===OBS||t===HARD)zkSlab(g,s,t===HARD);else if(t===FIX)zkSlab(g,s,false,true);
     else{let img=s>z?bigTiles[t]:tiles[t];if(t===RAIN)img=rainTiles[mt&&mt.open!=null?mt.open:15];else if(t===DBOMB)img=(s>z?bigDbTiles:dbTiles)[mt?mt.dir:0];if(img)g.drawImage(img,0,0,s,s)}
-    if((t===CNT||t===GLASS)&&mt&&mt.n!=null){g.font='700 10px "Seg157Extra2Black",monospace';g.fillStyle=t===CNT?'#8ffbe3':'#fff';if(t===GLASS)inkText(g,'fillText',mt.n,s/2,s/2);else{g.textAlign='center';g.textBaseline='middle';g.fillText(String(mt.n),s/2,s/2-.5)}}
+    if((t===CNT||t===GLASS)&&mt&&mt.n!=null){g.font='700 10px "Seg157Extra2Black",monospace';g.fillStyle=t===CNT?'#8ffbe3':'#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(String(mt.n),s/2,s/2-.5)}
     g.restore()};
   for(const e of ents){const cs=e.cells;
     if(cs.length>1){const x0=Math.min(...cs.map(a=>a[0])),y1=Math.max(...cs.map(a=>a[1]));tile(cs[0][2],cs[0][3],x0*z,Y(y1),z*2)}
