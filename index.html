@@ -187,7 +187,7 @@ body.vs-on .vs{display:flex}
 .stage-tip canvas{display:block;border:1px solid #2ee6ff40;border-radius:3px}
 .stage-tip small{display:block;margin-top:6px;color:var(--dim);font-size:11px;line-height:1.5}</style>
 </head>
-<body>
+<body class="booting">
 <style>/* Use the embedded, creator-owned 157-segment TTF for all right-side HUD labels and values. */
 .stat > span i,
 .stat > strong{font-family:"Seg157Extra2Black",monospace!important;font-weight:700;font-synthesis:none;}
@@ -519,6 +519,8 @@ body.story-active .wrap *{visibility:hidden!important}
 body.story-active .wrap .btns>.vol,
 body.story-active .wrap .btns>.vol>input[type=range]{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 .story-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}</style>
+<style>/* 起動の準備が終わるまでゲーム画面を見せない（大きさの計測に影響しないよう、透明にするだけ） */
+body.booting .wrap{opacity:0!important;pointer-events:none!important}</style>
 <div class="wrap">
   <div class="cab">
     <div class="board"><canvas id="cv" aria-label="ゲームフィールド" data-en-aria="Game field"></canvas></div>
@@ -570,7 +572,7 @@ body.story-active .wrap .btns>.vol>input[type=range]{display:none!important;visi
   </div>
 </div>
 <div class="ov" id="ov"><div class="panel" id="panel"></div></div>
-<script src="data/stages.js?v=b1b48822"></script>
+<script src="data/stages.js?v=7decb7b4"></script>
 <script src="data/story.js?v=f385d848"></script>
 <script>{
 // 表示言語：保存した選択があればそれ、なければブラウザの言語設定（日本語以外は英語）。
@@ -1616,7 +1618,18 @@ function drawNum(n,px,py,col,glow,size){ctx.save();ctx.font=`700 ${size}px "Seg1
 function drawFlashCell(img,px,py,z){const f=flash.t,sc=f>260?1-(f-260)/160:1;ctx.save();ctx.globalAlpha=Math.floor(f/70)%2?.45:1;ctx.translate(px+z/2,py+z/2);ctx.scale(sc,sc);ctx.drawImage(img,-z/2,-z/2,z,z);ctx.globalAlpha=.5;ctx.fillStyle='#fff';rr(ctx,-z/2+2,-z/2+2,z-4,z-4,6);ctx.fill();ctx.restore()}
 // カウントダウンの数字は7セグメント表示で描く
 const SEG={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg'};
-function draw7seg(str,px,py){draw7segOn(ctx,str,px,py)}
+// 7セグの数字は光のぼかしが重いので、一度だけ画像に描いて使い回す（点滅の消灯状態は別の画像）
+const seg7Cache=new Map();
+function draw7seg(str,px,py){
+  const n=+str,per=n===3?720:n===2?420:n<=1?230:0,off=per&&(performance.now()%per)>per*.58;
+  const s=renderScaleX,pad=6,z=CELL+pad*2,key=str+(off?'x':'o')+s;
+  let c=seg7Cache.get(key);
+  if(!c){
+    if(seg7Cache.size>250)seg7Cache.clear();
+    c=document.createElement('canvas');c.width=c.height=Math.ceil(z*s);
+    const g=c.getContext('2d');g.scale(s,s);draw7segOn(g,str,pad,pad,off);seg7Cache.set(key,c)}
+  ctx.save();ctx.shadowColor='transparent';
+  ctx.drawImage(c,px-pad,py-pad,c.width/s,c.height/s);ctx.restore()}
 function drawCell(x,y,t,off){
   const k=y*W+x,px=x*CELL,py=(H-1-y)*CELL+off,m=meta[y][x];
   if(t===ICE){
@@ -2016,9 +2029,9 @@ function segTxt(fn,t,x,y){const fs=(ctx.font.match(/([\d.]+)px/)||[0,16])[1];ctx
 function segTxtWidth(t,fs){ctx.save();ctx.font=`700 ${fs}px "Seg157Extra2Black","M PLUS 1p",monospace`;const w=ctx.measureText(String(t)).width;ctx.restore();return w}
 function monoTxtWidth(t){t=String(t);const ds='0123456789',dw=Math.max(...[...ds].map(c=>ctx.measureText(c).width));return [...t].reduce((w,c)=>w+(c>='0'&&c<='9'?dw:ctx.measureText(c).width),0)}
 function monoTxtFit(fn,t,x,y,maxWidth){const w=monoTxtWidth(t),sx=w>0?Math.min(1,maxWidth/w):1;ctx.save();ctx.translate(x,y);ctx.scale(sx,1);ctx.textAlign='center';monoTxt(fn,t,0,0);ctx.restore();return sx}
-function draw7segOn(g,str,px,py){const w=9,h=17,th=2.2,gap=3,x0=px+(CELL-(w*2+gap))/2,y0=py+(CELL-h)/2,n=+str;
+function draw7segOn(g,str,px,py,off){const w=9,h=17,th=2.2,gap=3,x0=px+(CELL-(w*2+gap))/2,y0=py+(CELL-h)/2,n=+str;
   // 03以下で点滅。02・01でさらに速く
-  const per=n===3?720:n===2?420:n<=1?230:0,blinkOff=per&&(performance.now()%per)>per*.58;
+  const per=n===3?720:n===2?420:n<=1?230:0,blinkOff=off!==undefined?off:per&&(performance.now()%per)>per*.58;
   g.save();g.lineCap='round';
   [...str].forEach((ch,i)=>{const ox=x0+i*(w+gap),on=SEG[ch]||'',S={a:[[ox,y0],[ox+w,y0]],b:[[ox+w,y0],[ox+w,y0+h/2]],c:[[ox+w,y0+h/2],[ox+w,y0+h]],d:[[ox,y0+h],[ox+w,y0+h]],e:[[ox,y0+h/2],[ox,y0+h]],f:[[ox,y0],[ox,y0+h/2]],g:[[ox,y0+h/2],[ox+w,y0+h/2]]};
     for(const sg in S){const [[a,b],[c,d]]=S[sg],lit=on.includes(sg)&&!blinkOff;g.strokeStyle=lit?'#8ffbe3':'rgba(25,227,189,.12)';g.shadowColor='#14d9b5';g.shadowBlur=lit?7:0;g.lineWidth=th;
@@ -4320,6 +4333,7 @@ function placeHardDropButton(){
 function relayout(){fitLayout();placeHardDropButton();setup();vsTouchSync();vsOrient();requestAnimationFrame(()=>{fitStatValues();fitStageTitle();fitModeLabels()})}
 fitLayout();placeHardDropButton();setup();let rsT=0;const onRs=()=>{clearTimeout(rsT);rsT=setTimeout(relayout,80)};addEventListener('resize',onRs);addEventListener('orientationchange',()=>{setTimeout(relayout,250)});if(window.visualViewport)visualViewport.addEventListener('resize',onRs);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(relayout);
 rootScreen();
+document.body.classList.remove('booting');// メニューが出たので、隠していたゲーム画面を戻す
 let last=performance.now();
 /* ---------- gamepad（PS4・Switch Proコントローラーなど） ----------
    ・つながっている全コントローラーの入力をまとめて読む（どのコントローラーで操作してもよい）。
