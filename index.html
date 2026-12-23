@@ -1182,7 +1182,7 @@ function lock(){
   swapDone=false;turnAny=false;
   for(const c of cells(piece)){grid[c.y][c.x]=c.c;meta[c.y][c.x]={pc:1}}
   for(const c of cells(piece))if(c.y>0&&grid[c.y-1][c.x]===NITRO)meta[c.y-1][c.x]={...(meta[c.y-1][c.x]||{}),armed:true};
-  if(vsActive&&VSM.fmt==='battle')vsTurnHadClear=false;piece=null;pieceFx=null;das=null;soft=false;sfx.land();chain=0;moveClr=0;bombChain=null;ignition=null;if(mode==='stage')captureCountdownsForTurn();startFall()}
+  if(vsActive&&VSM.fmt==='battle')vsTurnHadClear=false;piece=null;pieceFx=null;das=null;soft=false;sfx.land();chain=0;moveClr=0;bombChain=null;ignition=null;if(mode==='stage'||(vsActive&&VSM.fmt==='battle'))captureCountdownsForTurn();startFall()}
 function startFall(){fallGroupIds=null;phase='fall';prepStep()}
 function prepStep(){moving=fallSet();movingSet=new Set(moving?moving.map(([x,y])=>y*W+x):[]);stepT=0;if(!moving)afterFall()}
 function afterFall(){
@@ -2299,8 +2299,8 @@ function drawHelpScenes(){
 const VS_KEY='luminousflux.vs';
 const VS_MAX_LV=100;// 落下の速さは、エンドレスのLv100相当まで
 // お邪魔の種類。一列（9個そろった段）と、ばらばら（1〜8個）で別々に選ぶ
-const VS_OJ=[['round','角丸'],['hround','固い角丸'],['square','四角'],['hsquare','固い四角'],['color','色'],['colorbw','色(白黒)'],['colorr','色(虹)'],['colorbwr','色(白黒虹)'],['bw','白黒'],['ice8','色＋氷'],['icebw','色＋氷(白黒)'],['icer','色＋氷(虹)'],['icebwr','色＋氷(白黒虹)']];
-const VS_OJ_EN={round:'Round',hround:'Hard Round',square:'Square',hsquare:'Hard Square',color:'Color',colorbw:'Color (B/W)',colorr:'Color (Rainbow)',colorbwr:'Color (B/W + Rainbow)',bw:'Black & White (Random Pairs)',ice8:'Color + Ice',icebw:'Color + Ice (B/W)',icer:'Color + Ice (Rainbow)',icebwr:'Color + Ice (B/W + Rainbow)'},vsOj=()=>VS_OJ.map(([v,l])=>[v,LANG==='en'?VS_OJ_EN[v]:l]);
+const VS_OJ=[['round','角丸'],['hround','固い角丸'],['square','四角'],['hsquare','固い四角'],['countdown','カウントダウン'],['color','色'],['colorbw','色(白黒)'],['colorr','色(虹)'],['colorbwr','色(白黒虹)'],['bw','白黒'],['ice8','色＋氷'],['icebw','色＋氷(白黒)'],['icer','色＋氷(虹)'],['icebwr','色＋氷(白黒虹)']];
+const VS_OJ_EN={round:'Round',hround:'Hard Round',square:'Square',hsquare:'Hard Square',countdown:'Countdown',color:'Color',colorbw:'Color (B/W)',colorr:'Color (Rainbow)',colorbwr:'Color (B/W + Rainbow)',bw:'Black & White (Random Pairs)',ice8:'Color + Ice',icebw:'Color + Ice (B/W)',icer:'Color + Ice (Rainbow)',icebwr:'Color + Ice (B/W + Rainbow)'},vsOj=()=>VS_OJ.map(([v,l])=>[v,LANG==='en'?VS_OJ_EN[v]:l]);
 const VS_DEFAULTS={fmt:'battle',p1:'human',com1:4,opp:'com',com:4,comV:3,lv1:0,lv2:0,rate:30,dropRow:'round',dropRest:'round',stage:0,pieceMode:'same',deadline:'lose',hc1:5,hc2:5,mgStart:120,mgMode:'q',last:'1p'};
 let VS={...VS_DEFAULTS};
 try{const v=JSON.parse(localStorage.getItem(VS_KEY)||'{}');if(v&&typeof v==='object'){
@@ -2470,6 +2470,7 @@ const VS_COLOR_POOLS={
 };
 const VS_OJ_T={
   round:{tile:ROBS},hround:{tile:RHARD},square:{tile:OBS},hsquare:{tile:HARD},
+  countdown:{tile:CNT,count:10},
   color:{bag:'color',symbols:VS_COLOR_POOLS.color},
   colorbw:{bag:'colorbw',symbols:VS_COLOR_POOLS.colorbw},
   colorr:{bag:'colorr',symbols:VS_COLOR_POOLS.colorr},
@@ -2556,6 +2557,7 @@ function vsDropOjama(n){
       const y=H-L+i,spec=i<rows?k.row:extra.has(x)?k.rest:null;
       if(!spec||y<top)continue;
       if(spec.tile===ICE){const inner=vsNextOjamaSymbol(spec);grid[y][x]=ICE;meta[y][x]={inner,im:inner===RAIN?{open:15}:null}}
+      else if(spec.tile===CNT){grid[y][x]=CNT;meta[y][x]={n:spec.count||10}}
       else if(spec.bag){grid[y][x]=vsNextOjamaSymbol(spec);meta[y][x]=null}
       else{grid[y][x]=spec.tile;meta[y][x]=null}
     }// 置けない分（列がほぼいっぱい）は降らせない。その列はどのみちデッドラインを越えて負けになる
@@ -2566,7 +2568,7 @@ function vsClearOjamaAboveLine(){
   let cleared=0;
   for(let y=LINE;y<H;y++)for(let x=0;x<W;x++){
     const t=grid[y][x];
-    if(t===OBS||t===HARD||t===ROBS||t===RHARD||t===ICE){const m=meta[y][x];vsDeadlineClearFx.push({x,y,tile:t,meta:m?{...m,im:m.im?{...m.im}:null}:null,t:0});grid[y][x]=0;meta[y][x]=null;cleared++}}
+    if(t===OBS||t===HARD||t===ROBS||t===RHARD||t===ICE||t===CNT){const m=meta[y][x];vsDeadlineClearFx.push({x,y,tile:t,meta:m?{...m,im:m.im?{...m.im}:null}:null,t:0});grid[y][x]=0;meta[y][x]=null;cleared++}}
   fallGroupIds=null;
   if(cleared)sfx.deadlineShuu();
   return cleared;}
@@ -2584,9 +2586,10 @@ function drawVsDeadlineClearFx(){
     if(fx.tile===OBS||fx.tile===HARD)paintSlab(-CELL/2,-CELL/2,CELL,CELL,fx.tile===HARD,{u:1,d:1,l:1,r:1},0);
     else if(fx.tile===ICE){const m=fx.meta||{};if(m.inner===RAIN){const im=m.im||{},r=rainTiles[(im.open==null?15:im.open)&15];if(r)ctx.drawImage(r,-CELL/2,-CELL/2,CELL,CELL)}else if(m.inner&&tiles[m.inner])ctx.drawImage(tiles[m.inner],-CELL/2,-CELL/2,CELL,CELL);ctx.drawImage(m.inner?tiles[ICE]:tiles.iceEmpty,-CELL/2,-CELL/2,CELL,CELL)}
     else if(tiles[fx.tile])ctx.drawImage(tiles[fx.tile],-CELL/2,-CELL/2,CELL,CELL);
+    if(fx.tile===CNT)draw7seg(String((fx.meta&&Number.isFinite(fx.meta.n)?fx.meta.n:10)).padStart(2,'0'),-CELL/2,-CELL/2);
     if(fx.t<100){ctx.globalAlpha=(1-fx.t/100)*.34;ctx.fillStyle='#fff';ctx.fillRect(-CELL/2,-CELL/2,CELL,CELL)}
     ctx.restore();}}
-function vsOjamaAboveLine(){for(let y=LINE;y<H;y++)for(let x=0;x<W;x++){const t=grid[y][x];if(t===OBS||t===HARD||t===ROBS||t===RHARD||t===ICE)return true}return false}
+function vsOjamaAboveLine(){for(let y=LINE;y<H;y++)for(let x=0;x<W;x++){const t=grid[y][x];if(t===OBS||t===HARD||t===ROBS||t===RHARD||t===ICE||t===CNT)return true}return false}
 /* POWERの光の玉：連鎖が終わると相手の盤面へ約0.6秒で飛び、届いた時点で相手のFALLに加わる。
    途中で向かってくる相手の玉があれば、そこへぶつかりに行く。ぶつかったら必ず発散させ、差し引きで多い方の残りがそのまま飛び続ける（同じ数なら両方消える）。
    玉の位置は対戦画面（1268×866）の座標。盤面のキャンバスは左が(12,12)、右が(835,12)から421×842。 */
@@ -2626,6 +2629,7 @@ function vsFxDraw(){
 // 相殺演出が発生した組では、残ったFALLを次の組まで保留する。相殺がない組の終了時だけ残量を降らせる。余ったPOWERは光の玉にして相手へ送る。
 function vsBattleEndTurn(){
   moveClr=0;
+  tickCountdowns();
   vsBattleCollectPower();
   vsBattleFinishTurn();}
 // POWERの到着を待ってから、相殺がなかった組ならFALLを降らせる。最後にデッドライン判定。
@@ -3042,7 +3046,7 @@ function comResolveFull(g){
   return{score:st.score,chain:st.chain,walls:w0-comWallsFull(g),cleared:st.cleared};}
 // 組ブロックを置いた直後：真下がニトロなら起爆を予約
 function comArmUnder(g,i){if(g.x&&i>=W&&g[i-W]===COM_NITRO)g.x.a[i-W]=1}
-const comDead=g=>{for(let i=LINE*W;i<W*H;i++)if(comMatch(g[i]))return true;return false};
+const comDead=g=>{for(let i=LINE*W;i<W*H;i++)if(comMatch(g[i])||(vsActive&&VSM.fmt==='battle'&&g[i]===COM_CNT))return true;return false};
 const comWalls=g=>{if(g.x)return comWallsFull(g);let n=0;for(let i=0;i<W*H;i++)if(comWallT(g[i]))n++;return n};
 // 置ける位置と向きを全部試す（出現位置の列 x=4 から、途中の列が高すぎて通れない場所は除く）
 function comCands(g,c){
@@ -3481,7 +3485,7 @@ function helpScreen(back){
     <p>対戦設定の「ハンデ」（0〜10）は、その人のレートだけに×0.5〜×1.5をかけるよ。5が標準（ハンデなし）。数字が小さいほどレートが下がって、同じ連鎖でもお邪魔をたくさん送れるよ。</p>
     <p>対戦設定の「マージンタイム」を過ぎると、16秒ごとにレートが下がって（×3/4ずつ、または初めのレートの10%ずつ。最低1）、同じ連鎖でも送れるお邪魔がだんだん増えていくよ。</p>
     <p>降ってくるお邪魔は、8個以下ならばらばらの列に1個ずつ、9個でちょうど1段分。一度に降るのは最大5段（45個）までだよ。降り終わったときに赤いラインより上に残ったお邪魔の扱いは、対戦設定で選べるよ。「残ったら負け」なら1個でも残ると負け、「消える」なら「しゅっ」と消えるよ。</p>
-    <p>${TL('お邪魔の種類は対戦設定で選べるよ。一列（9個）と、ばらばら（1〜8個）を別々に選べるよ。角丸・固い角丸・四角・固い四角に加えて、色ブロックそのものが直接落ちてくる「色」「色(白黒)」「色(虹)」「色(白黒虹)」「白黒」と、色ブロックを氷に閉じこめた「色＋氷」4種類があるよ。「色」は8色、「色(白黒)」は8色に白・黒を加えた候補、「色(虹)」は8色に虹を加えた候補、「色(白黒虹)」は8色に白・黒・虹を加えた候補だよ。「白黒」はFALLが降るたびに、2個ずつペアを作って、各ペアごとに[白, 黒]か[黒, 白]を独立して抽選し、それらをつなげて落とすよ。だからペアの境目では同じ色が続くこともあるよ。奇数個なら最後の1個は次に抽選したペアの先頭になるよ。色ブロックは同じ色が2個以上つながると消えて、虹は開いた辺でどの色ともつながるよ。色ブロックと氷の中身は、候補が一巡するまで重複しないよ。四角のお邪魔はとなりのお邪魔とくっついて落ち、角丸は1個ずつ落ちるよ。色ブロックとして落ちてきたものは、赤いラインより上に残ると通常の色ブロックと同じくゲームオーバーになるよ。','In Versus settings, choose the type separately for a full row (9) and scattered pieces (1–8). Along with Round, Hard Round, Square and Hard Square, you can choose direct-falling Color, Color (B/W), Color (Rainbow), or Color (B/W + Rainbow) blocks, as well as alternating Black & White and the four Color + Ice types. The direct Color types drop actual blocks, not ice. For Black & White, each FALL drop builds independent two-block pairs, randomly choosing [White, Black] or [Black, White] for each pair, then concatenating them. Adjacent pairs may therefore put the same color side by side. If the count is odd, the final single block is the first member of another randomly chosen pair. Matching colors clear when 2 or more connect; Rainbow connects to any color along an open side. Each color or ice-content pool is shuffled so every candidate appears before one repeats. Square junk sticks to neighboring junk and falls together; Round junk falls one at a time. Direct-falling color blocks use the normal color-block top-out rule.')}</p>
+    <p>${TL('お邪魔の種類は対戦設定で選べるよ。一列（9個）と、ばらばら（1〜8個）を別々に選べるよ。角丸・固い角丸・四角・固い四角に加えて、色ブロックそのものが直接落ちてくる「色」「色(白黒)」「色(虹)」「色(白黒虹)」「白黒」と、色ブロックを氷に閉じこめた「色＋氷」4種類があるよ。「色」は8色、「色(白黒)」は8色に白・黒を加えた候補、「色(虹)」は8色に虹を加えた候補、「色(白黒虹)」は8色に白・黒・虹を加えた候補だよ。「白黒」はFALLが降るたびに、2個ずつペアを作って、各ペアごとに[白, 黒]か[黒, 白]を独立して抽選し、それらをつなげて落とすよ。だからペアの境目では同じ色が続くこともあるよ。奇数個なら最後の1個は次に抽選したペアの先頭になるよ。色ブロックは同じ色が2個以上つながると消えて、虹は開いた辺でどの色ともつながるよ。色ブロックと氷の中身は、候補が一巡するまで重複しないよ。四角のお邪魔はとなりのお邪魔とくっついて落ち、角丸は1個ずつ落ちるよ。色ブロックとして落ちてきたものは、赤いラインより上に残ると通常の色ブロックと同じくゲームオーバーになるよ。','In Versus settings, choose the type separately for a full row (9) and scattered pieces (1–8). Along with Round, Hard Round, Square and Hard Square, you can choose direct-falling Color, Color (B/W), Color (Rainbow), or Color (B/W + Rainbow) blocks, as well as alternating Black & White and the four Color + Ice types. The direct Color types drop actual blocks, not ice. For Black & White, each FALL drop builds independent two-block pairs, randomly choosing [White, Black] or [Black, White] for each pair, then concatenating them. Adjacent pairs may therefore put the same color side by side. If the count is odd, the final single block is the first member of another randomly chosen pair. Matching colors clear when 2 or more connect; Rainbow connects to any color along an open side. Each color or ice-content pool is shuffled so every candidate appears before one repeats. Square junk sticks to neighboring junk and falls together; Round junk falls one at a time. Direct-falling color blocks use the normal color-block top-out rule.')}</p><p>${TL('カウントダウンブロックは10から始まり、持ち主が1組置くたびに1減るよ。0になると固いお邪魔に変わるよ。','Countdown junk starts at 10. It decreases by 1 after each pair its owner places, then becomes Hard Square junk at 0.')}</p>
     <h3>コンテスト</h3><p>2人とも同じ対戦用ステージから始めて、WALLを先に全部なくした方の勝ち。STOCKは無制限で、お邪魔は送れないよ。盤面上部の右に残りのWALL、中央の列のTIMEに経過時間が出るよ。2人が同時にWALLをなくしたら引き分けだよ。</p>
     <h3>スコアアタック</h3><p>3分間のスコア勝負。同点なら消したブロックの数が少ない方、それも同じなら最大連鎖が多い方の勝ちだよ。</p>
     <p>勝ち数は、形式やルールを変えても続けて数えるよ。0に戻したいときは、対戦設定の「勝ち数をリセット」を押してね。コントローラーのL1（Switchのコントローラーは ZL）で全画面の切り替えもできるよ。</p>
@@ -3535,7 +3539,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='xcopy')xferCopy();
   else if(a==='xload')xferLoad();
   else if(a==='lang'){LANG=LANG==='en'?'ja':'en';try{localStorage.setItem(LANG_KEY,LANG)}catch(e){}refreshLang();rootScreen();setTimeout(()=>{const b=panel.querySelector('[data-act=lang]');if(b)b.focus()},0)}
-  else if(a==='sound'){muted=!muted;setWebAudioSessionType(muted?'ambient':'playback');if(!muted){lastAudioGestureAt=-Infinity;unlockAudioFromGesture()}for(const x of document.querySelectorAll('[data-act=sound]'))x.textContent=sndLabel();try{localStorage.setItem('luminousflux.mute',muted?'1':'0')}catch(e){}}});
+  else if(a==='sound'){muted=!muted;setWebAudioSessionType(muted?'ambient':'playback');if(!muted){lastAudioGestureAt=-Infinity;audioProbeFromGesture()}for(const x of document.querySelectorAll('[data-act=sound]'))x.textContent=sndLabel();try{localStorage.setItem('luminousflux.mute',muted?'1':'0')}catch(e){}}});
 /* ---------- ものがたり（コンテスト） ----------
    ・はじまり（STORY 00）は、初めて1面を選んだときに出す。以後は5の倍数の面を初めてクリアした瞬間に1話ずつ（STORY 01〜20）。
    ・クリアした瞬間に画面がホワイトアウトし、真っ白になったら景色とメッセージウィンドウが浮かび上がる。閉じると今までどおり結果画面へ。
@@ -4057,7 +4061,7 @@ const MAX_SFX_VOICES=24;
 try{const savedMute=localStorage.getItem("luminousflux.mute");if(savedMute!==null)muted=savedMute==="1"}catch(e){}
 function setWebAudioSessionType(type){try{if(navigator.audioSession)navigator.audioSession.type=type}catch(e){}}
 setWebAudioSessionType(muted?"ambient":"playback");
-let audioResumePending=false,audioResumeAttempt=0;
+let audioResumePending=false,audioResumeAttempt=0,audioResumePromise=null,audioRecreateOnGesture=false;
 function createAudioContext(){
   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
   if(!AudioContextClass)return null;
@@ -4070,8 +4074,11 @@ function ac(){
   // ユーザー操作による音声アンロック条件を満たしやすくする。
   if(muted)return AC;
   try{
-    if(!AC||AC.state==="closed"){
-      AC=createAudioContext();
+    // Safariがタブ復帰後に古いContextを無音の出力先へつないだままにする場合がある。
+    // 復帰後の最初のユーザー操作の中でContextを作り直す。
+    if(!AC||AC.state==="closed"||audioRecreateOnGesture){
+      const old=AC;audioRecreateOnGesture=false;AC=createAudioContext();
+      if(old)try{old.close()}catch(ignore){}
       activeSfxVoices=0;
     }
     if(!AC)return null;
@@ -4080,16 +4087,19 @@ function ac(){
       const attempt=++audioResumeAttempt;
       audioResumePending=true;
       let resumePromise;
-      try{resumePromise=target.resume()}catch(e){resumePromise=null}
+      try{resumePromise=target.resume();audioResumePromise=resumePromise}catch(e){resumePromise=null;audioResumePromise=null}
       if(resumePromise&&typeof resumePromise.then==="function"){
         resumePromise.then(()=>{
           if(AC===target&&target.state==="running")audioResumePending=false;
+          if(audioResumePromise===resumePromise)audioResumePromise=null;
         }).catch(()=>{
-          // 強制的にContextを交換せず、次のユーザー操作でresumeを再試行する。
           if(AC===target&&attempt===audioResumeAttempt)audioResumePending=true;
+          if(audioResumePromise===resumePromise)audioResumePromise=null;
+          // resumeに失敗した場合は、次のユーザー操作でContextを作り直す。
+          if(AC===target)audioRecreateOnGesture=true;
         });
-      }else audioResumePending=target.state!=="running";
-    }else audioResumePending=false;
+      }else{audioResumePending=target.state!=="running";audioResumePromise=null}
+    }else{audioResumePending=false;audioResumePromise=null}
 
     // iPhone Safari向けの無音バッファ再生。
     // AudioContextがrunningと報告していても、復帰直後の出力経路を
@@ -4105,9 +4115,30 @@ function ac(){
     return target;
   }catch(e){audioResumePending=true;return AC;}}
 function recoverAudioAfterVisibility(){
-  // visibilitychange / pageshow / focusの中ではresumeやcloseを呼ばない。
-  // Safariが求めるユーザー操作が発生したときにac()がresumeを行う。
-  audioResumePending=true;
+  // visibilitychange / pageshow / focusではresumeやcloseを呼ばず、次のユーザー操作で復旧する。
+  audioResumePending=true;audioRecreateOnGesture=true;audioResumePromise=null;
+}
+let lastAudioProbeAt=-Infinity;
+function audioProbeFromGesture(){
+  if(muted||VOL<=0)return false;
+  const now=performance.now();
+  // スライダーのpointerdown/input/changeが続けて届いても、確認音は重ねない。
+  if(now-lastAudioProbeAt<500)return true;
+  lastAudioProbeAt=now;
+  const target=ac();
+  if(!target){lastAudioProbeAt=-Infinity;return false}
+  let played=false;
+  const play=()=>{
+    if(played||AC!==target||muted||VOL<=0||target.state!=="running")return;
+    played=true;beep(740,.11,"sine",.09,988);
+  };
+  if(target.state==="running"){play();return played}
+  const pending=audioResumePromise;
+  if(pending&&typeof pending.then==="function"){
+    pending.then(play).catch(()=>{if(!played)lastAudioProbeAt=-Infinity});
+    return true;
+  }
+  lastAudioProbeAt=-Infinity;return false;
 }
 function beep(f,d,type,v,f2,delay=0){
   if(!AC||muted||activeSfxVoices>=MAX_SFX_VOICES)return;
@@ -4177,11 +4208,20 @@ document.addEventListener('fullscreenchange',()=>{for(const b of document.queryS
   const apply=v=>{VOL=v/25;lb.textContent=v;sl.value=v};
   try{const sv=localStorage.getItem('luminousflux.vol');if(sv!==null&&!isNaN(+sv))apply(Math.max(0,Math.min(100,+sv)))}catch(e){}
   sl.addEventListener('input',()=>{apply(+sl.value);try{localStorage.setItem('luminousflux.vol',sl.value)}catch(e){}});
-  sl.addEventListener('change',()=>{ac();sfx.land();sl.blur()});
+  sl.addEventListener('change',()=>{audioProbeFromGesture();sl.blur()});
   // ポーズ画面の音量（コントローラーでも触れるよう、右側の音量と同じ値を共有する）
   document.addEventListener('input',e=>{const m=e.target;if(!m.classList||!m.classList.contains('vol-mirror'))return;
     m.setAttribute('value',m.value);const b=m.parentElement&&m.parentElement.querySelector('b');if(b)b.textContent=m.value;
-    sl.value=m.value;sl.dispatchEvent(new Event('input'))});}
+    sl.value=m.value;sl.dispatchEvent(new Event('input'))});
+  // レスポンシブ画面で後から生成される音量バーにも対応。操作ごとに確認音は1回だけ。
+  const isVolumeControl=t=>!!(t&&t.matches&&t.matches('#vol,.vol-mirror'));
+  let volumePointerActive=false,volumePointerProbeDone=false;
+  document.addEventListener('pointerdown',e=>{if(!isVolumeControl(e.target))return;volumePointerActive=true;volumePointerProbeDone=audioProbeFromGesture()},{capture:true,passive:true});
+  document.addEventListener('input',e=>{if(!isVolumeControl(e.target))return;if(volumePointerActive&&volumePointerProbeDone)return;volumePointerProbeDone=audioProbeFromGesture()});
+  document.addEventListener('change',e=>{if(isVolumeControl(e.target)&&!volumePointerProbeDone)audioProbeFromGesture()});
+  document.addEventListener('pointerup',()=>{volumePointerActive=false;volumePointerProbeDone=false},{capture:true,passive:true});
+  document.addEventListener('pointercancel',()=>{volumePointerActive=false;volumePointerProbeDone=false},{capture:true,passive:true});
+  document.addEventListener('keydown',e=>{if(isVolumeControl(e.target)&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(e.key))audioProbeFromGesture()},{capture:true});}
 /* ---------- 157セグメントTTFを表示場所単位で適用 ---------- */
 const SEG_SEL='.vs-ctl b,.vs-stages .stg em,#stl:not(.stage-title),#stl .stl-id,#stl .stl-mode,.card b,.stat>span i,.stat>strong,.vol b,.lvrow b,table.sc:not(.bt):not(.rk) td:last-child,p.big,.stg em,.md b,h2.en,.pg';
 function textscalex(el){
