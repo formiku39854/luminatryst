@@ -186,6 +186,10 @@ body.vs-on .vs{display:flex}
 .stage-tip-head b{min-width:0;font-weight:800;font-size:13px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stage-tip canvas{display:block;border:1px solid #2ee6ff40;border-radius:3px}
 .stage-tip small{display:block;margin-top:6px;color:var(--dim);font-size:11px;line-height:1.5}</style>
+<style id="best-stock-hud-style">
+.best-stock-stat{--c:var(--cy)}
+.best-stock-stat>span i{color:var(--cy)!important;text-shadow:0 0 7px rgba(46,230,255,.34);transform:scaleX(var(--textscalex,1));transform-origin:left center;white-space:normal;line-height:.88;letter-spacing:0}
+</style>
 </head>
 <body class="booting">
 <style>/* Use the embedded, creator-owned 157-segment TTF for all right-side HUD labels and values. */
@@ -1157,7 +1161,9 @@ function startStage(i){clearGameplayInput();mode='stage';syncPauseButtonLabel();
 // 各モード共通：1プレイ分の状態を初期化し、開始前(ready)画面へ進める。
 function beginRun(){
   score=0;moveClr=0;chain=0;maxChain=0;popups=[];parts=[];banner=null;flash=blast=ignition=bombChain=null;bonusTransfers=[];swapFx=null;stageClearPending=false;exclFx=[];
-  resetColorSequence();queue=Array.from({length:4},()=>randPiece());hideOv();document.querySelector(".board").classList.remove("is-paused");piece=null;phase='ready';buildBg();drawNext();hud();}
+  resetColorSequence();queue=Array.from({length:4},()=>randPiece());hideOv();document.querySelector(".board").classList.remove("is-paused");piece=null;phase='ready';buildBg();drawNext();hud();
+  // モード切替でHUDの表示行・タイトルが変わった後、DOMの再配置が完了してから縮尺を確定する。
+  scheduleRelayout();}
 function startEndless(L){
   L=Math.min(capMetric(L,MAX_LEVEL),maxSelectableStartLevel());
   clearGameplayInput();mode='endless';syncPauseButtonLabel();lvStart=level=L;cleared=0;grid=newGrid();meta=newMeta();phantoms=[];swapHoles=null;armNitro=false;beginRun();}
@@ -1745,7 +1751,7 @@ function render(){
   const controlsVisible=['ready','count','preview','play','fall','flash','ignite','blast','swap','wait'].includes(phase);
   document.body.classList.toggle('controls-active',controlsVisible);
   const stageReady=phase==='ready',readyClass=document.body.classList.contains('stage-ready-screen');
-  if(stageReady!==readyClass){document.body.classList.toggle('stage-ready-screen',stageReady);requestAnimationFrame(()=>{if(typeof relayout==='function')relayout()})}
+  if(stageReady!==readyClass){document.body.classList.toggle('stage-ready-screen',stageReady);scheduleRelayout()}
   if(mode==='stage'&&phase!=='title'&&grid&&!vsActive)markSeen();
   const FW=W*CELL,FH=H*CELL;
   ctx.setTransform(renderScaleX,0,0,renderScaleY,0,0);
@@ -1957,25 +1963,42 @@ function drawNext(){
       group.forEach((color,row)=>{
         const tile=tiles[color];if(tile)nctx.drawImage(tile,x,top+row*cell,cell,cell);});}
     x+=cell+gap;}}
-function hud(){if(vsActive)return;if(mode==='attack')return hudAttack();const en=mode==='endless';
-  $('hHighScore').parentElement.style.display=en?'grid':'none';
-  const savedHighScore=Number(ED.best&&ED.best.score)||0;
-  const isNewHighScore=score>savedHighScore;
+function hud(){
+  if(vsActive)return;
+  // 1人用HUDは共通の描画処理で更新し、モードごとの差はここで決める。
+  const isContest=mode==='stage',isEndless=mode==='endless',isAttack=mode==='attack';
+  const showHighScore=isEndless||isAttack;
+  const savedHighScore=Number((isAttack?AT.best:ED.best)&& (isAttack?AT.best:ED.best).score)||0;
+  const isNewHighScore=showHighScore&&score>savedHighScore;
+  const highScoreStat=$('hHighScore').parentElement;
+  highScoreStat.style.display=showHighScore?'grid':'none';
   $('hHighScore').textContent=String(Math.max(savedHighScore,score));
-  $('hHighScore').parentElement.classList.toggle('is-new-record',isNewHighScore);
+  highScoreStat.classList.toggle('is-new-record',isNewHighScore);
+
   $('hScore').parentElement.style.display='none';
   $('hObs').parentElement.style.display='none';
-  $('hLeft').parentElement.style.display=en?'grid':'none';
-  $('hChain').textContent=maxChain;
-  $('l2').innerHTML='<i>WALL</i>';$('l3').innerHTML=en?'<i>BLOCK</i>':'<i>STOCK</i>';
+  $('hLeft').parentElement.style.display=isContest?'none':'grid';
   $('hLeft').textContent=String(cleared);
+  $('l2').innerHTML='<i>WALL</i>';
+  $('l3').innerHTML=isContest?'<i>STOCK</i>':'<i>BLOCK</i>';
+
+  // コンテストではMAX CHAINの欄をBEST STOCKとして使う。
+  const bestStat=$('hChain').parentElement;
+  bestStat.classList.toggle('best-stock-stat',isContest);
+  bestStat.classList.toggle('max-chain-stat',!isContest);
+  bestStat.querySelector('span').innerHTML=isContest?'<i>BEST<br>STOCK</i>':'<i>MAX<br>CHAIN</i>';
+  const stageRecord=isContest?(best[sid(stageIdx)]||{}):null;
+  const bestStock=Math.max(0,Number(stageRecord&&stageRecord.left)||0);
+  $('hChain').textContent=String(isContest?bestStock:maxChain);
+
   const stl=$('stl');
-  if(en){
+  if(isEndless){
     setHudModeTitle('ENDLESS','endless');
-    requestAnimationFrame(()=>fitStatValues());}else{
+  }else if(isAttack){
+    setHudModeTitle('SCORE ATTACK','attack');
+  }else{
     const titleKey=`${baseCleared()?'unlocked':'locked'}|${stageIdx}|${stageLabel(stageIdx)}|${stageNameText(stageIdx)}`;
-    // HUD更新のたびにタイトルDOMを作り直すと、157セグメント変換と横幅調整が
-    // 繰り返されて文字が揺れるため、ステージID・ステージ名が変わった時だけ再生成する。
+    // タイトルDOMはステージが変わったときだけ再生成する。
     if(!stl.classList.contains('stage-title')||stl.dataset.stageTitleKey!==titleKey){
       stl.classList.remove('mode-title');
       stl.classList.add('stage-title');
@@ -1983,7 +2006,11 @@ function hud(){if(vsActive)return;if(mode==='attack')return hudAttack();const en
       stl.querySelector('.stl-name').textContent=stageNameText(stageIdx);
       stl.dataset.stageTitleKey=titleKey;
       delete stl.dataset.modeTitleKey;
-      requestAnimationFrame(()=>{fitStatValues();fitStageTitle()});}}}
+      requestAnimationFrame(fitStageTitle);
+    }
+  }
+  requestAnimationFrame(fitStatValues);
+}
 function setHudModeTitle(label,key){
   const stl=$('stl');
   if(!stl.classList.contains('mode-title')||stl.dataset.modeTitleKey!==key){
@@ -1992,18 +2019,9 @@ function setHudModeTitle(label,key){
     stl.innerHTML=`<span class="stl-mode seg157-location">${label}</span>`;
     stl.dataset.modeTitleKey=key;
     delete stl.dataset.stageTitleKey;
-    requestAnimationFrame(fitStageTitle);}}
-function hudAttack(){
-  const highScoreStat=$('hHighScore').parentElement;
-  highScoreStat.style.display='grid';
-  const savedHighScore=Number(AT.best&&AT.best.score)||0;
-  const isNewHighScore=score>savedHighScore;
-  $('hHighScore').textContent=String(Math.max(savedHighScore,score));
-  highScoreStat.classList.toggle('is-new-record',isNewHighScore);
-  $('hScore').parentElement.style.display='none';$('hObs').parentElement.style.display='none';
-  $('hLeft').parentElement.style.display='grid';$('hLeft').textContent=String(cleared);
-  $('hChain').textContent=maxChain;$('l3').innerHTML='<i>BLOCK</i>';
-  setHudModeTitle('SCORE ATTACK','attack');requestAnimationFrame(fitStatValues)}
+    requestAnimationFrame(fitStageTitle);
+  }
+}
 /* ---------- overlay screens ---------- */
 function fitModeLabels(){
   const desktop=matchMedia('(min-width:701px)').matches;
@@ -4370,7 +4388,41 @@ function placeHardDropButton(){
   const touchLandscape=document.documentElement.dataset.layout==='land'&&document.documentElement.dataset.input==='touch';
   if(touchLandscape){if(drop.parentElement!==padL)padL.insertBefore(drop,padL.querySelector('[data-k="L"]'))}
   else if(drop.parentElement!==padR)padR.insertBefore(drop,padR.querySelector('[data-k="ROTR"]'));}
-function relayout(){fitLayout();placeHardDropButton();setup();vsTouchSync();vsOrient();requestAnimationFrame(()=>{fitStatValues();fitStageTitle();fitModeLabels()})}
+// レイアウト変更はDOM/CSSが反映された次の2フレーム後にまとめて実行する。
+// ready画面への切替と beginRun() の両方から呼ばれても、最後の1回だけにする。
+let relayoutFrameA=0,relayoutFrameB=0;
+function scheduleRelayout(){
+  if(relayoutFrameA)cancelAnimationFrame(relayoutFrameA);
+  if(relayoutFrameB)cancelAnimationFrame(relayoutFrameB);
+  relayoutFrameA=requestAnimationFrame(()=>{
+    relayoutFrameA=0;
+    relayoutFrameB=requestAnimationFrame(()=>{
+      relayoutFrameB=0;
+      relayout();
+    });
+  });
+}
+function relayout(){
+  // fitLayout() が --u を更新した後、setup() はNEXTキャンバスの高さを更新する。
+  // その高さも含めて再計測し、縮尺が安定するまで最大4回だけ反復する。
+  let previousSignature='';
+  for(let pass=0;pass<4;pass++){
+    fitLayout();
+    fitStatValues();
+    fitStageTitle();
+    placeHardDropButton();
+    setup();
+    const signature=[
+      document.documentElement.dataset.layout||'',
+      uiU.toFixed(4),
+      nx.style.height||''
+    ].join('|');
+    if(signature===previousSignature)break;
+    previousSignature=signature;
+  }
+  vsTouchSync();vsOrient();
+  requestAnimationFrame(()=>{fitStatValues();fitStageTitle();fitModeLabels()});
+}
 fitLayout();placeHardDropButton();setup();let rsT=0;const onRs=()=>{clearTimeout(rsT);rsT=setTimeout(relayout,80)};addEventListener('resize',onRs);addEventListener('orientationchange',()=>{setTimeout(relayout,250)});if(window.visualViewport)visualViewport.addEventListener('resize',onRs);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(relayout);
 rootScreen();
 document.body.classList.remove('booting');// メニューが出たので、隠していたゲーム画面を戻す
