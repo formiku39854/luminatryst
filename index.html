@@ -186,6 +186,205 @@ body.vs-on .vs{display:flex}
 .stage-tip-head b{min-width:0;font-weight:800;font-size:13px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stage-tip canvas{display:block;border:1px solid #2ee6ff40;border-radius:3px}
 .stage-tip small{display:block;margin-top:6px;color:var(--dim);font-size:11px;line-height:1.5}</style>
+<style id="single-player-stat-templates-v1">
+/*
+  Single-player HUD templates.
+  PC and responsive layouts keep separate, explicit row metrics so later UI
+  changes cannot make the stat labels or the field height drift.
+*/
+html .stats-card[data-stat-template="pc"],
+html .stats-card[data-stat-template="responsive"]{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-auto-flow:row!important;
+  align-items:stretch!important;
+  align-content:stretch!important;
+  justify-content:stretch!important;
+  box-sizing:border-box!important;
+  width:100%;
+  margin:0!important;
+  padding:0!important;
+  gap:0!important;
+  overflow:hidden;
+  box-shadow:inset 0 0 0 1px #2ee6ff33;
+}
+
+/* PC: one 40-unit row in Contest, three equal rows in Endless / Score Attack. */
+html .stats-card[data-stat-template="pc"][data-stat-mode="contest"]{
+  grid-template-rows:calc(40 * var(--p))!important;
+  grid-auto-rows:calc(40 * var(--p))!important;
+}
+html .stats-card[data-stat-template="pc"][data-stat-mode="endless"],
+html .stats-card[data-stat-template="pc"][data-stat-mode="attack"]{
+  grid-template-rows:repeat(3,calc(40 * var(--p)))!important;
+  grid-auto-rows:calc(40 * var(--p))!important;
+}
+html .stats-card[data-stat-template="pc"][data-stat-mode="endless-cpu"]{
+  grid-template-rows:repeat(2,calc(40 * var(--p)))!important;
+  grid-auto-rows:calc(40 * var(--p))!important;
+}
+
+/* Responsive: keep the existing single-row height exactly (40u, minimum 26px). */
+html .stats-card[data-stat-template="responsive"][data-stat-mode="contest"]{
+  grid-template-rows:max(calc(40 * var(--p)),26px)!important;
+  grid-auto-rows:max(calc(40 * var(--p)),26px)!important;
+}
+html .stats-card[data-stat-template="responsive"][data-stat-mode="endless"],
+html .stats-card[data-stat-template="responsive"][data-stat-mode="attack"]{
+  grid-template-rows:repeat(3,max(calc(40 * var(--p)),26px))!important;
+  grid-auto-rows:max(calc(40 * var(--p)),26px)!important;
+}
+html .stats-card[data-stat-template="responsive"][data-stat-mode="endless-cpu"]{
+  grid-template-rows:repeat(2,max(calc(40 * var(--p)),26px))!important;
+  grid-auto-rows:max(calc(40 * var(--p)),26px)!important;
+}
+
+/* Only the values belonging to the current solo mode occupy grid rows. */
+html .stats-card[data-stat-mode="contest"]>.stat{display:none!important;}
+html .stats-card[data-stat-mode="contest"]>.max-chain-stat{display:grid!important;}
+html .stats-card[data-stat-mode="endless"]>.stat,
+html .stats-card[data-stat-mode="attack"]>.stat{display:none!important;}
+html .stats-card[data-stat-mode="endless"]>.block-stat,
+html .stats-card[data-stat-mode="endless"]>.max-chain-stat,
+html .stats-card[data-stat-mode="attack"]>.block-stat,
+html .stats-card[data-stat-mode="attack"]>.max-chain-stat,
+html .stats-card[data-stat-mode="endless-cpu"]>.block-stat,
+html .stats-card[data-stat-mode="endless-cpu"]>.max-chain-stat,
+html .stats-card[data-stat-mode="endless"]>.high-score-stat,
+html .stats-card[data-stat-mode="attack"]>.high-score-stat{display:grid!important;}
+
+/* Shared row geometry: equal label sizing regardless of word length or line count. */
+html .stats-card[data-stat-template]>.stat{
+  display:grid;
+  grid-template-columns:minmax(0,24%) minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr);
+  align-items:center;
+  align-content:center;
+  column-gap:calc(3 * var(--p));
+  width:100%;
+  height:100%!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0 calc(4 * var(--p))!important;
+  box-sizing:border-box;
+  border:0;
+  border-bottom:1px solid #ffffff18;
+}
+html .stats-card[data-stat-template]>.stat>span{
+  display:flex;
+  align-items:center;
+  align-self:stretch;
+  justify-content:flex-start;
+  width:100%;
+  height:100%;
+  min-width:0;
+  max-width:100%;
+  margin:0;
+  overflow:hidden;
+}
+html .stats-card[data-stat-template]>.stat>span i{
+  display:block;
+  width:100%;
+  max-width:100%;
+  margin:0;
+  font-family:"Seg157Extra2Black",monospace!important;
+  font-style:normal;
+  font-weight:700;
+  font-synthesis:none;
+  letter-spacing:0!important;
+  line-height:.88!important;
+  text-align:left;
+  white-space:pre-line;
+  color:var(--c)!important;
+  text-shadow:0 0 7px var(--c);
+  transform:scaleX(var(--textscalex,1));
+  transform-origin:left center;
+}
+html .stats-card[data-stat-template]>.stat>span i.seg157-location{
+  transform:translateX(-.2em) scaleX(var(--textscalex,1));
+  transform-origin:left center;
+}
+html .stats-card[data-stat-template]>.stat>strong{
+  /* The value box fills the row; its single text line is centered inside it. */
+  display:grid;
+  align-self:stretch;
+  align-items:center;
+  justify-items:stretch;
+  width:100%;
+  height:100%;
+  min-width:0;
+  margin:0;
+  box-sizing:border-box;
+  color:#fff;
+  font-family:"Seg157Extra2Black",monospace!important;
+  font-size:inherit;
+  font-weight:700;
+  font-synthesis:none;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:0;
+  line-height:1;
+  text-align:right;
+  white-space:nowrap;
+  text-shadow:0 0 7px var(--c);
+  --stat-min-scale:.55;
+  /* Half-pixel optical correction compensates for the row divider below the value box. */
+  transform:translateY(.5px) scaleX(var(--textscalex,1));
+  transform-origin:right center;
+}
+
+/* PC template typography. BLOCK / MAX CHAIN / HIGH SCORE share one label size. */
+html .stats-card[data-stat-template="pc"][data-stat-mode]>.stat>span i{
+  font-size:max(10px,14 * var(--p))!important;
+}
+html .stats-card[data-stat-template="pc"][data-stat-mode]>.stat>strong{
+  font-size:max(15px,30 * var(--p))!important;
+}
+
+/* Responsive template typography. Row height remains independent of font scaling. */
+html .stats-card[data-stat-template="responsive"][data-stat-mode]>.stat>span i{
+  font-size:max(10px,10 * var(--p))!important;
+}
+html .stats-card[data-stat-template="responsive"][data-stat-mode]>.stat>strong{
+  font-size:max(14px,22 * var(--p))!important;
+}
+
+/* Preserve the established red/cyan/green label colors. */
+html .stats-card[data-stat-template]>.max-chain-stat>span i{color:var(--pk)!important;}
+html .stats-card[data-stat-template]>.block-stat>span i{color:var(--cy)!important;}
+html .stats-card[data-stat-template]>.high-score-stat>span i{
+  color:#8ce8a5!important;
+  text-shadow:0 0 7px rgba(140,232,165,.34);
+}
+html .stats-card[data-stat-mode="contest"]>.max-chain-stat,
+html .stats-card[data-stat-mode="endless"]>.high-score-stat,
+html .stats-card[data-stat-mode="attack"]>.high-score-stat,
+html .stats-card[data-stat-mode="endless-cpu"]>.max-chain-stat{border-bottom:0!important;}
+</style>
+<style id="responsive-stat-template-tuning-v2">
+/* Portrait responsive HUD: slightly shorter rows; two-line labels get a little more leading. */
+html[data-layout="port"] .stats-card[data-stat-template="responsive"][data-stat-mode="contest"] {
+  grid-template-rows: max(calc(36 * var(--p)), 24px) !important;
+  grid-auto-rows: max(calc(36 * var(--p)), 24px) !important;
+}
+html[data-layout="port"] .stats-card[data-stat-template="responsive"][data-stat-mode="endless"],
+html[data-layout="port"] .stats-card[data-stat-template="responsive"][data-stat-mode="attack"] {
+  grid-template-rows: repeat(3, max(calc(36 * var(--p)), 24px)) !important;
+  grid-auto-rows: max(calc(36 * var(--p)), 24px) !important;
+}
+html[data-layout="port"] .stats-card[data-stat-template="responsive"][data-stat-mode="endless-cpu"] {
+  grid-template-rows: repeat(2, max(calc(36 * var(--p)), 24px)) !important;
+  grid-auto-rows: max(calc(36 * var(--p)), 24px) !important;
+}
+html[data-layout="port"] .stats-card[data-stat-template="responsive"] > .stat > span i {
+  line-height: 1.05 !important;
+}
+
+/* Landscape responsive HUD: make the label column wide enough for BLOCK / CHAIN / SCORE.
+   Even at the smallest touch-landscape scale, this leaves enough room for an 8-digit value. */
+html[data-layout="land"] .stats-card[data-stat-template="responsive"] > .stat {
+  grid-template-columns: minmax(0, 34%) minmax(0, 1fr) !important;
+}
+</style>
 </head>
 <body class="booting">
 <style>/* Use the embedded, creator-owned 157-segment TTF for all right-side HUD labels and values. */
@@ -521,21 +720,6 @@ body.story-active .wrap .btns>.vol>input[type=range]{display:none!important;visi
 .story-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}</style>
 <style>/* 起動の準備が終わるまでゲーム画面を見せない（大きさの計測に影響しないよう、透明にするだけ） */
 body.booting .wrap{opacity:0!important;pointer-events:none!important}</style>
-<style id="stat-panel">
-html body .wrap .card.stats-card{width:100%!important;justify-self:stretch!important;height:auto!important;min-height:0!important;align-self:start!important;grid-auto-rows:auto!important;align-content:start!important;padding:0!important}
-.sp{width:100%;min-width:0;--row:calc(56 * var(--p));--name:max(10px,16 * var(--p));--num:calc(36 * var(--p))}
-.sp[data-tpl=resp]{--row:max(48px,54 * var(--p));--name:max(9px,11 * var(--p));--num:max(18px,28 * var(--p))}
-.sp-row{display:grid;height:var(--row);box-sizing:border-box;padding:0 max(3px,6 * var(--p));overflow:hidden;border-bottom:1px solid #ffffff1f}
-.sp-row:last-child{border-bottom:0}
-.sp[data-tpl=pc] .sp-row{grid-template-columns:34% minmax(0,1fr);column-gap:calc(6 * var(--p))}
-.sp[data-tpl=resp] .sp-row{grid-template-rows:auto minmax(0,1fr);padding-top:2px}
-.sp-name,.sp-num{display:flex;align-items:center;min-width:0;white-space:pre;font-family:"Seg157Extra2Black",monospace;font-weight:700;font-synthesis:none;letter-spacing:0}
-.sp-name{font-size:var(--name);line-height:.9;color:var(--c);text-shadow:0 0 6px var(--c)}
-.sp-num{justify-content:flex-end;font-size:var(--num);line-height:1;color:#fff;text-shadow:0 0 8px var(--c);font-variant-numeric:tabular-nums}
-.sp-name span{flex:none;transform-origin:left center}
-.sp-num span{flex:none;transform-origin:right center}
-.sp-row.record .sp-num{color:#ffd84a}
-</style>
 <div class="wrap">
   <div class="cab">
     <div class="board"><canvas id="cv" aria-label="ゲームフィールド" data-en-aria="Game field"></canvas></div>
@@ -545,11 +729,13 @@ html body .wrap .card.stats-card{width:100%!important;justify-self:stretch!impor
         <div class="card next-card">
           <div class="next-preview"><b>NEXT</b><canvas id="nx"></canvas></div>
         </div>
-        <div class="card stats-card"><div class="sp" id="sp"></div></div>
-<!-- PC版テンプレート：項目名が左、数字が右 -->
-<template id="sp-tpl-pc"><div class="sp-row"><div class="sp-name"><span></span></div><div class="sp-num"><span></span></div></div></template>
-<!-- レスポンシブ版テンプレート：項目名が上、数字が下 -->
-<template id="sp-tpl-resp"><div class="sp-row"><div class="sp-name"><span></span></div><div class="sp-num"><span></span></div></div></template>
+        <div class="card stats-card" data-stat-mode="contest">
+          <div class="stat" style="--c:var(--yl)"><span><i>SCORE</i></span><strong id="hScore">0</strong></div>
+          <div class="stat" style="--c:var(--gr)"><span id="l2"><i>WALL</i></span><strong id="hObs">0</strong></div>
+          <div class="stat block-stat" style="--c:var(--cy)"><span id="l3"><i>STOCK</i></span><strong id="hLeft">200</strong></div>
+          <div class="stat max-chain-stat" style="--c:var(--pk)"><span id="lChain"><i>MAX<br>CHAIN</i></span><strong id="hChain">0</strong></div>
+          <div class="stat high-score-stat" style="--c:#ffffff;display:none"><span><i>HIGH<br>SCORE</i></span><strong id="hHighScore">0</strong></div>
+        </div>
       </div>
       <div class="side-tools">
         <div class="btns">
@@ -1972,11 +2158,22 @@ function drawNext(){
       group.forEach((color,row)=>{
         const tile=tiles[color];if(tile)nctx.drawImage(tile,x,top+row*cell,cell,cell);});}
     x+=cell+gap;}}
-function hud(){if(vsActive)return;spRender();if(mode==='attack')return hudAttack();const en=mode==='endless';
+function hud(){if(vsActive)return;if(mode==='attack')return hudAttack();const en=mode==='endless';
+  $('hHighScore').parentElement.style.display=en?'grid':'none';
+  const savedHighScore=Number(ED.best&&ED.best.score)||0;
+  const isNewHighScore=score>savedHighScore;
+  $('hHighScore').textContent=String(Math.max(savedHighScore,score));
+  $('hHighScore').parentElement.classList.toggle('is-new-record',isNewHighScore);
+  $('hScore').parentElement.style.display='none';
+  $('hObs').parentElement.style.display='none';
+  $('hLeft').parentElement.style.display=en?'grid':'none';
+  const isContest=mode==='stage';syncSinglePlayerStatHud(isContest?'contest':'endless');
+  $('hChain').textContent=isContest?String(best[sid(stageIdx)]?.left??0):maxChain;
+  $('l2').innerHTML='<i>WALL</i>';
+  $('hLeft').textContent=String(cleared);
   const stl=$('stl');
   if(en){
-    setHudModeTitle('ENDLESS','endless');
-    requestAnimationFrame(()=>fitStatValues());}else{
+    setHudModeTitle('ENDLESS','endless');}else{
     const titleKey=`${baseCleared()?'unlocked':'locked'}|${stageIdx}|${stageLabel(stageIdx)}|${stageNameText(stageIdx)}`;
     // HUD更新のたびにタイトルDOMを作り直すと、157セグメント変換と横幅調整が
     // 繰り返されて文字が揺れるため、ステージID・ステージ名が変わった時だけ再生成する。
@@ -1987,7 +2184,7 @@ function hud(){if(vsActive)return;spRender();if(mode==='attack')return hudAttack
       stl.querySelector('.stl-name').textContent=stageNameText(stageIdx);
       stl.dataset.stageTitleKey=titleKey;
       delete stl.dataset.modeTitleKey;
-      requestAnimationFrame(()=>{fitStatValues();fitStageTitle()});}}}
+      requestAnimationFrame(fitStageTitle);}}}
 function setHudModeTitle(label,key){
   const stl=$('stl');
   if(!stl.classList.contains('mode-title')||stl.dataset.modeTitleKey!==key){
@@ -1998,39 +2195,17 @@ function setHudModeTitle(label,key){
     delete stl.dataset.stageTitleKey;
     requestAnimationFrame(fitStageTitle);}}
 function hudAttack(){
-  setHudModeTitle('SCORE ATTACK','attack');requestAnimationFrame(fitStatValues)}
-/* ---------- 右側の成績表示（PC版／レスポンシブ版テンプレート） ---------- */
-const SP_ITEMS={block:['BLOCK','#2ee6ff'],chain:['MAX\nCHAIN','#ff4d5e'],high:['HIGH\nSCORE','#6dff8f'],stock:['BEST\nSTOCK','#ff4d5e']};
-function spTpl(){const d=document.documentElement.dataset;return d.layout==='land'&&d.input==='mouse'?'pc':'resp'}
-function spRender(){
-  const box=document.getElementById('sp'),tpl=spTpl(),contest=mode!=='endless'&&mode!=='attack';
-  const keys=contest?['stock']:['block','chain','high'],key=tpl+keys.join();
-  const rebuilt=box.dataset.key!==key;
-  if(rebuilt){box.dataset.key=key;box.dataset.tpl=tpl;box.textContent='';
-    for(const k of keys){const row=document.getElementById('sp-tpl-'+tpl).content.firstElementChild.cloneNode(true);
-      row.dataset.k=k;row.style.setProperty('--c',SP_ITEMS[k][1]);row.querySelector('.sp-name span').textContent=SP_ITEMS[k][0];box.appendChild(row)}}
-  const rec=Number((mode==='attack'?AT:ED).best?.score)||0;
-  const val={block:()=>cleared,chain:()=>maxChain,high:()=>Math.max(rec,score),stock:()=>best[sid(stageIdx)]?.left??0};
-  for(const row of box.children){const el=row.querySelector('.sp-num span'),v=String(Math.min(99999999,val[row.dataset.k]()));
-    if(el.textContent!==v)el.textContent=v;
-    row.classList.toggle('record',row.dataset.k==='high'&&score>rec)}
-  if(rebuilt)spFit();
-}
-/* 数字は常に8桁（99999999）を基準に大きさを決めるので、値が増えても伸び縮みしない */
-function spFit(){
-  for(const row of document.querySelectorAll('#sp .sp-row')){
-    const name=row.querySelector('.sp-name'),num=row.querySelector('.sp-num'),n=name.firstChild,v=num.firstChild;
-    if(!num.clientWidth)continue;
-    n.style.transform='none';n.style.transform=`scaleX(${Math.min(1,(name.clientWidth-1)/n.offsetWidth)})`;
-    const now=v.textContent;v.style.transform='none';num.style.fontSize='';v.textContent='99999999';
-    let s=(num.clientWidth-2)/v.offsetWidth;
-    if(s<.7){num.style.fontSize=parseFloat(getComputedStyle(num).fontSize)*s/.7+'px';s=(num.clientWidth-2)/v.offsetWidth}
-    v.textContent=now;v.style.transform=`scaleX(${Math.min(1,s)})`;
-  }
-}
-new ResizeObserver(()=>requestAnimationFrame(spFit)).observe(document.getElementById('sp'));
-new MutationObserver(()=>{spRender();requestAnimationFrame(spFit)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-layout','data-input','style']});
-document.fonts.ready.then(spFit);document.fonts.addEventListener('loadingdone',spFit);
+  const highScoreStat=$('hHighScore').parentElement;
+  highScoreStat.style.display='grid';
+  const savedHighScore=Number(AT.best&&AT.best.score)||0;
+  const isNewHighScore=score>savedHighScore;
+  $('hHighScore').textContent=String(Math.max(savedHighScore,score));
+  highScoreStat.classList.toggle('is-new-record',isNewHighScore);
+  $('hScore').parentElement.style.display='none';$('hObs').parentElement.style.display='none';
+  $('hLeft').parentElement.style.display='grid';$('hLeft').textContent=String(cleared);
+  syncSinglePlayerStatHud('attack');
+  $('hChain').textContent=maxChain;
+  setHudModeTitle('SCORE ATTACK','attack');}
 /* ---------- overlay screens ---------- */
 function fitModeLabels(){
   const desktop=matchMedia('(min-width:701px)').matches;
@@ -4253,6 +4428,23 @@ document.addEventListener('fullscreenchange',()=>{for(const b of document.queryS
   document.addEventListener('keydown',e=>{if(isVolumeControl(e.target)&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(e.key))audioProbeFromGesture()},{capture:true});}
 /* ---------- 157セグメントTTFを表示場所単位で適用 ---------- */
 const SEG_SEL='.vs-ctl b,.vs-stages .stg em,#stl:not(.stage-title),#stl .stl-id,#stl .stl-mode,.card b,.stat>span i,.stat>strong,.vol b,.lvrow b,table.sc:not(.bt):not(.rk) td:last-child,p.big,.stg em,.md b,h2.en,.pg';
+function syncSinglePlayerStatHud(statMode){
+  const card=document.querySelector('.stats-card');
+  if(!card)return;
+  let changed=false;
+  if(card.dataset.statMode!==statMode){card.dataset.statMode=statMode;changed=true;}
+  const setLabel=(id,text)=>{
+    const span=$(id);if(!span)return false;
+    let label=span.querySelector('i');
+    if(!label){label=document.createElement('i');span.appendChild(label);}
+    if(label.textContent===text)return false;
+    label.textContent=text;
+    return true;
+  };
+  changed=setLabel('lChain',statMode==='contest'?'BEST\nSTOCK':'MAX\nCHAIN')||changed;
+  changed=setLabel('l3',statMode==='contest'?'STOCK':'BLOCK')||changed;
+  if(changed)requestAnimationFrame(()=>fitStatValues());
+}
 function textscalex(el){
   if(!el)return;
   const isTitleLine=el.matches('.stl-name,.stl-mode');
@@ -4260,18 +4452,28 @@ function textscalex(el){
     const parent=el.parentElement;
     if(!parent)return;
     const pcs=getComputedStyle(parent);
-    // タイトル枠の左右paddingを除いた実効幅で、行全体を左端基準に縮小する。
     const available=Math.max(0,parent.clientWidth-(parseFloat(pcs.paddingLeft)||0)-(parseFloat(pcs.paddingRight)||0));
     el.style.setProperty('--textscalex','1');
     const naturalWidth=el.getBoundingClientRect().width;
     const scale=available>0&&naturalWidth>available?Math.max(.01,(available-.5)/naturalWidth):1;
     el.style.setProperty('--textscalex',scale.toFixed(4));
-    return;}
-  const available=el.clientWidth,content=el.scrollWidth;
+    return;
+  }
+  const available=el.clientWidth;
+  if(available<=0)return;
+  let content=el.scrollWidth;
+  /* Fit stat values for the full supported range, not the transient current value. */
+  if(el.matches('.stat > strong')){
+    const current=el.textContent;
+    el.textContent='99999999';
+    content=el.scrollWidth;
+    el.textContent=current;
+  }
   const cssMinScale=parseFloat(getComputedStyle(el).getPropertyValue('--stat-min-scale'));
-  const minScale=el.matches('.stat > strong')?(Number.isFinite(cssMinScale)?cssMinScale:.42):.62;
-  const scale=available>0&&content>available?Math.max(minScale,available/content):1;
-  el.style.setProperty('--textscalex',scale.toFixed(3));}
+  const minScale=el.matches('.stat > strong')?(Number.isFinite(cssMinScale)?cssMinScale:.55):.62;
+  const scale=content>available?Math.max(minScale,available/content):1;
+  el.style.setProperty('--textscalex',scale.toFixed(3));
+}
 function fitStatValues(){document.querySelectorAll('.stat > strong,.stat > span i,.vol b').forEach(textscalex)}
 function fitStageTitle(){document.querySelectorAll('#stl .stl-name,#stl .stl-mode').forEach(textscalex)}
 function applySeg157Locations(root=document){
@@ -4373,6 +4575,8 @@ function fitLayout(){
   let best=null;
   for(const name of ['port','land']){const d=LAY[name][inp],u=Math.min(aw/d.w,ah/d.h),score=FHD[name]*u;if(!best||score>best.score)best={name,d,u,score}}
   de.dataset.layout=best.name;de.dataset.input=inp;
+  const statCard=wrap.querySelector('.stats-card'),savedStatMode=statCard?(statCard.dataset.statMode||'contest'):null;
+  if(statCard){statCard.dataset.statTemplate=(inp==='touch'||best.name==='port')?'responsive':'pc';statCard.dataset.statMode='endless';}
   let u=Math.max(.3,Math.min(best.u,3));
   const parts='.lf,#stl,.board,.next-card,.stats-card,.btns,.keys-card,.pad,.touch-controls';
   const apply=v=>{de.style.setProperty('--u',v.toFixed(4));de.dataset.size=v<.62?'xs':v<.9?'sm':'md'};
@@ -4390,7 +4594,7 @@ function fitLayout(){
   {const m=measure();de.style.setProperty('--vx',Math.max(0,(ah-24*u-m.h)/2).toFixed(1)+'px')}
   // Menus get a modest zoom on large monitors so text does not look tiny.
   de.style.setProperty('--pz',String(Math.max(1,Math.min(1.5,u*.8)).toFixed(3)));
-  uiU=u;}
+  uiU=u;if(statCard)statCard.dataset.statMode=savedStatMode;}
 let uiU=1;
 function placeHardDropButton(){
   const drop=document.querySelector('[data-k="DROP"]'),padL=document.querySelector('#padL'),padR=document.querySelector('#padR');
@@ -4961,5 +5165,8 @@ html:is([data-layout="port"], [data-input="touch"]) .side-tools .btns > :is(#bFs
   display:none !important;
 }
 </style>
+
+
+
 </body>
 </html>
