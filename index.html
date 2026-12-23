@@ -4914,29 +4914,29 @@ html[data-input="mouse"] body:not(.vs-on) .side-tools .btns > #bSnd {grid-column
 html[data-input="mouse"] body:not(.vs-on) .side-tools .btns > .btn-placeholder {display:block;grid-column:2;grid-row:3;min-height:0;}
 html[data-input="mouse"] body:not(.vs-on) .side-tools .btns > .vol {grid-column:1 / -1;grid-row:4;}
 </style>
-\n<style id="luminatryst-stage-ready-responsive-button-grid">
-/* Responsive 1-player stage title screen: the three buttons occupy exactly two rows.
-   Keep the existing volume control untouched below the buttons. */
-html:is([data-layout="port"], [data-input="touch"]) body.stage-ready-screen:not(.vs-on) .side-tools .btns {
+<style id="luminatryst-responsive-single-player-button-grid">
+/* Keep the responsive single-player controls in the same two-row layout before and during play.
+   The volume control remains in its existing position and is not changed here. */
+html:is([data-layout="port"], [data-input="touch"]) .side-tools .btns {
   display:grid !important;
   grid-template-columns:repeat(2,minmax(0,1fr)) !important;
   grid-auto-flow:row !important;
 }
-html:is([data-layout="port"], [data-input="touch"]) body.stage-ready-screen:not(.vs-on) .side-tools .btns > #bPause {
+html:is([data-layout="port"], [data-input="touch"]) .side-tools .btns > #bPause {
   grid-column:1 / -1 !important;
   grid-row:1 !important;
   white-space:nowrap;
   min-width:0;
 }
-html:is([data-layout="port"], [data-input="touch"]) body.stage-ready-screen:not(.vs-on) .side-tools .btns > [data-act="help"] {
+html:is([data-layout="port"], [data-input="touch"]) .side-tools .btns > [data-act="help"] {
   grid-column:1 !important;
   grid-row:2 !important;
 }
-html:is([data-layout="port"], [data-input="touch"]) body.stage-ready-screen:not(.vs-on) .side-tools .btns > #bSnd {
+html:is([data-layout="port"], [data-input="touch"]) .side-tools .btns > #bSnd {
   grid-column:2 !important;
   grid-row:2 !important;
 }
-html:is([data-layout="port"], [data-input="touch"]) body.stage-ready-screen:not(.vs-on) .side-tools .btns > :is(#bFs, .btn-placeholder) {
+html:is([data-layout="port"], [data-input="touch"]) .side-tools .btns > :is(#bFs, .btn-placeholder) {
   display:none !important;
 }
 </style>
