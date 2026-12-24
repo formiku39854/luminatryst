@@ -2215,7 +2215,7 @@ function hud(){if(vsActive)return;if(mode==='attack')return hudAttack();const en
   $('hObs').parentElement.style.display='none';
   $('hLeft').parentElement.style.display=en?'grid':'none';
   const isContest=mode==='stage';syncSinglePlayerStatHud(isContest?'contest':'endless');
-  $('hChain').textContent=isContest?String(best[sid(stageIdx)]?.left??0):maxChain;
+  const bestStock=best[sid(stageIdx)]?.left;$('hChain').textContent=isContest?(bestStock==null?'－－－':String(bestStock)):maxChain;
   $('l2').innerHTML='<i>WALL</i>';
   // 段を増やすかどうかは、クリアした瞬間には変えない（次にステージを開いたときから）
   {const card=document.querySelector('.stats-card'),sum=isContest?ST.sum():null;
