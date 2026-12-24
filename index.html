@@ -146,7 +146,7 @@ body.vs-on .vs{display:flex}
 .vs-cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px 14px}
 .vs-cgrid .vs-row{margin:0}
 .vs-cgrid .vs-wide{grid-column:1/-1}
-/* レートとマージンタイムの値は157seg。2つの−10/−1/+1/+10ボタンは同じ大きさ */
+/* レートとマージンタイムの値は157seg。2つの－10/－1/+1/+10ボタンは同じ大きさ */
 .vs-cgrid .vs-ctl b{font-family:"Seg157Extra2Black",monospace!important;font-weight:700!important;font-synthesis:none;letter-spacing:0;min-width:3em}
 .panel .vs-cgrid .vs-ctl .btn[data-act=vsrate],.panel .vs-cgrid .vs-ctl .btn[data-act=vsmgstep]{flex:0 0 56px;width:56px;min-width:56px;padding:7px 0}
 .panel .vs-cgrid .vs-ctl .btn[data-act=vsmgoff]{flex:0 0 auto}
@@ -301,7 +301,7 @@ html .stats-card[data-stat-template]>.stat>span i{
   transform-origin:left center;
 }
 html .stats-card[data-stat-template]>.stat>span i.seg157-location{
-  transform:translateX(-.2em) scaleX(var(--textscalex,1));
+  transform:translate(-.2em,calc(.3px - .0556em)) scaleX(var(--textscalex,1));
   transform-origin:left center;
 }
 html .stats-card[data-stat-template]>.stat>strong{
@@ -327,8 +327,12 @@ html .stats-card[data-stat-template]>.stat>strong{
   white-space:nowrap;
   text-shadow:0 0 7px var(--c);
   --stat-min-scale:.55;
-  /* Half-pixel optical correction compensates for the row divider below the value box. */
-  transform:translateY(.5px) scaleX(var(--textscalex,1));
+  /* 157セグメントの数字は、文字の枠の中心より 0.0556em 下に描かれているので、その分だけ持ち上げて縦のまんなかに合わせる。
+     8桁は scaleX で縮める。枠を先に 1/textscalex 倍に広げておき、縮めたあとちょうど行に収まるようにする（右端が基準）。 */
+  justify-self:end!important;
+  width:calc(100% / var(--textscalex,1))!important;
+  max-width:none!important;
+  transform:translateY(calc(.45px - .0556em)) scaleX(var(--textscalex,1))!important;
   transform-origin:right center;
 }
 
@@ -337,7 +341,7 @@ html .stats-card[data-stat-template="pc"][data-stat-mode]>.stat>span i{
   font-size:max(10px,14 * var(--p))!important;
 }
 html .stats-card[data-stat-template="pc"][data-stat-mode]>.stat>strong{
-  font-size:max(15px,30 * var(--p))!important;
+  font-size:max(20px,40 * var(--p))!important;
 }
 
 /* Responsive template typography. Row height remains independent of font scaling. */
@@ -345,7 +349,7 @@ html .stats-card[data-stat-template="responsive"][data-stat-mode]>.stat>span i{
   font-size:max(10px,10 * var(--p))!important;
 }
 html .stats-card[data-stat-template="responsive"][data-stat-mode]>.stat>strong{
-  font-size:max(14px,22 * var(--p))!important;
+  font-size:max(20px,30 * var(--p))!important;
 }
 
 /* Preserve the established red/cyan/green label colors. */
@@ -385,6 +389,25 @@ html[data-layout="land"] .stats-card[data-stat-template="responsive"] > .stat {
   grid-template-columns: minmax(0, 34%) minmax(0, 1fr) !important;
 }
 </style>
+<style id="narrow-en-tools">/* 幅の狭いスマホの英語版：「Sound OFF」が枠に収まるよう、字の短い Help の側を少し狭くする */
+@media (max-width:359px){html[lang="en"][data-layout="port"][data-input="touch"] .side-tools .btns{grid-template-columns:minmax(0,3fr) minmax(0,4fr)!important}}</style>
+<style id="stage-name-fit">/* ステージ名：1行に入らないとき、少しなら横に縮める（fit1）。長ければ小さい字で2行（fit2）。行の高さは変えない */
+.stages .stg strong{min-width:0}
+.stages .stg.fit1 strong{white-space:nowrap;transform:scaleX(var(--fit,1));transform-origin:left center}
+.stages .stg.fit2 strong{font-size:12.5px;line-height:1.1;text-wrap:balance}
+</style>
+<style id="sum-rows">/* data/ のプログラムが返す数字の表示欄（盤面の右の段と、選択画面の枠）。何を出すか・いつ出すかは data/ 側で決める */
+html .stats-card[data-stat-mode]>.sum-stat{display:none!important}
+html .stats-card.has-sum[data-stat-mode="contest"]>.sum-stat{display:grid!important;border-bottom:0!important}
+html .stats-card.has-sum[data-stat-mode="contest"]>.max-chain-stat{border-bottom:1px solid #ffffff18!important}
+html .stats-card.has-sum[data-stat-template="pc"][data-stat-mode="contest"]{grid-template-rows:repeat(2,calc(40 * var(--p)))!important}
+html .stats-card.has-sum[data-stat-template="responsive"][data-stat-mode="contest"]{grid-template-rows:repeat(2,max(calc(40 * var(--p)),26px))!important}
+html[data-layout="port"] .stats-card.has-sum[data-stat-template="responsive"][data-stat-mode="contest"]{grid-template-rows:repeat(2,max(calc(36 * var(--p)),24px))!important}
+html .stats-card[data-stat-template]>.sum-stat>span i{color:#8ce8a5!important;text-shadow:0 0 7px rgba(140,232,165,.34)}
+.sum-box{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;padding:8px 14px;border:1px solid #8ce8a555;border-radius:5px;background:#08110f;white-space:nowrap}
+.sum-box span{color:#8ce8a5;font:400 clamp(14px,1.9vmin,20px)/1.2 "Seg157Extra2Black",monospace;text-shadow:0 0 7px rgba(140,232,165,.34)}
+.sum-box b{color:#fff;font:400 clamp(26px,3.6vmin,40px)/1 "Seg157Extra2Black",monospace;text-shadow:0 0 7px rgba(255,255,255,.5)}
+@media (max-width:359px){.sum-box{padding:8px 10px;gap:6px}.sum-box span{font-size:13px}.sum-box b{font-size:23px}}</style>
 </head>
 <body class="booting">
 <style>/* Use the embedded, creator-owned 157-segment TTF for all right-side HUD labels and values. */
@@ -579,6 +602,13 @@ table.sc td:last-child{text-align:right;font:700 16px "Seg157Extra2Black","M PLU
 .xf .segcode-input:focus{outline:2px solid var(--yl);outline-offset:2px}
 .xf .segcode-input::selection{background:#2ee6ff66;color:#fff;-webkit-text-fill-color:#fff}
 .xf .segcode-input::placeholder{color:#66758b;-webkit-text-fill-color:#66758b}
+.delete-backup{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0 14px;padding:10px 12px;border:1px solid #ffd91a66;border-radius:5px;background:#ffd91a0c}.delete-backup p{flex:1 1 240px;margin:0;color:#ffe9a0;font-size:14px;line-height:1.55}.delete-backup .btn{flex:0 0 auto}
+.code-ov{z-index:20;background:rgba(3,6,12,.74)}
+.code-ov .panel{width:min(520px,100%)}
+.code-ov .segcode-input{height:9.2em;min-height:4.5em;max-height:32vh;resize:none;overflow-y:auto;overscroll-behavior:contain}
+.result-screen .result-actions .code-btn{word-break:keep-all;overflow-wrap:normal}
+.panel .btn[data-act="lv"],.panel .btn[data-d]{white-space:nowrap}/* 「－10」が2行に折れないように */
+.panel .row .root-lang.btn{flex:1 1 auto;min-width:max-content;white-space:nowrap}
 .xf .msg{min-height:1.4em;margin-top:10px}.xf .msg.ok{color:#9fffc8}.xf .msg.ng{color:#ff9ccf}
 /* The mobile pad is only visible while a game is ready or running, never on the title menu. */
 @media (pointer:coarse){
@@ -735,6 +765,7 @@ body.booting .wrap{opacity:0!important;pointer-events:none!important}</style>
           <div class="stat block-stat" style="--c:var(--cy)"><span id="l3"><i>STOCK</i></span><strong id="hLeft">200</strong></div>
           <div class="stat max-chain-stat" style="--c:var(--pk)"><span id="lChain"><i>MAX<br>CHAIN</i></span><strong id="hChain">0</strong></div>
           <div class="stat high-score-stat" style="--c:#ffffff;display:none"><span><i>HIGH<br>SCORE</i></span><strong id="hHighScore">0</strong></div>
+          <div class="stat sum-stat" style="--c:#ffffff"><span id="lSum"><i></i></span><strong id="hSum">0</strong></div>
         </div>
       </div>
       <div class="side-tools">
@@ -771,8 +802,12 @@ body.booting .wrap{opacity:0!important;pointer-events:none!important}</style>
   </div>
 </div>
 <div class="ov" id="ov"><div class="panel" id="panel"></div></div>
-<script src="data/stages.js?v=7decb7b4"></script>
-<script src="data/story.js?v=f385d848"></script>
+<script src="data/stages.js?v=86065198"></script>
+<script src="data/story.js?v=02dfa555"></script>
+<script src="data/p2.js?v=c243cdae"></script>
+<script src="data/p3.js?v=1a028bea"></script>
+<script src="data/p4.js?v=dc900435"></script>
+<script src="data/p5.js?v=b7e72938"></script>
 <script>{
 // 表示言語：保存した選択があればそれ、なければブラウザの言語設定（日本語以外は英語）。
 const LANG_KEY='luminousflux.lang';
@@ -791,7 +826,7 @@ const OBS=9,FIX=10,BOMB=11;
 const COLS=[null,
  {n:'桃',c:'#ff5fb0',s:'heart'},{n:'赤',c:'#ff3b3b',s:'circle'},{n:'橙',c:'#ff8a1a',s:'bars'},{n:'黄',c:'#ffd91a',s:'star'},
  {n:'緑',c:'#2fe06a',s:'tri'},{n:'水',c:'#2ee6ff',s:'cross'},{n:'青',c:'#3a6bff',s:'diamond'},{n:'紫',c:'#a356ff',s:'moon'}];
-// ステージ・ものがたりのデータは data/stages.js と data/story.js にある（手元の build.js で生成）。
+// ステージ・ものがたりのデータとプログラムは data/ にある（手元の build.js で生成）。
 const __DATA=k=>{const md=(a,m)=>((a%m)+m)%m,rot=(s,n)=>s.replace(/[\x20-\x7e\u3000-\u9fff]/g,ch=>{const c=ch.charCodeAt(0);return c<0x7f?String.fromCharCode(0x20+md(c-0x20+n,95)):String.fromCharCode(0x3000+md(c-0x3000+n*37,0x7000))});const s=window.__LT&&window.__LT[k];if(typeof s!=='string')throw new Error('データが読み込めません: '+k+'（data/ フォルダのファイルを確認）');return JSON.parse(rot(s,-47))};
 const STAGES=__DATA('STAGES');
 const VS_STAGES=__DATA('VS_STAGES'); // 対戦用モード（コンテスト式）のステージ
@@ -833,7 +868,7 @@ function normalizeFreeRecords(){
   AT.runs=(Array.isArray(AT.runs)?AT.runs:[]).map(cleanAttackRun).sort((a,b)=>b.score-a.score).slice(0,20);
   selLv=capMetric(selLv,MAX_LEVEL);}
 normalizeFreeRecords();saveED();saveAT();
-// 最初から選べるスタートレベルは0〜20。21以上はプレイ中に到達したレベルまで解放する。
+// 最初から選べるスタートレベルは0～20。21以上はプレイ中に到達したレベルまで解放する。
 const INITIAL_START_LEVEL_MAX=20;
 const maxSelectableStartLevel=()=>Math.min(MAX_LEVEL,Math.max(INITIAL_START_LEVEL_MAX,ED.maxLv||0));
 selLv=Math.min(selLv,maxSelectableStartLevel());saveUI();
@@ -842,7 +877,7 @@ const fmtClock=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/6
 // エンドレスの落下間隔。Lv0=4000ms、Lv50=62.5ms。
 // 指数部は(L/50)^0.65とし、Lv51以降も同じ式で加速し続ける。
 const lvSpeed=L=>4000*Math.pow(1/64,Math.pow(L/50,0.65));
-// コンテストは4ステージごとにエンドレスのレベルを1つ進める（STAGE 1〜4=Lv0）。
+// コンテストは4ステージごとにエンドレスのレベルを1つ進める（STAGE 1～4=Lv0）。
 // STAGE 101以降はLv25相当の速度で固定する。エンドレス側のレベル上限・加速には影響しない。
 const stSpeed=i=>lvSpeed(Math.min(25,Math.floor(Math.max(0,i)/4)));
 // スコアアタックの従来速度（5000ms）は変更しない。
@@ -873,23 +908,23 @@ function applyHeldGameplayInputs(){
   if(k){const d=k==='L'?-1:1;moveH(d);das={d,t:0,on:false}}}
 let best={};try{best=JSON.parse(localStorage.getItem('luminousflux-stage-v1')||'{}')}catch(e){}
 function saveBest(){try{localStorage.setItem('luminousflux-stage-v1',JSON.stringify(best))}catch(e){}}
-const sid=i=>STAGES[i].id; // 保存・引継ぎに使う内部ID。表示形式とは分離する。
+const sid=i=>STAGES[i].id; // 保存・データコードに使う内部ID。表示形式とは分離する。
 // コンテストのステージ名は、一度そのステージを開いたら解禁して保存する。
 const STAGE_NAME_UNLOCK_KEY="luminousflux.stage-name-unlocks-v1";
 let STAGE_NAME_UNLOCKS=new Set();
 try{const saved=JSON.parse(localStorage.getItem(STAGE_NAME_UNLOCK_KEY)||"[]");if(Array.isArray(saved))STAGE_NAME_UNLOCKS=new Set(saved.map(String))}catch(e){}
 const isStageNameUnlocked=i=>{const id=String(sid(i));return STAGE_NAME_UNLOCKS.has(id)||!!best[id]};
-const stageNameText=i=>LANG==="en"?"":(STAGES[i]?.name||"");
-const stageNameListText=i=>LANG==="en"?"":isStageNameUnlocked(i)?(STAGES[i]?.name||""):"？？？";
+const nameOf=s=>s?(LANG==="en"?s.en||"":s.name||""):"";// 今の言語のステージ名
+const stageNameText=i=>nameOf(STAGES[i]);
+const stageNameListText=i=>isStageNameUnlocked(i)?stageNameText(i):LANG==="en"?"???":"？？？";
 function unlockStageName(i){const id=String(sid(i));if(STAGE_NAME_UNLOCKS.has(id))return;STAGE_NAME_UNLOCKS.add(id);try{localStorage.setItem(STAGE_NAME_UNLOCK_KEY,JSON.stringify([...STAGE_NAME_UNLOCKS]))}catch(e){}}
-// 1〜100面をすべてクリアするまで、101面以降は出さない。
+// 条件の説明は、手元用の README にある。
 const baseCleared=()=>STAGES.slice(0,100).every(st=>best[st.id]);
 const visibleCount=()=>baseCleared()?STAGES.length:Math.min(100,STAGES.length);
 // 一覧に出すのは「クリアした中でいちばん先のステージの次」まで（未クリアなら1面だけ）。
 const reachedCount=()=>{const N=visibleCount();let last=-1;for(let i=0;i<N;i++)if(best[STAGES[i].id])last=i;return Math.min(N,last+2)};
-// 100面クリア前は、最初の100面の番号だけを001〜100で表示する。
-// クリア後はSTAGESが持つ正式な4桁ID（0101などを含む）に切り替える。
-// 内部キーsid()・保存データ・引継ぎコードには一切影響しない。
+// 画面に出すステージ番号。
+// 内部キーsid()・保存データ・データコードには一切影響しない。
 const stageLabel=i=>{
   const raw=String(sid(i));
   if(!baseCleared()&&i<100){const n=parseInt(raw,10);return String(Number.isFinite(n)?n:i+1).padStart(3,'0')}
@@ -1106,6 +1141,14 @@ function buildTiles(){
   tiles[NITRO]=mk(g=>paintNitro(g,CELL));tiles[SLOT]=mk(g=>paintSlot(g,CELL));tiles[EXCL]=mk(g=>paintExcl(g,CELL));
   tiles[WHITE]=mk(g=>paintColor(g,CELL,WHITE));tiles[BLACK]=mk(g=>paintColor(g,CELL,BLACK));bigTiles[WHITE]=mkS(CELL*2,g=>paintColor(g,CELL*2,WHITE));bigTiles[BLACK]=mkS(CELL*2,g=>paintColor(g,CELL*2,BLACK));
   tiles[ROBS]=mk(g=>paintRound(g,CELL,false));tiles[RHARD]=mk(g=>paintRound(g,CELL,true));}
+// 色ブロックの明るさ（0～1）を変えて、焼いてある絵を作り直す
+let toneNow=0;
+function setTone(t){if(t===toneNow)return;toneNow=t;
+  for(const c of COLS)if(c){if(!c.c0)c.c0=c.c;const n=parseInt(c.c0.slice(1),16);c.c='#'+[n>>16,n>>8&255,n&255].map(v=>Math.round(v+(255-v)*t).toString(16).padStart(2,'0')).join('')}
+  buildTiles();drawNext()}
+const syncTone=()=>setTone(vsActive||mode!=='stage'?0:ST.tone(stageIdx+1));
+// t の明るさのときの絵で fn を実行し、終わったら元に戻す
+function withTone(t,fn){const b=toneNow;setTone(t);try{return fn()}finally{setTone(b)}}
 // お邪魔の斜線（固いお邪魔は格子）。big=2×2なら外周だけ縁取り
 let nextCellSize=CELL,nextGapSize=0,nextCanvasW=0,nextCanvasH=2*CELL;
 // 盤面が画面に表示される縮尺（画面上の1px ÷ 盤面の1px）。盤面の見出しを小さくしすぎないために使う
@@ -1277,13 +1320,13 @@ function bumpLock(){if(grounded()){fallT=0;if(lockResets<15){lockT=0;lockResets+
 // Cumulative time actually spent grounded; airborne time does not consume this limit.
 const MAX_GROUND_CONTACT_MS=5000;
 /* ---------- 横移動・回転（ぷよぷよ通準拠・2個組） ----------
-   ・組は整数の段 piece.y にいて、描画上は fallT（0〜1未満）だけ下にずれている。
+   ・組は整数の段 piece.y にいて、描画上は fallT（0～1未満）だけ下にずれている。
    ・操作の判定に使う「今いる段」は、見た目の中心が近い方の段（fallT<0.5 なら piece.y、0.5以上なら1段下）。
    ・落下の端数を保ったまま動けるならそのまま動かし、段差・穴などで端数がめり込むときだけ
      「今いる段」にぴったり合わせる（ずれは最大で半マス）。
    ・回転：①回転先が空いていればそのまま回る。②塞がっていれば反対側へ1マス押し出す（壁蹴り・床蹴り）。
      ③反対側も塞がっていれば「挟まれ」。挟まれた回転操作の2回目（左右の組み合わせ・間隔は問わない）で
-     クイックターン（180度反転）。途中で普通に回転できれば、そちらを優先して回数を消す。 */
+     クイックターン（180度反転）。途中で普通に回転するか横に動けば、回数を消す。 */
 function tryMove(dx,dy){if(!piece)return false;const p={...piece,x:piece.x+dx,y:piece.y+dy};if(fits(p)){piece=p;return true}return false}
 /* ---------- 組ブロックの回転演出（見た目だけ。判定は操作した瞬間に確定済み） ----------
    B案：2個を1枚の板のように軸の中心で回し、枠は傾け、記号は常に正立。押し出し・段合わせのずれも滑らかに見せる。
@@ -1315,10 +1358,12 @@ function moveH(d){
   sfx.move();
   const d0=pieceDisp(),x0=piece.x;
   const s={...piece,x:piece.x+d};
-  if(fitsSmooth(s)){piece=s;bumpLock();startPieceFx(d0,0,true,x0);return}
+  if(fitsSmooth(s)){piece=s;rotStuck=0;bumpLock();startPieceFx(d0,0,true,x0);return}
   const b=logicalBase(),p={...b,x:b.x+d};
-  if(fits(p)){placeTo(p);startPieceFx(d0,0,true,x0)}}
-function commitRot(p,d0,turn){placeTo(p);rotStuck=0;sfx.rot();startPieceFx(d0,turn,false)}
+  if(fits(p)){placeTo(p);rotStuck=0;startPieceFx(d0,0,true,x0)}}
+// 横への押し出し・クイックターンは、落下の端数を保ったまま置けるならそのまま置く（壁ぎわで回すたびに高さがガクッとずれるのを防ぐ）
+function keepFraction(p,b){const q={...p,y:p.y+piece.y-b.y};if(!fitsSmooth(q))return false;piece=q;bumpLock();return true}
+function commitRot(p,d0,turn,b=null){if(!b||!keepFraction(p,b))placeTo(p);rotStuck=0;sfx.rot();startPieceFx(d0,turn,false)}
 function rotate(dir){
   if(phase!=='play'||!piece)return;
   const o=(piece.o+dir+4)%4,s={...piece,o},d0=pieceDisp(),turn=dir*Math.PI/2;
@@ -1329,7 +1374,7 @@ function rotate(dir){
   if(freeCell(t.x,t.y)){commitRot({...b,o},d0,turn);return}
   // ② 反対側へ1マス押し出す（軸が反対側のマスへ移り、付は軸がいたマスへ）
   const op=dirCell(b,(o+2)%4);
-  if(freeCell(op.x,op.y)){const p={...b,o,x:op.x,y:op.y};if(fits(p))commitRot(p,d0,turn);return}
+  if(freeCell(op.x,op.y)){const p={...b,o,x:op.x,y:op.y};if(fits(p))commitRot(p,d0,turn,op.y===b.y?b:null);return}
   // ③ 挟まれ：奇数回目は回らず、偶数回目でクイックターン
   rotStuck++;
   if(rotStuck%2)return;
@@ -1338,7 +1383,7 @@ function quickTurn(b,d0,dir){// 演出も同じ回し方で180度（2回目に�
   const o=(b.o+2)%4,c=dirCell(b,o);let p={...b,o};
   // 反転先が塞がっていれば、軸と付の位置を入れ替える（軸が付のいたマスへ）
   if(!freeCell(c.x,c.y)){const old=dirCell(b,b.o);p={...b,o,x:old.x,y:old.y}}
-  if(fits(p))commitRot(p,d0,dir*Math.PI);}
+  if(fits(p))commitRot(p,d0,dir*Math.PI,b);}
 function hardDrop(){if(phase!=='play')return;while(tryMove(0,-1));lock()}
 function ghost(){if(!piece)return[];const landing={...piece};while(fits({...landing,y:landing.y-1}))landing.y--;return cells(landing)}
 /* ---------- flow ---------- */
@@ -1659,13 +1704,13 @@ function stageClear(){
   hud();const last=stageIdx>=visibleCount()-1;
   const showResult=()=>showOv(`<div class="result-screen contest-result-screen">
   <h2 class="en">CONTEST</h2>
-  <p class="lead result-reason">${LANG==='en'?`You cleared STAGE ${stageLabel(stageIdx)}!`:`STAGE ${stageLabel(stageIdx)}「${stageNameText(stageIdx)}」をクリアしたよ！`}</p>
+  <p class="lead result-reason">${LANG==='en'?`You cleared STAGE ${stageLabel(stageIdx)} "${stageNameText(stageIdx)}"!`:`STAGE ${stageLabel(stageIdx)}「${stageNameText(stageIdx)}」をクリアしたよ！`}</p>
   <table class="sc result-stats"><tr><td>${TL('残りストック','STOCK left')}</td><td>${left}${TL('組','')}</td></tr><tr><td>${TL('自己ベスト','Personal best')}</td><td>${isLeft?left:prevLeft}${TL('組','')}</td></tr><tr><td>${TL('最大連鎖','Max chain')}</td><td>${maxChain}${TL('連鎖','')}</td></tr></table>
-  <p class="note result-note">${isLeft?`<em>${prevLeft==null?TL('初クリアだよ！','First clear!'):TL('記録を更新したよ！','New record!')}</em>`:TL('今回は記録を更新できなかったよ。','No new record this time.')}</p>${unlockedNow?`<p class="note unlock result-note"><em>${TL('1〜100面を全部クリア！ これで、すべてのブロックと出会ったね！ ここからは、全部のブロックが入り混じる裏面（0101〜）が遊べるようになったよ！','You cleared all of stages 1–100! You\'ve met every block now! The bonus stages (0101 and up), where all the blocks get mixed together, are now open!')}</em></p>`:''}
-  <div class="row result-actions">${last?'':`<button class="btn main" data-act="next">${TL('次のステージへ','Next Stage')}</button>`}<button class="btn" data-act="retry">${TL('もう一度','Retry')}</button><button class="btn" data-act="title">${TL('ステージ選択','Stage Select')}</button></div>
+  <p class="note result-note">${isLeft?`<em>${prevLeft==null?TL('初クリアだよ！','First clear!'):TL('記録を更新したよ！','New record!')}</em>`:TL('今回は記録を更新できなかったよ。','No new record this time.')}</p>${unlockedNow?`<p class="note unlock result-note"><em>${ST.note()}</em></p>`:''}
+  <div class="row result-actions">${last?'':`<button class="btn main" data-act="next">${TL('次のステージへ','Next Stage')}</button>`}<button class="btn" data-act="retry">${TL('もう一度','Retry')}</button><button class="btn" data-act="title">${TL('ステージ選択','Stage Select')}</button>${CODE_BUTTON()}</div>
   </div>`);
-  // 5の倍数の面を初めてクリアしたときは、結果画面の前にものがたりを挟む
-  const sk=prevLeft==null?storyForStage(stageIdx):-1;if(sk>=0)playStory(sk,showResult);else showResult();}
+  // 初めてクリアしたときは、結果画面の前にものがたりを挟むことがある
+  if(prevLeft!=null||!ST.clear(stageIdx+1,showResult))showResult();}
 function gameOver(reason){
   if(vsActive){clearGameplayInput();phase='over';piece=null;sfx.over();vsOnEnd('over');return}
   clearGameplayInput();phase='over';sfx.over();hud();
@@ -1674,9 +1719,11 @@ function gameOver(reason){
   showOv(`<div class="result-screen contest-result-screen game-over-screen">
   <h2 class="en bad">GAME OVER</h2><p class="result-reason">${reason}</p>
   <table class="sc result-stats"><tr><td>${TL('残りストック','STOCK left')}</td><td>${stock}${TL('組','')}</td></tr><tr><td>${TL('最大連鎖','Max chain')}</td><td>${maxChain}${TL('連鎖','')}</td></tr><tr><td>${TL('お邪魔残り','Junk left')}</td><td>${countObs()}${TL('個','')}</td></tr></table>
-  <div class="row result-actions"><button class="btn main" data-act="retry">${TL('もう一度','Retry')}</button><button class="btn" data-act="title">${TL('ステージ選択','Stage Select')}</button></div>
+  <div class="row result-actions"><button class="btn main" data-act="retry">${TL('もう一度','Retry')}</button><button class="btn" data-act="title">${TL('ステージ選択','Stage Select')}</button>${CODE_BUTTON()}</div>
   </div>`);}
-const RESULT_MENU_ACTIONS=()=>`<div class="row result-actions"><button class="btn main" data-act="retry">${TL('もう一度','Retry')}</button><button class="btn" data-act="title">${TL('メニュー','Menu')}</button></div>`;
+// 結果画面の「データコードを発行」。記録が残る結果画面にだけ付ける
+const CODE_BUTTON=()=>`<button class="btn code-btn" data-act="code">${TL('データコードを<wbr>発行','Get Data Code')}</button>`;
+const RESULT_MENU_ACTIONS=(code=false)=>`<div class="row result-actions"><button class="btn main" data-act="retry">${TL('もう一度','Retry')}</button><button class="btn" data-act="title">${TL('メニュー','Menu')}</button>${code?CODE_BUTTON():''}</div>`;
 const bestNote=nb=>`<p class="note result-note">${nb.length?'<em>'+TL('自己ベストを更新したよ！ ','New personal best! ')+nb.join(TL('・',', '))+'</em>':TL('今回は自己ベストを更新できなかったよ。','No new personal best this time.')}</p>`;
 function attackFail(reason){
   showOv(`<div class="result-screen attack-result-screen game-over-screen">
@@ -1698,7 +1745,7 @@ function finishAttack(){
   <h2 class="en">TIME UP</h2><p class="lead result-reason">${TL('スコアアタック、3分間のプレイ結果だよ。','Here\'s how your 3 minutes of Score Attack went.')}</p>
   <table class="sc result-stats"><tr><td>${TL('スコア','Score')}</td><td>${String(score)}${TL('点','')}</td></tr><tr><td>${TL('最大連鎖','Max chain')}</td><td>${maxChain}${TL('連鎖','')}</td></tr><tr><td>${TL('消去数','Blocks cleared')}</td><td>${String(cleared)}${TL('個','')}</td></tr><tr><td>${TL('ランキング','Ranking')}</td><td>${rank&&rank<=10?TL(rank+'位',ordinal(rank)):TL('圏外','Not ranked')}</td></tr></table>
   ${bestNote(nb)}
-  ${RESULT_MENU_ACTIONS()}
+  ${RESULT_MENU_ACTIONS(true)}
   </div>`);}
 function endlessOver(reason){
   const run={score,chain:maxChain,cleared,level,start:lvStart,date:Date.now()},B=ED.best,nb=[];
@@ -1711,7 +1758,7 @@ function endlessOver(reason){
   <table class="sc result-stats"><tr><td>${TL('スコア','Score')}</td><td>${String(score)}${TL('点','')}</td></tr><tr><td>${TL('到達レベル','Level')}</td><td>${lvStart} → ${level}</td></tr><tr><td>${TL('最大連鎖','Max chain')}</td><td>${maxChain}${TL('連鎖','')}</td></tr><tr><td>${TL('消去数','Blocks cleared')}</td><td>${String(cleared)}${TL('個','')}</td></tr>
   <tr><td>${TL('ランキング','Ranking')}</td><td>${rank&&rank<=10?TL(rank+'位',ordinal(rank)):TL('圏外','Not ranked')}</td></tr></table>
   ${bestNote(nb)}
-  ${RESULT_MENU_ACTIONS()}
+  ${RESULT_MENU_ACTIONS(true)}
   </div>`);}
 /* ---------- background ---------- */
 function buildBg(){
@@ -2170,6 +2217,11 @@ function hud(){if(vsActive)return;if(mode==='attack')return hudAttack();const en
   const isContest=mode==='stage';syncSinglePlayerStatHud(isContest?'contest':'endless');
   $('hChain').textContent=isContest?String(best[sid(stageIdx)]?.left??0):maxChain;
   $('l2').innerHTML='<i>WALL</i>';
+  // 段を増やすかどうかは、クリアした瞬間には変えない（次にステージを開いたときから）
+  {const card=document.querySelector('.stats-card'),sum=isContest?ST.sum():null;
+    if(phase!=='clear'){const on=!!sum;if(card.classList.contains('has-sum')!==on){card.classList.toggle('has-sum',on);requestAnimationFrame(()=>fitStatValues())}}
+    if(sum&&card.classList.contains('has-sum')){const v=$('hSum'),l=$('lSum').querySelector('i');if(l.textContent!==sum.short){l.textContent=sum.short;$('lSum').setAttribute('aria-label',sum.name)}
+      if(v.textContent!==String(sum.value)){v.textContent=String(sum.value);requestAnimationFrame(()=>fitStatValues())}}}
   $('hLeft').textContent=String(cleared);
   const stl=$('stl');
   if(en){
@@ -2223,7 +2275,7 @@ function fitModeLabels(){
     if(required>available&&required>0){
       const fitted=Math.max(14,base*(available/required)*.96);
       label.style.fontSize=fitted.toFixed(2)+'px';}});}
-function showOv(h,focusSelector=null,restoreScroll=null){stageTipHide();panel.innerHTML=h;const restore=()=>{if(!restoreScroll)return;panel.scrollTop=restoreScroll.panelTop;panel.scrollLeft=restoreScroll.panelLeft;ov.scrollTop=restoreScroll.ovTop;ov.scrollLeft=restoreScroll.ovLeft;window.scrollTo(restoreScroll.windowLeft,restoreScroll.windowTop)};if(restoreScroll)restore();else{panel.scrollTop=0;panel.scrollLeft=0;ov.scrollTop=0;ov.scrollLeft=0}ov.classList.add('on');const preferred=focusSelector?panel.querySelector(focusSelector):null;const b=preferred||panel.querySelector('.btn.main,.stg');if(b)b.focus({preventScroll:true});requestAnimationFrame(()=>{restore();fitModeLabels();if(restoreScroll)requestAnimationFrame(restore)})}
+function showOv(h,focusSelector=null,restoreScroll=null){stageTipHide();panel.innerHTML=h;const restore=()=>{if(!restoreScroll)return;panel.scrollTop=restoreScroll.panelTop;panel.scrollLeft=restoreScroll.panelLeft;ov.scrollTop=restoreScroll.ovTop;ov.scrollLeft=restoreScroll.ovLeft;window.scrollTo(restoreScroll.windowLeft,restoreScroll.windowTop)};if(restoreScroll)restore();else{panel.scrollTop=0;panel.scrollLeft=0;ov.scrollTop=0;ov.scrollLeft=0}ov.classList.add('on');fitStageList();const preferred=focusSelector?panel.querySelector(focusSelector):null;const b=preferred||panel.querySelector('.btn.main,.stg');if(b)b.focus({preventScroll:true});requestAnimationFrame(()=>{restore();fitModeLabels();if(restoreScroll)requestAnimationFrame(restore)})}
 function hideOv(){stageTipHide();ov.classList.remove('on')}
 const mono=t=>t;
 const fsLabel=()=>document.fullscreenElement?TL('全画面を終了','Exit Fullscreen'):TL('全画面表示','Fullscreen'),sndLabel=()=>muted?TL('音 OFF','Sound OFF'):TL('音 ON','Sound ON');
@@ -2288,7 +2340,7 @@ function readSuspendData(){
 function suspendModeLabel(d){
   if(d.mode==='stage'){
     const st=STAGES[d.stageIdx];
-    return LANG==='en'?`Contest　STAGE ${stageLabel(d.stageIdx)}`:`コンテスト　STAGE ${stageLabel(d.stageIdx)}${st?`「${stageNameText(d.stageIdx)}」`:''}`;}
+    return LANG==='en'?`Contest　STAGE ${stageLabel(d.stageIdx)}${st?` "${stageNameText(d.stageIdx)}"`:''}`:`コンテスト　STAGE ${stageLabel(d.stageIdx)}${st?`「${stageNameText(d.stageIdx)}」`:''}`;}
   if(d.mode==='endless')return `${TL('エンドレス','Endless')}　LEVEL ${d.level}　SCORE ${String(capMetric(d.score,MAX_SCORE))}`;
   return `${TL('スコアアタック　残り','Score Attack　Time left')} ${fmtClock(ATK_MS-capMetric(d.attackT,ATK_MS))}　SCORE ${String(capMetric(d.score,MAX_SCORE))}`;}
 let suspendResumeMenuSnapshot=null;
@@ -2333,7 +2385,7 @@ function captureSuspendData(){
     colorBag,colorBagIndex,firstColorPending,
     selLv,selPage,selSize};}
 function suspendPausePanel(){
-  const desc=mode==='attack'?`SCORE ATTACK　${TL('残り','Time left')} ${fmtClock(ATK_MS-attackT)}　${TL('得点','Score')} ${score}`:mode==='endless'?`ENDLESS　LEVEL ${level}　${TL('得点','Score')} ${score}`:LANG==='en'?`STAGE ${stageLabel(stageIdx)}`:`STAGE ${stageLabel(stageIdx)}「${stageNameText(stageIdx)}」`;
+  const desc=mode==='attack'?`SCORE ATTACK　${TL('残り','Time left')} ${fmtClock(ATK_MS-attackT)}　${TL('得点','Score')} ${score}`:mode==='endless'?`ENDLESS　LEVEL ${level}　${TL('得点','Score')} ${score}`:LANG==='en'?`STAGE ${stageLabel(stageIdx)} "${stageNameText(stageIdx)}"`:`STAGE ${stageLabel(stageIdx)}「${stageNameText(stageIdx)}」`;
   const suspendButton=mode==='attack'?'':`<button class="btn" data-act="suspend" data-confirm="1">${TL('中断','Save & Quit')}</button>`;
   showOv(`<h2 class="en">PAUSE</h2><p class="lead">${desc}</p>
     <div class="row"><button class="btn main" data-act="resume">${TL('続ける','Continue')}</button>${suspendButton}<button class="btn" data-act="retry" data-confirm="1">${TL('最初から','Restart')}</button><button class="btn" data-act="zukan" data-pause-origin="1">${TL('ブロック図鑑','Blockpedia')}</button><button class="btn" data-act="title" data-confirm="1">${TL('メニュー','Menu')}</button></div>
@@ -2394,6 +2446,13 @@ function restoreSuspendedGame(){
     hideOv();
     ac();}catch(e){
     showOv(`<h2>${TL('中断データを復元できなかったよ','Couldn\'t restore the saved game')}</h2><p class="lead">${TL('保存データは残してあるので、ページを戻して再度試せるよ。','The save is still there, so you can go back and try again.')}</p><div class="row"><button class="btn main" data-act="title">${TL('メニューへ戻る','Back to Menu')}</button></div>`);}}
+// 一覧のステージ名を、決めた収め方に合わせる（README「ステージ名の収め方」）
+const FIT_MIN=.8;
+function fitStageList(){const L=[...panel.querySelectorAll('.stages .stg[data-act="start"],.vs-stages .stg')];if(!L.length)return;
+  for(const b of L){b.classList.remove('fit1','fit2');const s=b.querySelector('strong');s.style.whiteSpace='nowrap';s.style.removeProperty('--fit')}
+  const R=L.map(b=>{const s=b.querySelector('strong'),g=document.createRange();g.selectNodeContents(s);const need=g.getBoundingClientRect().width+.5,have=s.getBoundingClientRect().width;return need>have?have/need:1});
+  L.forEach((b,i)=>{const s=b.querySelector('strong');s.style.whiteSpace='';if(R[i]<1){const one=R[i]>=FIT_MIN;b.classList.add(one?'fit1':'fit2');if(one)s.style.setProperty('--fit',(R[i]*.995).toFixed(4))}})}
+addEventListener('resize',()=>fitStageList());if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitStageList());
 function titleScreen(page,focusSelector=null,preserveMenuScroll=false,scrollToModes=false){const menuScroll=preserveMenuScroll?{panelTop:panel.scrollTop,panelLeft:panel.scrollLeft,ovTop:ov.scrollTop,ovLeft:ov.scrollLeft,windowLeft:window.scrollX,windowTop:window.scrollY}:null;selLv=Math.min(capMetric(selLv,MAX_LEVEL),maxSelectableStartLevel());saveUI();document.querySelector(".board").classList.remove("is-paused");
   if(page!=null)selPage=page;else if(selPage<0){selSize=20;let f=STAGES.findIndex(st=>!best[st.id]);selPage=Math.floor((f<0?0:f)/20)}
   phase='title';piece=null;queue=[];flash=blast=ignition=bombChain=null;drawNext();score=0;maxChain=0;
@@ -2403,21 +2462,21 @@ function titleScreen(page,focusSelector=null,preserveMenuScroll=false,scrollToMo
   const modes=`<div class="modes"><button class="md${tMode==='endless'?' on':''}" data-act="mode" data-m="endless"><span class="md-label">${TL('エンドレス','Endless')}</span></button><button class="md${tMode==='stage'?' on':''}" data-act="mode" data-m="stage"><span class="md-label">${TL('コンテスト','Contest')}</span></button><button class="md${tMode==='attack'?' on':''}" data-act="mode" data-m="attack"><span class="md-label">${TL('スコア<br class="md-mobile-break">アタック','Score <br class="md-mobile-break">Attack')}</span></button></div>`;
   let body;const fmt=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return p(d.getFullYear()%100)+'/'+p(d.getMonth()+1)+'/'+p(d.getDate())};
   if(tMode==='stage'){const N=visibleCount(),A=reachedCount(),SZ=[20,100,1000,10000,100000],R=SZ.find(z=>z>=Math.max(N,1000)),S=selSize,f=Math.min(Math.floor(selPage*20/S)*S,Math.floor((A-1)/S)*S),
-    // 一覧・フォルダ名・クリア数は、到達したステージ（A面目）までだけを扱う。総数Nは説明文だけに使う。
-    span=(a,b)=>stageLabel(a)+'–'+stageLabel(Math.min(A,b)-1),cnt=(a,b)=>{let c=0;for(let i=a;i<Math.min(A,b);i++)if(best[STAGES[i].id])c++;return c};
+    // 一覧・フォルダ名・クリア数は、到達したステージ（A）までだけを扱う。
+    span=(a,b)=>stageLabel(a)+'-'+stageLabel(Math.min(A,b)-1),cnt=(a,b)=>{let c=0;for(let i=a;i<Math.min(A,b);i++)if(best[STAGES[i].id])c++;return c};
     let up='',list='';
-    // 中身が1つしかないフォルダは階層を飛ばす（「0101–0101」の中に「0101–0101」だけ、のような二重表示をしない）
+    // 中身が1つしかないフォルダは階層を飛ばす（同じ範囲の二重表示をしない）
     if(S<R){let U=SZ[SZ.indexOf(S)+1],uf=Math.floor(f/U)*U;while(U<R&&Math.min(A,uf+U)-uf<=SZ[SZ.indexOf(U)-1]){U=SZ[SZ.indexOf(U)+1];uf=Math.floor(f/U)*U}up=`<button class="stg up" data-act="dir" data-s="${U}" data-a="${uf}"><em>↑</em><strong>${TL('上へ','Up')}</strong><small>${U>=R?TL('すべてのステージ','All stages'):span(uf,uf+U)}</small></button>`}
-    if(S===20)list=STAGES.slice(f,Math.min(A,f+20)).map((s,j)=>{const i=f+j,r=best[s.id];return `<button class="stg${r?' done':''}" data-act="start" data-i="${i}"${isStageNameUnlocked(i)?` data-stage-tip="s:${i}"`:''}><em>${mono(stageLabel(i))}</em><strong>${LANG==='en'?(r?r.left+' left':'Not Cleared'):stageNameListText(i)}</strong><small>${LANG==='en'?'':r?'残り'+r.left+'組':'未クリア'}</small></button>`}).join('');
+    if(S===20)list=STAGES.slice(f,Math.min(A,f+20)).map((s,j)=>{const i=f+j,r=best[s.id];return `<button class="stg${r?' done':''}" data-act="start" data-i="${i}"${isStageNameUnlocked(i)?` data-stage-tip="s:${i}"`:''}><em>${mono(stageLabel(i))}</em><strong>${stageNameListText(i)}</strong><small>${LANG==='en'?(r?r.left+' left':'Not Cleared'):r?'残り'+r.left+'組':'未クリア'}</small></button>`}).join('');
     else{const c=SZ[SZ.indexOf(S)-1];for(let a=f;a<Math.min(A,f+S);a+=c){const n=Math.min(A,a+c)-a,k=cnt(a,a+c);let s2=c;while(s2>20&&n<=SZ[SZ.indexOf(s2)-1])s2=SZ[SZ.indexOf(s2)-1];list+=`<button class="stg dir${k===n?' done':''}" data-act="dir" data-s="${s2}" data-a="${a}"><em>${mono(span(a,a+c))}</em><span></span><small>${TL('クリア','Cleared')} ${k} / ${n}</small></button>`}}
     const nx=STAGES.slice(0,N).findIndex(st=>!best[st.id]);
-    body=`<p class="lead">${TL(`WALLを全部なくせばステージクリア！ 最初は100組のSTOCKでスタート。条件を満たすとボーナスで増やせるよ。全部で${N}ステージあるよ。`,`Clear every WALL to clear the stage! You start with 100 STOCK, and you can earn more as bonuses. There are ${N} stages in all.`)}</p><div class="row top">${nx>=0?`<button class="btn main" data-act="start" data-i="${nx}">${TL('続きから遊ぶ','Continue')}　STAGE ${stageLabel(nx)}</button>`:''}<button class="btn" data-act="story">${TL('ものがたり','Story')}</button></div>
+    body=`<p class="lead">${TL(`WALLを全部なくせばステージクリア！ 最初は100組のSTOCKでスタート。条件を満たすとボーナスで増やせるよ。全部で${N}ステージあるよ。`,`Clear every WALL to clear the stage! You start with 100 STOCK, and you can earn more as bonuses. There are ${N} stages in all.`)}</p>${ST.sumBox()}<div class="row top">${nx>=0?`<button class="btn main" data-act="start" data-i="${nx}">${TL('続きから遊ぶ','Continue')}　STAGE ${stageLabel(nx)}</button>`:''}<button class="btn" data-act="story">${TL('ものがたり','Stories')}</button></div>
   <p class="crumb">${S>=R?TL('すべてのステージ','All stages'):span(f,f+S)}</p>
   <div class="stages">${up}${list}</div>`;}
   else if(tMode==='endless'){const mx=maxSelectableStartLevel(),B=ED.best;
     body=`<p class="lead">${TL('色ブロックだけが落ちてくる、終わりのないモードだよ。色ブロックを消してレベルを上げよう。レベルが上がるほど、落下速度も得点もアップするよ。','A mode that never ends, with only color blocks falling. Clear color blocks to level up. The higher the level, the faster they fall and the more points you get.')}</p>
-  <div class="lvpick"><span>${TL('スタートレベルを選んでね','Choose your starting level')}</span><div class="lvrow"><button class="btn" data-act="lv" data-d="-10">−10</button><button class="btn" data-act="lv" data-d="-1">−1</button><b class="en">${selLv}</b><button class="btn" data-act="lv" data-d="1">+1</button><button class="btn" data-act="lv" data-d="10">+10</button></div>
-  <p class="note">${TL(`選べる範囲：0〜${mx}だよ。`,`You can choose 0–${mx}.`)}<br>${mx<MAX_LEVEL?TL(`レベル${mx+1}に到達すると、スタートレベル${mx+1}も選べるようになるよ。`,`Reach level ${mx+1} to unlock starting level ${mx+1}.`):TL('最高レベルまで選べるよ。','You can start from any level, up to the max.')}</p></div>
+  <div class="lvpick"><span>${TL('スタートレベルを選んでね','Choose your starting level')}</span><div class="lvrow"><button class="btn" data-act="lv" data-d="-10">－10</button><button class="btn" data-act="lv" data-d="-1">－1</button><b class="en">${selLv}</b><button class="btn" data-act="lv" data-d="1">＋1</button><button class="btn" data-act="lv" data-d="10">＋10</button></div>
+  <p class="note">${TL(`選べる範囲：0～${mx}だよ。`,`You can choose 0-${mx}.`)}<br>${mx<MAX_LEVEL?TL(`レベル${mx+1}に到達すると、スタートレベル${mx+1}も選べるようになるよ。`,`Reach level ${mx+1} to unlock starting level ${mx+1}.`):TL('最高レベルまで選べるよ。','You can start from any level, up to the max.')}</p></div>
   <div class="row"><button class="btn main" data-act="endless">${TL('スタート','Start')}</button></div>
   <h3 class="record-section-heading">${TL('自己ベスト','Personal Best')}</h3>
   <div class="bests bests-endless"><div><i>SCORE</i><b>${String(B.score)}</b></div><div><i>CHAIN</i><b>${B.chain}</b></div><div><i>BLOCK</i><b>${String(B.cleared)}</b></div><div><i>LEVEL</i><b>${B.level}</b></div></div>
@@ -2464,7 +2523,13 @@ function drawHelpScenes(){
         arrow(139,66,195,'#2ee6ff');
         // A two-block pair rotated around its pivot block.
         tile(6,264,64,23);tile(1,288,64,23);
-        g.save();g.strokeStyle='#ff79bd';g.lineWidth=2.5;g.beginPath();g.arc(276,64,24,-Math.PI*.92,-Math.PI*.08);g.stroke();g.beginPath();g.moveTo(295,44);g.lineTo(303,46);g.lineTo(299,54);g.stroke();g.restore();
+        // 回る前の位置を薄く残し、水色のブロック（軸）を中心にした弧の矢印で、右へ回ったことを見せる
+        g.save();g.globalAlpha=.3;tile(1,264,40,23);g.restore();
+        {const cx=275.5,cy=75.5,r=37,a0=-Math.PI*.36,a1=-Math.PI*.145,len=9;// 軸の中心・半径・弧の始まりと終わり・先端の長さ
+          const x=cx+Math.cos(a1)*r,y=cy+Math.sin(a1)*r,t=a1+Math.PI/2-len/r*.45;
+          g.save();g.strokeStyle='#ff79bd';g.lineWidth=2.5;g.lineCap='round';g.lineJoin='round';g.beginPath();g.arc(cx,cy,r,a0,a1);
+          for(const s of [-1,1]){g.moveTo(x,y);g.lineTo(x-Math.cos(t+s*.62)*len,y-Math.sin(t+s*.62)*len)}
+          g.stroke();g.restore();}
         break;
       case 'match':
         board(12,8,112,116);board(216,8,112,116);label('2 OR MORE',68,18,'#ff9bd0');label('CLEAR',272,18,'#8cefff');
@@ -2500,14 +2565,14 @@ function drawHelpScenes(){
    ・中断データがあるときは「1人用モード」に「続きあり」を添える。前回どちらを選んだかを覚えて、そこにカーソルを合わせる。 */
 const VS_KEY='luminousflux.vs';
 const VS_MAX_LV=100;// 落下の速さは、エンドレスのLv100相当まで
-// お邪魔の種類。一列（9個そろった段）と、ばらばら（1〜8個）で別々に選ぶ
+// お邪魔の種類。一列（9個そろった段）と、ばらばら（1～8個）で別々に選ぶ
 const VS_OJ=[['round','角丸'],['hround','固い角丸'],['square','四角'],['hsquare','固い四角'],['countdown','カウントダウン'],['color','色'],['colorbw','色(白黒)'],['colorr','色(虹)'],['colorbwr','色(白黒虹)'],['bw','白黒'],['ice8','色＋氷'],['icebw','色＋氷(白黒)'],['icer','色＋氷(虹)'],['icebwr','色＋氷(白黒虹)']];
 const VS_OJ_EN={round:'Round',hround:'Hard Round',square:'Square',hsquare:'Hard Square',countdown:'Countdown',color:'Color',colorbw:'Color (B/W)',colorr:'Color (Rainbow)',colorbwr:'Color (B/W + Rainbow)',bw:'Black & White (Random Pairs)',ice8:'Color + Ice',icebw:'Color + Ice (B/W)',icer:'Color + Ice (Rainbow)',icebwr:'Color + Ice (B/W + Rainbow)'},vsOj=()=>VS_OJ.map(([v,l])=>[v,LANG==='en'?VS_OJ_EN[v]:l]);
 const VS_DEFAULTS={fmt:'battle',p1:'human',com1:4,opp:'com',com:4,comV:3,lv1:0,lv2:0,rate:30,dropRow:'round',dropRest:'round',stage:0,pieceMode:'same',deadline:'lose',hc1:5,hc2:5,mgStart:120,mgMode:'q',last:'1p'};
 let VS={...VS_DEFAULTS};
 try{const v=JSON.parse(localStorage.getItem(VS_KEY)||'{}');if(v&&typeof v==='object'){
-  // COMの強さは Lv1〜5 → Lv1〜9 → Lv0〜9 と広げた。前の版で保存した数字は新しい段階に読み替える
-  // さらに Lv0〜9 の10段階にした（前のLv1〜8はLv0〜7、前のLv9はLv8。新しいLv9は最速の本気版）
+  // COMの強さは Lv1～5 → Lv1～9 → Lv0～9 と広げた。前の版で保存した数字は新しい段階に読み替える
+  // さらに Lv0～9 の10段階にした（前のLv1～8はLv0～7、前のLv9はLv8。新しいLv9は最速の本気版）
   if(v.comV!==2&&v.comV!==3){const m=[0,2,3,5,6,8],cv=x=>m[Math.max(1,Math.min(5,Math.round(+x)||3))];if('com1' in v)v.com1=cv(v.com1);if('com' in v)v.com=cv(v.com);v.comV=2}
   if(v.comV===2){const cv=x=>Math.max(0,Math.min(8,(Math.round(+x)||5)-1));if('com1' in v)v.com1=cv(v.com1);if('com' in v)v.com=cv(v.com);v.comV=3}
   VS={...VS,...v};
@@ -2516,7 +2581,7 @@ try{const v=JSON.parse(localStorage.getItem(VS_KEY)||'{}');if(v&&typeof v==='obj
 {const c=(x,lo,hi,d)=>Number.isFinite(+x)?Math.max(lo,Math.min(hi,Math.round(+x))):d;
   if(!['battle','contest','attack'].includes(VS.fmt))VS.fmt='battle';if(!['com','2p'].includes(VS.opp))VS.opp='com';
   if(!['human','com'].includes(VS.p1))VS.p1='human';
-  VS.com1=c(VS.com1,0,9,4);VS.com=c(VS.com,0,9,4);// COMの強さは Lv0〜9（COM_MIN_LV〜COM_MAX_LV）
+  VS.com1=c(VS.com1,0,9,4);VS.com=c(VS.com,0,9,4);// COMの強さは Lv0～9（COM_MIN_LV～COM_MAX_LV）
   if(!['same','different'].includes(VS.pieceMode))VS.pieceMode='same';
   if(!['lose','clear'].includes(VS.deadline))VS.deadline='lose';
   VS.hc1=c(VS.hc1,0,10,5);VS.hc2=c(VS.hc2,0,10,5);
@@ -2540,13 +2605,25 @@ const vsRootNote=()=>!TOUCH?TL('COMや2Pと対戦','Play against COM or 2P'):vsT
 function vsTouchSync(){if(!TOUCH)return;const ok=vsCanPlay(),b=panel.querySelector('.root-mode[data-act=vs]');
   if(b){b.disabled=!ok;const s=b.querySelector('small');if(s)s.textContent=vsRootNote()}
   const st=panel.querySelector('[data-act=vsstart]');if(st){st.disabled=!ok;const n=panel.querySelector('.vs-land-note');if(n)n.hidden=ok}}
+/* 記録の残し方。初めて開いたとき（＝記録ごと消えて戻ってきたときも）に一度だけ出し、あとは最初の画面のボタンから見られる */
+const KEEP_KEY='luminousflux.keep-notice-v1';
+const keepSeen=()=>{try{return localStorage.getItem(KEEP_KEY)==='1'}catch(e){return true}};
+const markKeep=()=>{try{localStorage.setItem(KEEP_KEY,'1')}catch(e){}};
+const hasRecords=()=>Object.keys(best).length>0||SEEN.size>0;
+function keepScreen(){
+  titleScreen();
+  showOv(`<div class="keep-screen"><h2>${TL('記録を残すために','Keep Your Records Safe')}</h2>
+  <p class="lead">${TL('記録は、このブラウザの中に自動で保存されるよ。でも、しばらく遊ばないでいると、消えてしまうことがあるんだ。','Your records are saved automatically in this browser. But if you don\'t play for a while, they may be erased.')}</p>
+  <p class="lead">${TL('長く離れるときは<b style="color:var(--yl)">「データコード」</b>を発行して、メモなどに控えておいてね。読み込めば、そのときの記録を取り戻せるよ。','Before a long break, get a <b style="color:var(--yl)">Data Code</b> and keep it somewhere safe, like a note. Load it to get back the records it holds.')}</p>
+  <p class="note">${TL('データコードは、結果画面か、1人用モードの「データ管理」で発行できるよ。','You can get a Data Code on the results screen, or from Data in 1 Player.')}</p>
+  <div class="row"><button class="btn main" data-act="keepok" data-pad-back>${TL('わかった','Got It')}</button><button class="btn" data-act="keepcode">${hasRecords()?TL('データコード','Data Code'):TL('データコードを読み込む','Load a Data Code')}</button></div></div>`,'[data-act=keepok]')}
 function rootScreen(){
   titleScreen();// 盤面などの状態は1人用のタイトル画面と同じに整えてから、最初の画面に差し替える
   const sus=!!readSuspendData(),pc=!TOUCH,ok=vsCanPlay();
   showOv(`${MENU_LOGO}<div class="root-modes">
     <button class="btn root-mode" data-act="onep"><b>${TL('1人用モード','1 Player')}${sus?`<span class="badge">${TL('続きあり','Saved')}</span>`:''}</b><small>${TL('コンテスト・エンドレス・スコアアタック','Contest / Endless / Score Attack')}</small></button>
     <button class="btn root-mode" data-act="vs"${ok?'':' disabled'}><b>${TL('対戦用モード','Versus')}</b><small>${vsRootNote()}</small></button>
-  </div><div class="row"><button class="btn" data-act="help">${TL('遊び方','How to Play')}</button>${TOUCH||!document.documentElement.requestFullscreen?'':`<button class="btn" data-act="fs">${fsLabel()}</button>`}<button class="btn" data-act="lang" lang="${LANG==='en'?'ja':'en'}">${TL('Language：日本語','Language: English')}</button></div>`,
+  </div><div class="row"><button class="btn" data-act="help">${TL('遊び方','How to Play')}</button><button class="btn" data-act="keep">${TL('記録の残し方','Backup')}</button>${TOUCH||!document.documentElement.requestFullscreen?'':`<button class="btn" data-act="fs">${fsLabel()}</button>`}<button class="btn root-lang" data-act="lang" lang="${LANG==='en'?'ja':'en'}">${TL('Language：日本語','Language: English')}</button></div>`,
   VS.last==='vs'&&ok?'[data-act=vs]':'[data-act=onep]');}
 function vsScreen(focusSel=null,keep=false){
   const sc=keep?keepMenuScroll():null;phase='title';
@@ -2554,7 +2631,7 @@ function vsScreen(focusSel=null,keep=false){
   const f=VS.fmt,tab=(k,l)=>`<button class="md${f===k?' on':''}" data-act="vsfmt" data-v="${k}"><span class="md-label">${l}</span></button>`;
   const pick=(act,cur,list)=>list.map(([v,l])=>`<button class="btn${cur===v?' on':''}" data-act="${act}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`).join('');
   const select=(act,cur,list)=>`<select class="vs-select" data-act="${act}" data-v="${cur}" aria-label="${act==='vsdropall'?TL('お邪魔（一括）','Junk (both)'):act==='vsdroprow'?TL('一列のお邪魔','Row junk'):TL('ばらばらのお邪魔','Scattered junk')}">${list.map(([v,l])=>`<option value="${v}"${cur===v?' selected':''}>${l}</option>`).join('')}</select>`;
-  const num=(act,val,steps)=>steps.filter(d=>d<0).map(d=>`<button class="btn" data-act="${act}" data-d="${d}">−${-d}</button>`).join('')+`<b class="en">${val}</b>`+steps.filter(d=>d>0).map(d=>`<button class="btn" data-act="${act}" data-d="${d}">+${d}</button>`).join('');
+  const num=(act,val,steps)=>steps.filter(d=>d<0).map(d=>`<button class="btn" data-act="${act}" data-d="${d}">－${-d}</button>`).join('')+`<b class="en">${val}</b>`+steps.filter(d=>d>0).map(d=>`<button class="btn" data-act="${act}" data-d="${d}">＋${d}</button>`).join('');
   const desc={battle:TL('色ブロックを消してお邪魔を送り合う対戦だよ。相手を積み上げさせて、最後まで残った方の勝ち。','Clear color blocks to send junk at each other. Make your opponent top out, and the last one standing wins.'),
     contest:TL('2人とも同じステージから始めて、WALLを先に全部なくした方の勝ちだよ。STOCKは無制限で、お邪魔は送れないよ。','Both players start on the same stage, and whoever clears every WALL first wins. STOCK is unlimited, and you can\'t send junk.'),
     attack:TL('3分間のスコア勝負だよ。同点なら消したブロックの数が少ない方、それも同じなら最大連鎖が多い方の勝ち。','A 3-minute score battle. On a tie, whoever cleared fewer blocks wins; if that\'s tied too, the higher max chain wins.')}[f];
@@ -2572,11 +2649,11 @@ function vsScreen(focusSel=null,keep=false){
   if(f==='battle')common+=row(TL('レート','RATE'),num('vsrate',VS.rate,[-10,-1,1,10]))
     +row(TL('お邪魔（一括）','Junk (both)'),select('vsdropall',VS.dropRow===VS.dropRest?VS.dropRow:'',[['',TL('個別設定','Separate')],...vsOj()])+`<small class="note">${TL('一列・ばらばらを同じにする','Sets Row and Scattered to the same type')}</small>`,true)
     +row(TL('一列（9個）','Row (9)'),select('vsdroprow',VS.dropRow,vsOj()),true)
-    +row(TL('ばらばら（1〜8個）','Scattered (1–8)'),select('vsdroprest',VS.dropRest,vsOj()),true)
+    +row(TL('ばらばら（1～8個）','Scattered (1-8)'),select('vsdroprest',VS.dropRest,vsOj()),true)
     +row(TL('ラインより上のお邪魔','Junk above the line'),pick('vsdeadline',VS.deadline,[['lose',TL('残ったら負け','Lose if any remain')],['clear',TL('消える','Vanish')]])+`<small class="note">${TL('お邪魔が降り終わったとき、赤いラインより上に残った分の扱い','What happens to junk left above the red line after it finishes falling')}</small>`,true)
     +row(TL('マージンタイム','Margin Time'),num('vsmgstep',VS.mgStart<0?'OFF':VS.mgStart,[-10,-1,1,10])+`<button class="btn${VS.mgStart<0?' on':''}" data-act="vsmgoff" aria-pressed="${VS.mgStart<0}">OFF</button><small class="note">${VS.mgStart<0?TL('レートは最後まで変わらないよ','The RATE stays the same the whole match'):TL('この時間を過ぎると、16秒ごとにレートが下がるよ','After this time, the RATE drops every 16 seconds')}</small>`)
-    +(VS.mgStart<0?'':row(TL('レートの下がり方','How the RATE drops'),pick('vsmgmode',VS.mgMode,[['q',TL('×3/4ずつ','×3/4 each')],['p',TL('−10%ずつ','−10% each')]])+`<small class="note">${VS.mgMode==='p'?`${VS.rate}→${Math.max(1,Math.round(VS.rate*.9))}→${Math.max(1,Math.round(VS.rate*.8))}→… ${TL('最低1','min 1')}`:`${VS.rate}→${Math.max(1,Math.floor(VS.rate*.75))}→${Math.max(1,Math.floor(VS.rate*.5625))}→… ${TL('最低1','min 1')}`}</small>`));
-  if(f==='contest')common+=`<div class="vs-row vs-wide"><span>${TL('ステージ','Stage')}</span><div class="vs-ctl vs-stages">${VS_STAGES.map((s,i)=>`<button class="stg${VS.stage===i?' on':''}" data-act="vsstage" data-v="${i}" data-stage-tip="v:${i}" aria-pressed="${VS.stage===i}"><em>${vsEsc(s.id)}</em><strong>${LANG==='en'?'':vsEsc(s.name)}</strong><small></small></button>`).join('')}</div></div>`;
+    +(VS.mgStart<0?'':row(TL('レートの下がり方','How the RATE drops'),pick('vsmgmode',VS.mgMode,[['q',TL('×3/4ずつ','×3/4 each')],['p',TL('－10%ずつ','－10% each')]])+`<small class="note">${VS.mgMode==='p'?`${VS.rate}→${Math.max(1,Math.round(VS.rate*.9))}→${Math.max(1,Math.round(VS.rate*.8))}→… ${TL('最低1','min 1')}`:`${VS.rate}→${Math.max(1,Math.floor(VS.rate*.75))}→${Math.max(1,Math.floor(VS.rate*.5625))}→… ${TL('最低1','min 1')}`}</small>`));
+  if(f==='contest')common+=`<div class="vs-row vs-wide"><span>${TL('ステージ','Stage')}</span><div class="vs-ctl vs-stages">${VS_STAGES.map((s,i)=>`<button class="stg${VS.stage===i?' on':''}" data-act="vsstage" data-v="${i}" data-stage-tip="v:${i}" aria-pressed="${VS.stage===i}"><em>${vsEsc(s.id)}</em><strong>${vsEsc(nameOf(s))}</strong><small></small></button>`).join('')}</div></div>`;
   if(f==='attack')common+=row(TL('制限時間','Time limit'),'<b class="en">3:00</b>');
   const rows=`<div class="vs-pgrid">${player(0)}${player(1)}</div><section class="vs-box vs-common"><h3>${TL('共通設定','Shared settings')}</h3><div class="vs-cgrid">${common}</div></section>`;
   showOv(`<h2 class="vs-title">VS MODE</h2>
@@ -2587,6 +2664,9 @@ function vsScreen(focusSel=null,keep=false){
 function vsAct(a,b){
   const v=b.tagName==='SELECT'?b.value:b.dataset.v,d=+b.dataset.d||0,cl=(x,lo,hi)=>Math.max(lo,Math.min(hi,x)),again=sel=>{saveVS();vsScreen(sel,true)};
   if(a==='root'){rootScreen();return true}
+  if(a==='keep'){keepScreen();return true}
+  if(a==='keepok'){markKeep();rootScreen();return true}
+  if(a==='keepcode'){markKeep();xferScreen(true);return true}
   if(a==='help'&&vsActive){helpScreen('restore');return true}// 対戦中の「遊び方」は、閉じるとポーズ画面に戻る
   if(a==='onep'){VS.last='1p';saveVS();titleScreen();return true}
   if(a==='vs'){if(!vsCanPlay())return true;VS.last='vs';saveVS();vsScreen();return true}
@@ -2697,7 +2777,7 @@ function vsBattleCollectPower(){
     vsFallReserved+=cancel;
     // 表示する数字は今回獲得したPOWER全体。FALLの表示は到着するまで変えない。
     vsPowerFx.push({kind:'cancel',amount:pw,cancel,send,t:0});}else if(send>0)vsLaunch(send,false);}
-/* ハンディキャップ：HC0〜10。その人のレートだけに ×0.5〜×1.5（0.1刻み）をかける。HC5が×1.0（ハンデなし）。
+/* ハンディキャップ：HC0～10。その人のレートだけに ×0.5～×1.5（0.1刻み）をかける。HC5が×1.0（ハンデなし）。
    レートが小さいほど同じ得点でお邪魔を多く送れる（有利）。マージンタイムで下がったレートにもかける。 */
 const vsHcMul=h=>.5+.1*Math.max(0,Math.min(10,h|0));
 const vsHcText=h=>String(h);
@@ -2711,7 +2791,7 @@ function comOppFree(){const o=VSM.players[1-VSM.cur];if(!o||!o.st||!o.st.grid)re
 const VS_MG_STEP=16000;
 function vsRate(){const base=Math.max(1,VSM.rate);if(VSM.fmt!=='battle'||!(VSM.mgStart>=0))return base;const t=VSM.t-VSM.mgStart*1000;if(t<0)return base;
   const k=1+Math.floor(t/VS_MG_STEP);return Math.max(1,VSM.mgMode==='p'?Math.round(base*(1-.1*k)):Math.floor(base*Math.pow(.75,k)))}
-const vsMgText=()=>VSM.mgStart>=0?TL(`マージン ${VSM.mgStart}秒〜 ${VSM.mgMode==='p'?'−10%':'×3/4'}`,`Margin ${VSM.mgStart}s+ ${VSM.mgMode==='p'?'−10%':'×3/4'}`):TL('マージンなし','No margin');
+const vsMgText=()=>VSM.mgStart>=0?TL(`マージン ${VSM.mgStart}秒～ ${VSM.mgMode==='p'?'－10%':'×3/4'}`,`Margin ${VSM.mgStart}s+ ${VSM.mgMode==='p'?'－10%':'×3/4'}`):TL('マージンなし','No margin');
 // 降らせるお邪魔の種類。rows＝そろった段の数、rest＝ばらばらに降る数（8個以下）
 function vsDropKinds(){
   return{row:VS_OJ_T[VSM.dropRow]||VS_OJ_T.round,rest:VS_OJ_T[VSM.dropRest]||VS_OJ_T.round};}
@@ -2878,12 +2958,12 @@ function vsCenter(){
   const c=VSM.fmt==='contest',bt=VSM.fmt==='battle',st=VS_STAGES[VS.stage];
   $('vsTimeBox').classList.toggle('cy',c||bt);$('vsBlkRow').classList.toggle('off',c||bt);
   $('vsRule').innerHTML=TOUCH?vsRuleTouch():c
-    ?`<b class="vs-seg">VS CONTEST</b><i class="vs-seg vs-stid">STAGE ${vsEsc(st.id)}</i><small class="vs-stnm">${LANG==='en'?'':vsEsc(st.name)}</small><small>${TL('WALLを先に0にした方の勝ち','First to 0 WALLs wins')}</small>`
+    ?`<b class="vs-seg">VS CONTEST</b><i class="vs-seg vs-stid">STAGE ${vsEsc(st.id)}</i><small class="vs-stnm">${vsEsc(nameOf(st))}</small><small>${TL('WALLを先に0にした方の勝ち','First to 0 WALLs wins')}</small>`
     :bt?`<b class="vs-seg">${TL('VS OJAMA BATTLE','VS JUNK BATTLE')}</b><small>${TL('レート','RATE')} <span id="vsRateNow">${VSM.rate}</span>（${vsMgText()}）<br>${VSM.hc[0]!==5||VSM.hc[1]!==5?`${TL('ハンデ','Handicap')} 1P ${vsHcText(VSM.hc[0])}・2P ${vsHcText(VSM.hc[1])}（${TL('標準5','standard 5')}）<br>`:''}${vsDropText()}</small><small>${VSM.deadline==='clear'?TL('ラインより上のお邪魔は消える','Junk above the line vanishes'):TL('ラインより上にお邪魔が残ったら負け','Junk left above the line loses')}</small><small>${TL('相手を積み上がらせた方の勝ち','Make your opponent top out to win')}</small>`
     :`<b class="vs-seg">VS SCORE ATTACK</b><small>${TL('3分間<br>同点なら BLOCK が少ない方<br>→ MAX CHAIN が多い方','3 minutes<br>Tie: fewer BLOCKS wins<br>→ then higher MAX CHAIN')}</small>`;}
 // タッチ端末の中央欄のルール：幅が狭いので、見出しと要点だけを大きめの字で出す
 function vsRuleTouch(){const st=VS_STAGES[VS.stage];
-  if(VSM.fmt==='contest')return `<b class="vs-seg">VS CONTEST</b><i class="vs-seg vs-stid">STAGE ${vsEsc(st.id)}</i>${LANG==='en'?'':`<small class="vs-stnm">${vsEsc(st.name)}</small>`}`;
+  if(VSM.fmt==='contest')return `<b class="vs-seg">VS CONTEST</b><i class="vs-seg vs-stid">STAGE ${vsEsc(st.id)}</i><small class="vs-stnm">${vsEsc(nameOf(st))}</small>`;
   if(VSM.fmt==='battle')return `<b class="vs-seg">${TL('VS OJAMA BATTLE','VS JUNK BATTLE')}</b><small>${TL('レート','RATE')} <span id="vsRateNow">${VSM.rate}</span></small>`;
   return `<b class="vs-seg">VS SCORE ATTACK</b><small>${TL('3分間','3 minutes')}</small>`;}
 /* タッチ端末（横向き）の対戦画面の配置：左右の端に1人用の横向きと同じ操作ボタン、その上にメニュー・音のボタン、
@@ -3042,11 +3122,11 @@ function vsExit(){
   vsActive=false;vsStageDef=null;VSM.started=false;VSM.joining=false;pieceRng=Math.random;countdownEligible=new Set();movingSet=new Set();document.body.classList.remove('vs-on');
   if(TOUCH)vsTouchUnmount();
   relayout();titleScreen();}
-/* ---------- 対戦用モード：COM（Lv0〜9） ----------
+/* ---------- 対戦用モード：COM（Lv0～9） ----------
    ・盤面を数字の表に写して「この位置・向きに置いたら、何が消えて、何連鎖して、どれだけ高くなるか」を先読みする（簡易版の落下・消去）。
      色ブロック・虹・角丸お邪魔は1個ずつ落ち、それ以外（四角のお邪魔・固定ブロック・爆弾など）は動かないものとして扱う。
-   ・Lv0〜2：今の組だけを見る（迷いが多い）。Lv3〜4：連鎖のタネ（あと1個で連鎖する形）も見る。
-     Lv5〜7：次の組まで読み、その先の連鎖のタネも見る（Lvが上がるほど広く・重く見る）。
+   ・Lv0～2：今の組だけを見る（迷いが多い）。Lv3～4：連鎖のタネ（あと1個で連鎖する形）も見る。
+     Lv5～7：次の組まで読み、その先の連鎖のタネも見る（Lvが上がるほど広く・重く見る）。
      Lv8：連鎖の土台を育てて20連鎖以上を狙う。Lv9：Lv8と同じ読みで、考える時間なし・1フレームに1操作の最速で動く（本気の最強）。
      Lv9は目標の連鎖数を決めず、相手を埋め切れる量を送れる連鎖になったら撃つ（届かなければ高さの限界まで育てる）。
      Lv8は相手の空きの半分を埋められる大連鎖ができたら撃つ（Lv7とLv9の間の考え方）。
@@ -3606,7 +3686,7 @@ function helpScreen(back){
     <ul><li>Only color blocks fall. If color blocks pile up above the red line, it's game over.</li>
     <li>You level up based on how many color blocks you clear! The higher the level, the faster they fall.</li>
     <li>Your score grows with the blocks you clear, your chains, and your level. Link chains together for a high score.</li>
-    <li>At first you can pick a starting level from Lv0–20. Reach a higher level during play and you can start from there too.</li></ul>
+    <li>At first you can pick a starting level from Lv0-20. Reach a higher level during play and you can start from there too.</li></ul>
     <h3>Score Attack</h3>
     <ul><li>Like Endless, you score points by clearing color blocks. The time limit is 3 minutes.</li>
     <li>If color blocks pile up above the red line, it's game over and that run won't be recorded.</li>
@@ -3616,10 +3696,10 @@ function helpScreen(back){
   <details class="help-details"><summary>Versus</summary>
     <p>Pick "Versus" on the home screen to play against COM or a second player (2P). On phones and tablets, turn your device sideways to play against COM: you play 1P with the on-screen buttons, and 2P is always COM. You can't save & quit during a match.</p>
     <h3>Junk Battle</h3><p>Clearing color blocks builds up junk based on your score (scored the same way as Endless level 0, with 1 junk for every RATE points). Your total shows as "POWER" at the top center of the board. Each time a pair's chain ends, all the POWER from that pair slams into your FALL, and anything left over flies at your opponent as a ball of light. If your opponent's balls are flying at you too, they collide in midair and cancel out, and only what's left of the bigger one gets through. Junk headed your way shows as "FALL" at the top right of the board. If POWER cancels some FALL, the rest of the FALL waits until the next pair. When a pair ends with no cancelling, the remaining FALL drops on you.</p>
-    <p>The "Handicap" setting (0–10) multiplies only that player's RATE by ×0.5–×1.5. 5 is standard (no handicap). The lower the number, the lower the RATE, so the same chain sends more junk.</p>
+    <p>The "Handicap" setting (0-10) multiplies only that player's RATE by ×0.5-×1.5. 5 is standard (no handicap). The lower the number, the lower the RATE, so the same chain sends more junk.</p>
     <p>Once the "Margin Time" setting runs out, the RATE drops every 16 seconds (×3/4 each time, or 10% of the starting RATE each time, down to 1), so the same chain sends more and more junk.</p>
     <p>When 8 or fewer junk fall, they land one each in scattered columns; 9 makes exactly one full row. Up to 5 rows (45 junk) can fall at once. In the settings you can choose what happens to junk left above the red line after it lands: with "Lose if any remain," even one means you lose; with "Vanish," it just goes poof.</p>
-    <p>You can choose the junk type in the settings. For both "Row" (9 falling together) and "Scattered" (1–8 falling), pick from Round, Hard Round, Square, and Hard Square (or set both at once). Square junk sticks to neighboring junk and falls together, just like in Contest. Round junk doesn't stick, so each one falls on its own.</p>
+    <p>You can choose the junk type in the settings. For both "Row" (9 falling together) and "Scattered" (1-8 falling), pick from Round, Hard Round, Square, and Hard Square (or set both at once). Square junk sticks to neighboring junk and falls together, just like in Contest. Round junk doesn't stick, so each one falls on its own.</p>
     <h3>Contest</h3><p>Both players start on the same Versus stage, and whoever clears every WALL first wins. STOCK is unlimited, and you can't send junk. Your remaining WALLs show at the top right of the board, and the elapsed time shows under TIME in the center column. If both players clear their WALLs at the same moment, it's a draw.</p>
     <h3>Score Attack</h3><p>A 3-minute score battle. On a tie, whoever cleared fewer blocks wins; if that's tied too, the higher max chain wins.</p>
     <p>Wins keep counting even if you change the format or rules. To set them back to 0, press "Reset wins" in the settings. You can also toggle fullscreen with L1 on a controller (ZL on Switch controllers).</p>
@@ -3628,7 +3708,12 @@ function helpScreen(back){
     <h3>Controllers</h3><p>You can use a PS4 controller or a Nintendo Switch Pro Controller. Connect two over Bluetooth for 2-player matches. Chrome (or Edge) is the recommended browser.</p>
   </details>
   <details class="help-details"><summary>Records & Other Controls</summary>
-    <h3>Records</h3><p>In Contest, your record is how much STOCK you had left when you cleared the stage. Records are saved in this browser. To move your clear records and scores to another device, go to "Data" on the title screen and use "Transfer Data."</p>
+    <h3>Records</h3><p>In Contest, your record is how much STOCK you had left when you cleared the stage.</p>
+    <h3>Records & Data Codes</h3><p>Your records are saved automatically in the browser you're using. But the browser may sometimes erase them.</p>
+    <ul><li>In Safari on iPhone, iPad, or Mac, they may be erased if you don't play for about 7 days.</li><li>In any browser, they won't be kept if you clear your history or site data, or play in a private window.</li></ul>
+    <p>Keep important records safe with a Data Code. Copy one from "Get Data Code" on the results screen, or from "Data" → "Data Code" in 1 Player, and paste it into a note.</p>
+    <p>If your records are erased, or you want to play on another device, just load the code on the Data Code screen. The better record of each one is kept.</p>
+    <p>A code only holds your records up to when you got it, so get a new one now and then. Paused games aren't included.</p>
     <h3>When Rotation Won't Work</h3><p>If the spot you're rotating into is blocked by a wall or a block, the pair gets pushed 1 space the other way and rotates. If both sides (left and right, or top and bottom) are blocked so it can't rotate, rotate once more to flip it top-to-bottom (or left-to-right). Any mix of left and right rotations works. After a pair lands you can still move it for a moment, but it locks in place after a short time.</p>
   </details>
   <div class="row"><button class="btn main" data-act="closehelp">Close</button></div></div>`:`<div class="help-screen"><div class="screen-header"><h2>遊び方</h2><button class="btn" type="button" data-act="closehelp">閉じる</button></div>
@@ -3674,7 +3759,7 @@ function helpScreen(back){
     <ul><li>色ブロックだけが落ちてくるよ。色ブロックが赤いラインより上に積み上がるとゲームオーバー。</li>
     <li>色ブロックを消した数に応じてレベルアップ！ レベルが上がるほど落下速度も上がるよ。</li>
     <li>得点は、消したブロックの数・連鎖数・レベルに応じて増えるよ。連鎖をつなげてハイスコアを目指そう。</li>
-    <li>スタートレベルは最初はLv0〜20から選べるよ。プレイ中にもっと高いレベルへ到達すると、そのレベルからも始められるようになるよ。</li></ul>
+    <li>スタートレベルは最初はLv0～20から選べるよ。プレイ中にもっと高いレベルへ到達すると、そのレベルからも始められるようになるよ。</li></ul>
     <h3>スコアアタック</h3>
     <ul><li>エンドレスと同じく、色ブロックを消して得点を稼ぐモード。制限時間は3分だよ。</li>
     <li>赤いラインより上に色ブロックが積み上がるとゲームオーバーになり、そのプレイは記録されないよ。</li>
@@ -3684,32 +3769,35 @@ function helpScreen(back){
   <details class="help-details"><summary>対戦用モード</summary>
     <p>最初の画面で「対戦用モード」を選ぶと、COMや2P（もう1人）と対戦できるよ。スマホ・タブレットでは、横向きにするとCOMと対戦できるよ（1Pを画面のボタンで操作して、2PはCOMになるよ）。対戦中は中断できないよ。</p>
     <h3>お邪魔バトル</h3><p>色ブロックを消すと、得点に応じてお邪魔が貯まるよ（得点はエンドレスのレベル0と同じ計算。レートの点数ごとにお邪魔1個）。貯まった数は盤面上部の中央に「POWER」として出て、各組の連鎖が終わるたびに、その組で貯めたPOWERをまとめてFALLにぶつけるよ。余った分は光の玉になって相手に飛んでいくよ。相手からも玉が飛んできていたら空中でぶつかって打ち消し合い、多い方の残りだけが届くよ。自分に降ってくる予定のお邪魔は盤面上部の右に「FALL」として出るよ。POWERがFALLにぶつかって相殺した場合は、残ったFALLも次の組まで保留されるよ。相殺が発生しなかった組の終了時に、残っているFALLが降ってくるよ。</p>
-    <p>対戦設定の「ハンデ」（0〜10）は、その人のレートだけに×0.5〜×1.5をかけるよ。5が標準（ハンデなし）。数字が小さいほどレートが下がって、同じ連鎖でもお邪魔をたくさん送れるよ。</p>
+    <p>対戦設定の「ハンデ」（0～10）は、その人のレートだけに×0.5～×1.5をかけるよ。5が標準（ハンデなし）。数字が小さいほどレートが下がって、同じ連鎖でもお邪魔をたくさん送れるよ。</p>
     <p>対戦設定の「マージンタイム」を過ぎると、16秒ごとにレートが下がって（×3/4ずつ、または初めのレートの10%ずつ。最低1）、同じ連鎖でも送れるお邪魔がだんだん増えていくよ。</p>
     <p>降ってくるお邪魔は、8個以下ならばらばらの列に1個ずつ、9個でちょうど1段分。一度に降るのは最大5段（45個）までだよ。降り終わったときに赤いラインより上に残ったお邪魔の扱いは、対戦設定で選べるよ。「残ったら負け」なら1個でも残ると負け、「消える」なら「しゅっ」と消えるよ。</p>
-    <p>${TL('お邪魔の種類は対戦設定で選べるよ。一列（9個）と、ばらばら（1〜8個）を別々に選べるよ。角丸・固い角丸・四角・固い四角に加えて、色ブロックそのものが直接落ちてくる「色」「色(白黒)」「色(虹)」「色(白黒虹)」「白黒」と、色ブロックを氷に閉じこめた「色＋氷」4種類があるよ。「色」は8色、「色(白黒)」は8色に白・黒を加えた候補、「色(虹)」は8色に虹を加えた候補、「色(白黒虹)」は8色に白・黒・虹を加えた候補だよ。「白黒」はFALLが降るたびに、2個ずつペアを作って、各ペアごとに[白, 黒]か[黒, 白]を独立して抽選し、それらをつなげて落とすよ。だからペアの境目では同じ色が続くこともあるよ。奇数個なら最後の1個は次に抽選したペアの先頭になるよ。色ブロックは同じ色が2個以上つながると消えて、虹は開いた辺でどの色ともつながるよ。色ブロックと氷の中身は、候補が一巡するまで重複しないよ。四角のお邪魔はとなりのお邪魔とくっついて落ち、角丸は1個ずつ落ちるよ。色ブロックとして落ちてきたものは、赤いラインより上に残ると通常の色ブロックと同じくゲームオーバーになるよ。','In Versus settings, choose the type separately for a full row (9) and scattered pieces (1–8). Along with Round, Hard Round, Square and Hard Square, you can choose direct-falling Color, Color (B/W), Color (Rainbow), or Color (B/W + Rainbow) blocks, as well as alternating Black & White and the four Color + Ice types. The direct Color types drop actual blocks, not ice. For Black & White, each FALL drop builds independent two-block pairs, randomly choosing [White, Black] or [Black, White] for each pair, then concatenating them. Adjacent pairs may therefore put the same color side by side. If the count is odd, the final single block is the first member of another randomly chosen pair. Matching colors clear when 2 or more connect; Rainbow connects to any color along an open side. Each color or ice-content pool is shuffled so every candidate appears before one repeats. Square junk sticks to neighboring junk and falls together; Round junk falls one at a time. Direct-falling color blocks use the normal color-block top-out rule.')}</p><p>${TL('カウントダウンブロックは10から始まり、持ち主が1組置くたびに1減るよ。0になると固いお邪魔に変わるよ。','Countdown junk starts at 10. It decreases by 1 after each pair its owner places, then becomes Hard Square junk at 0.')}</p>
+    <p>${TL('お邪魔の種類は対戦設定で選べるよ。一列（9個）と、ばらばら（1～8個）を別々に選べるよ。角丸・固い角丸・四角・固い四角に加えて、色ブロックそのものが直接落ちてくる「色」「色(白黒)」「色(虹)」「色(白黒虹)」「白黒」と、色ブロックを氷に閉じこめた「色＋氷」4種類があるよ。「色」は8色、「色(白黒)」は8色に白・黒を加えた候補、「色(虹)」は8色に虹を加えた候補、「色(白黒虹)」は8色に白・黒・虹を加えた候補だよ。「白黒」はFALLが降るたびに、2個ずつペアを作って、各ペアごとに[白, 黒]か[黒, 白]を独立して抽選し、それらをつなげて落とすよ。だからペアの境目では同じ色が続くこともあるよ。奇数個なら最後の1個は次に抽選したペアの先頭になるよ。色ブロックは同じ色が2個以上つながると消えて、虹は開いた辺でどの色ともつながるよ。色ブロックと氷の中身は、候補が一巡するまで重複しないよ。四角のお邪魔はとなりのお邪魔とくっついて落ち、角丸は1個ずつ落ちるよ。色ブロックとして落ちてきたものは、赤いラインより上に残ると通常の色ブロックと同じくゲームオーバーになるよ。','In Versus settings, choose the type separately for a full row (9) and scattered pieces (1-8). Along with Round, Hard Round, Square and Hard Square, you can choose direct-falling Color, Color (B/W), Color (Rainbow), or Color (B/W + Rainbow) blocks, as well as alternating Black & White and the four Color + Ice types. The direct Color types drop actual blocks, not ice. For Black & White, each FALL drop builds independent two-block pairs, randomly choosing [White, Black] or [Black, White] for each pair, then concatenating them. Adjacent pairs may therefore put the same color side by side. If the count is odd, the final single block is the first member of another randomly chosen pair. Matching colors clear when 2 or more connect; Rainbow connects to any color along an open side. Each color or ice-content pool is shuffled so every candidate appears before one repeats. Square junk sticks to neighboring junk and falls together; Round junk falls one at a time. Direct-falling color blocks use the normal color-block top-out rule.')}</p><p>${TL('カウントダウンブロックは10から始まり、持ち主が1組置くたびに1減るよ。0になると固いお邪魔に変わるよ。','Countdown junk starts at 10. It decreases by 1 after each pair its owner places, then becomes Hard Square junk at 0.')}</p>
     <h3>コンテスト</h3><p>2人とも同じ対戦用ステージから始めて、WALLを先に全部なくした方の勝ち。STOCKは無制限で、お邪魔は送れないよ。盤面上部の右に残りのWALL、中央の列のTIMEに経過時間が出るよ。2人が同時にWALLをなくしたら引き分けだよ。</p>
     <h3>スコアアタック</h3><p>3分間のスコア勝負。同点なら消したブロックの数が少ない方、それも同じなら最大連鎖が多い方の勝ちだよ。</p>
     <p>勝ち数は、形式やルールを変えても続けて数えるよ。0に戻したいときは、対戦設定の「勝ち数をリセット」を押してね。コントローラーのL1（Switchのコントローラーは ZL）で全画面の切り替えもできるよ。</p>
     <p>どの形式でも、参加する人がそろったら「ゲーム開始」を押すと、3・2・1のカウントダウンのあとに始まるよ。組ブロックは対戦設定で、2人に同じ順番で配るか、それぞれ別々に生成するか選べるよ。別々にする場合も、1人用と同じ方法で色を決めるよ。途中でゲームオーバーになったら、相手の勝ちになるよ。</p>
-    <h3>COM</h3><p>対戦設定の1P・2Pは、「参加」なら人が操作して、「COM」ならCOMが操作するよ。2Pを「COM」にすると、1人でCOMと対戦できるよ。1PもCOMにすると、COM同士の対戦を観戦できるよ（強さは別々に選べるよ）。強さはLv0〜9。Lvが上がるほど考えるのも操作も速くなって、次の組ブロックまで読んで連鎖を狙ってくるよ。Lv5からは、上が塞がった横穴にも、下移動と左右移動を組み合わせてもぐり込ませてくるよ。Lv8は連鎖の土台を育てて、大連鎖で一気に追い詰めてくるよ。Lv9はLv8と同じ読みのまま、考える時間なし・最速の操作で攻めてくる本気の最強。連鎖数の目標を決めず、相手を埋め切れるだけの連鎖ができたら撃ってくるよ。コンテストではWALLを壊す効率を、スコアアタックでは大連鎖での高得点を狙って、Lvが高いほど上手に立ち回るよ。</p>
+    <h3>COM</h3><p>対戦設定の1P・2Pは、「参加」なら人が操作して、「COM」ならCOMが操作するよ。2Pを「COM」にすると、1人でCOMと対戦できるよ。1PもCOMにすると、COM同士の対戦を観戦できるよ（強さは別々に選べるよ）。強さはLv0～9。Lvが上がるほど考えるのも操作も速くなって、次の組ブロックまで読んで連鎖を狙ってくるよ。Lv5からは、上が塞がった横穴にも、下移動と左右移動を組み合わせてもぐり込ませてくるよ。Lv8は連鎖の土台を育てて、大連鎖で一気に追い詰めてくるよ。Lv9はLv8と同じ読みのまま、考える時間なし・最速の操作で攻めてくる本気の最強。連鎖数の目標を決めず、相手を埋め切れるだけの連鎖ができたら撃ってくるよ。コンテストではWALLを壊す効率を、スコアアタックでは大連鎖での高得点を狙って、Lvが高いほど上手に立ち回るよ。</p>
     <h3>コントローラー</h3><p>PS4コントローラーやNintendo Switch Proコントローラーが使えるよ。Bluetoothで2台つなげば、2人で対戦できるよ。ブラウザはChrome（またはEdge）がおすすめ。</p>
   </details>
   <details class="help-details"><summary>記録・その他の操作</summary>
-    <h3>記録</h3><p>コンテストでは、ステージをクリアしたときに残っていたSTOCKの数が記録になるよ。記録はこのブラウザに保存されるよ。クリア記録やスコアをほかの端末へ移すときは、タイトル画面の「データ管理」から「データ引継ぎ」を使ってね。</p>
+    <h3>記録</h3><p>コンテストでは、ステージをクリアしたときに残っていたSTOCKの数が記録になるよ。</p>
+    <h3>記録とデータコード</h3><p>記録は、今使っているブラウザの中に自動で保存されるよ。ただし、ブラウザの仕組みで消えてしまうことがあるんだ。</p>
+    <ul><li>iPhone・iPad・MacのSafariでは、7日くらい遊ばずにいると消えることがあるよ。</li><li>ほかのブラウザでも、履歴やサイトのデータを消したり、プライベートモードで遊んだりすると、記録は残らないよ。</li></ul>
+    <p>大事な記録は「データコード」で残しておこう。結果画面の「データコードを発行」か、1人用モードの「データ管理」→「データコード」でコピーして、メモなどに貼っておいてね。</p>
+    <p>記録が消えたときや、ほかの端末で遊びたいときは、「データコード」の画面で読み込めば元どおり。今ある記録と比べて、いい方が残るよ。</p>
+    <p>コードに入るのは、発行したときまでの記録だよ。ときどき新しく発行してね。中断中のゲームは入らないよ。</p>
     <h3>回転がうまくいかないとき</h3><p>回転する先が壁やブロックで塞がっているときは、反対側に1マス押し出されて回転するよ。左右（上下）の両方が塞がっていて回転できないときは、回転操作をもう1回行うと上下（左右）を入れ替えられるよ。左回転・右回転のどちらの組み合わせでもOK。地面に着いても少しの間は動かせるけど、時間が経つと固定されるよ。</p>
   </details>
   <div class="row"><button class="btn main" data-act="closehelp">閉じる</button></div></div>`);
-  drawHelpScenes();}
+  withTone(0,drawHelpScenes);}
 function resume(){hideOv();document.querySelector('.board').classList.remove('is-paused');phase=prevPhase||'play'}
 document.addEventListener('change',e=>{const b=e.target.closest('select[data-act]');if(!b)return;ac();if(vsAct(b.dataset.act,b))return;});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='SELECT')return;ac();const a=b.dataset.act;
   if(b.dataset.confirm&&!b.dataset.armed){b.dataset.armed='1';b.textContent=TL('もう一度押すと'+b.textContent,'Press again: '+b.textContent);b.classList.add('main');return}
   if(vsAct(a,b))return;
-  if(a==='start'){const i=+b.dataset.i;if(i===0&&!storyPrologueSeen()&&!best[sid(0)])playStory(0,()=>startStage(0));else startStage(i)}
-  else if(a==='story')storyListScreen();
-  else if(a==='storyplay'){const k=+b.dataset.i;if(!storyRead(k))return;playStory(k,()=>storyListScreen(`[data-act=storyplay][data-i="${k}"]`))}
-  else if(a==='taleplay'){const k=+b.dataset.i;if(!baseCleared()||!BLOCK_TALES[k])return;playTale(k,()=>storyListScreen(`[data-act=taleplay][data-i="${k}"]`))}
+  if(a==='start'){const i=+b.dataset.i;if(i!==0||!ST.opening(()=>startStage(0)))startStage(i)}
+  else if(ST.act(a,b)){}
   else if(a==='mode'){tMode=b.dataset.m;titleScreen(undefined,null,false,true)}
   else if(a==='lv'){selLv=Math.max(0,Math.min(maxSelectableStartLevel(),selLv+ +b.dataset.d));titleScreen(undefined,`[data-act="lv"][data-d="${b.dataset.d}"]`,true)}
   else if(a==='endless')startEndless(selLv);
@@ -3741,280 +3829,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='zukan')zukanScreen(phase==='pause');
   else if(a==='closezukan'){if(phase==='pause')suspendPausePanel();else titleScreen()}
   else if(a==='xcopy')xferCopy();
+  else if(a==='code')codeShow(b);
+  else if(a==='codecopy')copyCode($('cdOut'),codeMsg);
+  else if(a==='codeclose')codeClose();
   else if(a==='xload')xferLoad();
   else if(a==='lang'){LANG=LANG==='en'?'ja':'en';try{localStorage.setItem(LANG_KEY,LANG)}catch(e){}refreshLang();rootScreen();setTimeout(()=>{const b=panel.querySelector('[data-act=lang]');if(b)b.focus()},0)}
-  else if(a==='sound'){muted=!muted;setWebAudioSessionType(muted?'ambient':'playback');if(!muted){lastAudioGestureAt=-Infinity;audioProbeFromGesture()}for(const x of document.querySelectorAll('[data-act=sound]'))x.textContent=sndLabel();try{localStorage.setItem('luminousflux.mute',muted?'1':'0')}catch(e){}}});
+  else if(a==='sound'){muted=!muted;setWebAudioSessionType(muted?'ambient':'playback');if(muted)audioRelease();else audioProbeFromGesture();for(const x of document.querySelectorAll('[data-act=sound]'))x.textContent=sndLabel();try{localStorage.setItem('luminousflux.mute',muted?'1':'0')}catch(e){}}});
 /* ---------- ものがたり（コンテスト） ----------
-   ・はじまり（STORY 00）は、初めて1面を選んだときに出す。以後は5の倍数の面を初めてクリアした瞬間に1話ずつ（STORY 01〜20）。
-   ・クリアした瞬間に画面がホワイトアウトし、真っ白になったら景色とメッセージウィンドウが浮かび上がる。閉じると今までどおり結果画面へ。
-   ・景色は「空から見下ろした夜の街を、お邪魔の層が覆っている」1枚の絵。話が進むほど 普通→固い→でか→でか固い の順に壁がはがれ、
-     その回で壊した分は砕けて消える。100面で最後の壁が消え、ふたつの光と朝焼けが出る。
-   ・100面の話を読み終えると、しばらく置いてからクレジットが流れ、最後に「これからも あそんでね」のメッセージが出る。
-   ・100面をクリアすると、読み返しの一覧に「ひかりの おはなし」（ブロック30種類を ちいさな ひかりが語る話）が加わる。
-   ・読んだ話はコンテストのメニュー「ものがたり」から読み返せる。1〜100面を全部クリアするまでは、総数を出さず「STORY 05」とだけ表示する。 */
-const STORY_SEEN_KEY='luminousflux.story-prologue-v1';
-const STORIES=__DATA('STORIES');
-const STORY_LAST=STORIES.length-1;
-const storyPages=k=>(LANG==='en'&&STORIES[k][2])||STORIES[k][1];
-// その話を読んだことがあるか：はじまりは一度表示したら、ほかは対応する面をクリアしていれば
-const storyRead=k=>k===0?(storyPrologueSeen()||!!best[sid(0)]):!!best[sid(STORIES[k][0]-1)];
-const storyLabel=k=>'STORY '+String(k).padStart(2,'0')+(baseCleared()?' / '+String(STORY_LAST).padStart(2,'0'):'');
-// 初めてクリアした面に対応する話（なければ-1）
-const storyForStage=i=>i<100?STORIES.findIndex(s=>s[0]===i+1&&s[0]>0):-1;
-function storyPrologueSeen(){try{return localStorage.getItem(STORY_SEEN_KEY)==='1'}catch(e){return true}}
-function storyMarkPrologue(){try{localStorage.setItem(STORY_SEEN_KEY,'1')}catch(e){}}
-/* --- 景色 --- */
-function storyRng(seed){let s=seed>>>0;return()=>{s=s+0x6D2B79F5>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
-const STORY_COLS=12;
-// 見えている層：0普通 1固い 2でか 3でか固い 4なし（街が見える）。中央（あのこのいる場所）ほど最後まで残る。
-function storyGrid(rows){const r=storyRng(7),rc=[],rb=[];for(let y=0;y<rows;y++){rc.push([]);for(let x=0;x<STORY_COLS;x++)rc[y].push(r())}
-  for(let y=0;y<rows;y+=2){rb.push([]);for(let x=0;x<STORY_COLS;x+=2)rb[y/2].push(r())}return{rows,rc,rb}}
-function storyLayer(G,x,y,k){if(k>=STORY_LAST)return 4;const p=k/STORY_LAST,cb=(cx,cy)=>Math.max(0,1-Math.hypot(cx+.5-STORY_COLS/2,cy+.5-G.rows/2)/5)*1.2;
-  if(G.rc[y][x]<.04)return 4;// 表面のところどころの小さなすき間
-  let v=Math.floor(p*4.6+(G.rc[y][x]-.5)*1.4-cb(x,y)+.15);v=Math.max(0,Math.min(4,v));
-  if(v>=2){const bx=x>>1,by=y>>1;v=Math.floor(p*4.6+(G.rb[by][bx]-.5)*1.4-cb(bx*2+.5,by*2+.5)+.15);v=Math.max(2,Math.min(4,v))}
-  return v}
-// lights を渡すと、明かりの点は描かずに位置（[x,y,大きさ]）だけを集める（あとで瞬かせて描くため）。乱数の使い方は変えない
-function storyCity(w,h,k,lights){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),r=storyRng(11),t=k/STORY_LAST;
-  g.fillStyle='#05070e';g.fillRect(0,0,w,h);const bw=w/7.5,bh=h/9;
-  for(let by=0;by<h;by+=bh)for(let bx=0;bx<w;bx+=bw){g.fillStyle='#0d101b';g.fillRect(bx+bw*.09,by+bh*.1,bw*.82,bh*.8);
-    for(let i=0;i<7;i++){const on=r()<.25+.6*t,x=bx+bw*.13+r()*bw*.68,y=by+bh*.15+r()*bh*.62;if(on){const sz=Math.max(1.5,w/240);if(lights)lights.push([x,y,sz]);else{g.fillStyle='#ffd678';g.fillRect(x,y,sz,sz)}}}}
-  g.fillStyle='#ff9e46';for(let y=0;y<h;y+=bh)for(let x=0;x<w;x+=w/90)g.fillRect(x,y,1,1);
-  for(let x=0;x<w;x+=bw)for(let y=0;y<h;y+=h/90)g.fillRect(x,y,1,1);
-  if(k>=STORY_LAST){const gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,'rgba(255,190,130,0)');gr.addColorStop(.35,'rgba(255,190,130,.12)');gr.addColorStop(1,'rgba(255,196,140,.62)');g.fillStyle=gr;g.fillRect(0,0,w,h)}
-  return c}
-function storyDrawWalls(g,G,cs,k,skip){
-  for(let y=0;y<G.rows;y++)for(let x=0;x<STORY_COLS;x++){const v=storyLayer(G,x,y,k);if(v>1||(skip&&skip(x,y)))continue;
-    g.save();g.translate(x*cs,y*cs);zkSlab(g,cs,v===1);g.restore()}
-  for(let y=0;y<G.rows;y+=2)for(let x=0;x<STORY_COLS;x+=2){const v=storyLayer(G,x,y,k);if(v!==2&&v!==3||(skip&&skip(x,y)))continue;
-    g.save();g.translate(x*cs,y*cs);g.beginPath();g.rect(0,0,cs*2,cs*2);g.clip();zkSlab(g,cs*2,v===3);g.restore()}}
-/* --- 再生 --- */
-let story=null,storyEl=null;
-const storyActive=()=>!!story;
-function storyEnsureEl(){if(storyEl)return;storyEl=document.createElement('div');storyEl.id='story';storyEl.setAttribute('role','dialog');storyEl.setAttribute('aria-modal','true');
-  storyEl.innerHTML='<canvas></canvas><p class="story-sr" aria-live="polite"></p>';document.body.appendChild(storyEl);
-  storyEl.addEventListener('pointerdown',e=>{e.preventDefault();storyAdvance()});
-  addEventListener('keydown',e=>{if(!story)return;e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;if(['Enter','Space',' ','Escape','KeyZ','KeyX','ArrowDown','ArrowRight'].includes(e.code||e.key)||e.key===' ')storyAdvance()},true);
-  addEventListener('resize',()=>{if(story)story.layout=null})}
-function playStory(k,onEnd){storyEnsureEl();if(k===0)storyMarkPrologue();
-  document.body.classList.add("story-active");
-  story={k,page:0,chars:0,t0:performance.now(),tType:0,stage:'white',onEnd,layout:null,padPrev:true};
-  storyEl.style.opacity='1';storyEl.classList.add('on');stageTipHide();requestAnimationFrame(storyFrame)}
-function storyAdvance(){const s=story;if(!s)return;const now=performance.now();
-  if(s.stage==='cred'){credAdvance(s,now);return}
-  if(s.stage==='white'||s.stage==='reveal'){if(s.stage==='white')hideOv();s.stage='type';s.tType=now;s.chars=0;s.t0=now-2000;return}
-  if(s.stage!=='type')return;
-  const total=sPages(s)[s.page].join('').length;
-  if(s.chars<total){s.chars=total;return}
-  if(s.page<sPages(s).length-1){s.page++;s.chars=0;s.tType=now;sfx.move&&sfx.move();return}
-  // 最後の話（100面）を読み終えたら、しばらく置いてからクレジットへ
-  if(s.tale==null&&s.k===STORY_LAST){credStart(s,now);return}
-  s.stage='out';s.tOut=now}
-function storyPad(){const s=story;if(!s)return;let on=false;
-  for(const gp of (navigator.getGamepads?[...navigator.getGamepads()]:[])){if(!gp||!gp.connected)continue;for(const i of [0,1,9])if(gp.buttons[i]&&gp.buttons[i].pressed)on=true}
-  if(on&&!s.padPrev)storyAdvance();s.padPrev=on}
-function storyLayout(s){const cv=storyEl.querySelector('canvas'),d=Math.min(2,devicePixelRatio||1),vw=innerWidth,vh=innerHeight;
-  cv.width=Math.round(vw*d);cv.height=Math.round(vh*d);cv.style.width=vw+'px';cv.style.height=vh+'px';
-  // 縦長の画面は「景色の下にウィンドウ」、横長の画面は「景色の右にウィンドウ」
-  const land=vw>vh*1.15,pcWide=document.documentElement.dataset.layout==='land'&&document.documentElement.dataset.input==='mouse';let fs,mx,my,mw,mh0,wx,wy,ww,wh;
-  if(land){const H=vh-16;mw=Math.min(H*.8,(vw-28)*.5);const avail=vw-28-mw;
-    if(pcWide){
-      // PC版のみストーリー文字を約1.5倍にし、左の盤面は画面の高さを最後まで使う。
-      fs=Math.max(13,Math.min(51,H*.09,avail/16.5));
-      ww=Math.min(avail,fs*16.5);wh=fs*1.3+fs*1.55*4+fs*1.6;mh0=H;
-    }else{
-      // レスポンシブ表示は従来の文字サイズ・盤面サイズに戻す。
-      fs=Math.max(13,Math.min(34,H*.075,avail/15.0));
-      ww=Math.min(avail,fs*16.5);wh=fs*1.3+fs*1.55*4+fs*1.6;mh0=H;
-    }
-    const x0=(vw-(mw+12+ww))/2;mx=x0;my=8;wx=x0+mw+12;wy=(vh-wh)/2}
-  else{const W=Math.min(vw-16,520),H=Math.min(vh-16,W*1.6),x0=(vw-W)/2,y0=(vh-H)/2;fs=Math.max(15,Math.min(34,W*.065));
-    wh=fs*1.3+fs*1.55*4+fs*1.6;mw=W;mh0=H-wh-10;mx=x0;my=y0;wx=x0;wy=y0+H-wh;ww=W}
-  if(s.tale!=null){s.layout=taleLayout(s,{d,fs,lh:fs*1.55,mx,my,mw,mapH:mh0,wx,wy,ww,winH:wh});return}
-  const lh=fs*1.55,cs=mw/STORY_COLS,rows=Math.ceil(mh0/cs/2)*2,G=storyGrid(rows);
-  const prev=s.k>0?s.k-1:0,mk=(kk,skip,lt)=>{const c=document.createElement('canvas');c.width=Math.round(mw*d);c.height=Math.round(rows*cs*d);const g=c.getContext('2d');g.scale(d,d);
-    g.drawImage(storyCity(Math.round(mw*d),Math.round(rows*cs*d),kk,lt),0,0,mw,rows*cs);storyDrawWalls(g,G,cs,kk,skip);return c};
-  const lights=[];const after=mk(s.k,null,lights);
-  // 瞬く明かり：壁のないマス（storyLayer が 4）に収まっている点だけを残す。壁に覆われた空の星は見えない
-  // （壁の描き方と同じ判定：そのマスに小さい壁があるか、2×2の左上のマスに大きい壁があれば覆われている）
-  const open=(px,py)=>{const x=Math.floor(px/cs),y=Math.floor(py/cs);if(x<0||y<0||x>=STORY_COLS||y>=rows)return false;const a=storyLayer(G,x&~1,y&~1,s.k);return storyLayer(G,x,y,s.k)>1&&a!==2&&a!==3};
-  const pr=storyRng(23),stars=[];for(const [x,y,z] of lights){const lx=x/d,ly=y/d,lz=z/d;if(open(lx,ly)&&open(lx+lz,ly)&&open(lx,ly+lz)&&open(lx+lz,ly+lz))stars.push([lx,ly,lz,pr()*Math.PI*2])}
-// その回で壊した分（前の話では残っていて、今は無いマス）だけを別に描いて、砕ける演出に使う
-  const broken=[];if(s.k>0)for(let y=0;y<rows;y++)for(let x=0;x<STORY_COLS;x++){const a=storyLayer(G,x,y,prev),b=storyLayer(G,x,y,s.k);if(a!==b&&a<4)broken.push([x,y,a])}
-  s.layout={d,fs,lh,mx,my,mw,mapH:mh0,wx,wy,ww,winH:wh,cs,rows,G,after,broken,stars}}
-function storyFrame(now){const s=story;if(!s)return;if(!s.layout)storyLayout(s);const L=s.layout,cv=storyEl.querySelector('canvas'),g=cv.getContext('2d');
-  g.setTransform(L.d,0,0,L.d,0,0);g.clearRect(0,0,cv.width,cv.height);const t=now-s.t0;
-  const WHITE_MS=700,REVEAL_MS=900;
-  if(s.stage==='white'&&t>=WHITE_MS){s.stage='reveal';hideOv()}
-  if(s.stage==='reveal'&&t>=WHITE_MS+REVEAL_MS){s.stage='type';s.tType=now}
-  const sceneA=s.stage==='white'?0:1,whiteA=s.stage==='white'?Math.min(1,t/WHITE_MS):s.stage==='reveal'?1-(t-WHITE_MS)/REVEAL_MS:0;
-  let outA=1;if(s.stage==='out'){outA=Math.max(0,1-(now-s.tOut)/650);storyEl.style.opacity=String(outA);if(outA<=0){const finish=s.onEnd;s.onEnd=null;story=null;storyEl.classList.remove('on');storyEl.style.opacity='1';document.body.classList.remove("story-active");if(finish)finish();return}}else{storyEl.style.opacity='1'}
-  g.globalAlpha=outA;
-  if(sceneA){g.globalAlpha=1;g.fillStyle='#04060b';g.fillRect(0,0,innerWidth,innerHeight);g.globalAlpha=outA;
-    if(s.tale!=null)taleDrawScene(g,L,s,now,t,WHITE_MS,outA);else{
-    const {mx:x0,my:y0,mw:W,cs,rows}=L,mh=rows*cs,top=y0+Math.max(0,(L.mapH-mh)/2);
-    g.save();g.beginPath();g.rect(x0,y0,W,L.mapH);g.clip();g.drawImage(L.after,x0,top,W,mh);
-    // 明かり（星）：2.4秒周期で明るさがゆっくり上下する。点ごとに周期の位置だけずらす
-    g.fillStyle='#ffd678';for(const [lx,ly,lz,ph] of L.stars){g.globalAlpha=outA*(.3+.7*(.5+.5*Math.sin(now*Math.PI*2/2400+ph)));g.fillRect(x0+lx,top+ly,lz,lz)}g.globalAlpha=outA;
-    // 壊した分が砕けて消える
-    const bt=Math.max(0,Math.min(1,(t-WHITE_MS-200)/900));
-    if(bt<1)for(const [x,y,v] of L.broken){if(v>=2&&(x&1||y&1))continue;const sz=v>=2?cs*2:cs,cx=x0+x*cs+sz/2,cy=top+y*cs+sz/2,sc=1+bt*.25;
-      g.save();g.globalAlpha=outA*(1-bt);g.translate(cx,cy);g.scale(sc,sc);g.translate(-sz/2,-sz/2);zkSlab(g,sz,v===1||v===3);g.restore()}
-    // 壁の下の光（あのこ）と、最後のふたつの光
-    const lx=x0+W/2,ly=top+mh/2,glow=(px,py,r,a)=>{const gr=g.createRadialGradient(px,py,0,px,py,r);gr.addColorStop(0,`rgba(255,246,220,${a})`);gr.addColorStop(.35,`rgba(255,226,170,${a*.55})`);gr.addColorStop(1,'rgba(255,200,140,0)');g.fillStyle=gr;g.beginPath();g.arc(px,py,r,0,7);g.fill()};
-    if(s.k>=STORY_LAST){const pulse=.85+.15*Math.sin(now/600);glow(lx-cs*.75,ly,cs*1.6,pulse);glow(lx+cs*.75,ly,cs*1.6,pulse)}
-    else if(s.k>=STORY_LAST-3)glow(lx,ly,cs*(1+.6*(s.k-(STORY_LAST-3))),.35+.12*Math.sin(now/500));
-    g.restore()}
-    // メッセージウィンドウ
-    const wx=L.wx,wy=L.wy,ww=L.ww,wa=(s.stage==='reveal'?Math.max(0,(t-WHITE_MS-REVEAL_MS*.5)/(REVEAL_MS*.5)):1)*(s.cred?Math.max(0,1-(now-s.cred.t0)/600):1);
-    g.globalAlpha=outA*wa;g.fillStyle='rgba(6,10,16,.94)';rr(g,wx+4,wy,ww-8,L.winH-4,8);g.fill();g.strokeStyle='rgba(46,230,255,.5)';g.lineWidth=1.5;g.stroke();
-    g.textAlign='center';g.textBaseline='middle';g.font=`${Math.round(L.fs*.55)}px "Seg157Extra2Black",monospace`;g.fillStyle='#2ee6ff';g.fillText(sLabel(s),wx+ww/2,wy+L.fs*.95);
-    if(s.stage==='type'||s.stage==='out'||s.stage==='cred'){const lines=sPages(s)[s.page];const total=lines.join('').length;
-      if(s.stage==='type'&&s.chars<total)s.chars=Math.min(total,Math.floor((now-s.tType)/55));
-      let left=s.chars;g.font=`${Math.round(L.fs)}px "Seg157Extra2Black","M PLUS 1p",monospace`;if('letterSpacing' in g)g.letterSpacing=`${Math.max(.5,L.fs*.035)}px`;g.shadowColor='rgba(255,214,150,.75)';g.shadowBlur=L.fs*.45;g.fillStyle='#ffecc8';
-      const ty=wy+L.fs*1.3+L.lh*(4-lines.length)/2+L.lh*.5+L.fs*.35;
-      g.globalAlpha=outA*wa;lines.forEach((ln,i)=>{if(left<=0)return;const show=ln.slice(0,left);left-=ln.length;const fullW=g.measureText(ln).width;g.textAlign='left';g.fillText(show,wx+ww/2-fullW/2,ty+i*L.lh)});
-      g.shadowBlur=0;
-      if(s.chars>=total&&s.stage==='type'){g.globalAlpha=outA*wa*(.5+.5*Math.sin(now/180));g.textAlign='center';g.font=`${Math.round(L.fs*.6)}px "Seg157Extra2Black",monospace`;g.fillStyle='#2ee6ff';g.fillText('▼',wx+ww/2,wy+L.winH-L.fs*.85)}
-      if('letterSpacing' in g)g.letterSpacing='0px';
-      const sr=storyEl.querySelector('.story-sr'),txt=lines.join(' ');if(!s.cred&&sr.textContent!==txt)sr.textContent=txt}
-    if(s.cred)credDraw(g,s,now,outA)}
-  if(whiteA>0){g.globalAlpha=outA*whiteA;g.fillStyle='#ffffff';g.fillRect(0,0,innerWidth,innerHeight)}
-  g.globalAlpha=1;requestAnimationFrame(storyFrame)}
-/* ---------- ひかりの おはなし（100面クリア後に読める、ブロックたちの話） ----------
-   ・小さな光が、出会ったブロックについて思うことを2ページずつ語る。画面には、そのブロックが大きく浮かぶ。
-   ・データ（[キー, 日本語の名前, 英語の名前, 日本語のページ, 英語のページ]）は data/story.js にある。 */
-const BLOCK_TALES=__DATA('BLOCK_TALES');
-const taleName=i=>LANG==='en'?BLOCK_TALES[i][2]:BLOCK_TALES[i][1];
-const talePages=i=>(LANG==='en'&&BLOCK_TALES[i][4])||BLOCK_TALES[i][3];
-const taleLabel=i=>'BLOCK '+String(i+1).padStart(2,'0')+' / '+String(BLOCK_TALES.length).padStart(2,'0');
-// いま再生中の話のページとラベル（ものがたり／ひかりの おはなし 共通）
-const sPages=s=>s.tale!=null?talePages(s.tale):storyPages(s.k);
-const sLabel=s=>s.tale!=null?taleLabel(s.tale):storyLabel(s.k);
-function playTale(i,onEnd){storyEnsureEl();
-  document.body.classList.add("story-active");
-  story={k:STORY_LAST,tale:i,page:0,chars:0,t0:performance.now(),tType:0,stage:'white',onEnd,layout:null,padPrev:true};
-  storyEl.style.opacity='1';storyEl.classList.add('on');stageTipHide();requestAnimationFrame(storyFrame)}
-// ブロックの絵（大きさ S）。影のぼかしが大きさに合うよう、なるべく S を直接渡して描く
-function talePaint(g,key,S){const sc=S/CELL,scaled=fn=>{g.save();g.scale(sc,sc);fn();g.restore()};
-  if(key[0]==='c'&&key.length===2){paintColor(g,S,+key[1]);return}
-  switch(key){
-    case 'white':paintColor(g,S,WHITE);break; case 'black':paintColor(g,S,BLACK);break;
-    case 'obs':scaled(()=>zkSlab(g,CELL,false));break; case 'hard':scaled(()=>zkSlab(g,CELL,true));break;
-    case 'fix':scaled(()=>zkSlab(g,CELL,false,true));break;
-    case 'robs':paintRound(g,S,false);break; case 'rhard':paintRound(g,S,true);break;
-    case 'fobs':scaled(()=>paintFObs(g,CELL,false));break; case 'fhard':scaled(()=>paintFObs(g,CELL,true));break;
-    case 'glass':scaled(()=>{paintGlass(g,CELL);segOn(g,'5',CELL/2,CELL/2,21,'#ffffff')});break;
-    case 'bomb':paintBomb(g,S,null);break; case 'dbomb':paintBomb(g,S,1);break;
-    case 'light':paintLight(g,S);break; case 'rain':paintRain(g,S,15);break;
-    case 'nitro':paintNitro(g,S);break; case 'excl':paintExcl(g,S);break;
-    case 'cnt':paintCnt(g,S);scaled(()=>draw7segOn(g,'10',0,0));break;
-    case 'slot':{paintSlot(g,S);const k=S/36;g.save();g.beginPath();g.rect(5*k,5*k,S-10*k,S-10*k);g.clip();g.translate(6*k,6*k);paintColor(g,S-12*k,4);g.restore();
-      g.fillStyle='#ffd84a';g.fillRect(S/2-6*k,S-4*k,3*k,2*k);g.fillStyle='rgba(255,216,74,.3)';g.fillRect(S/2-2*k,S-4*k,3*k,2*k);g.fillRect(S/2+2*k,S-4*k,3*k,2*k);break}
-    case 'ice':{const k=S/36;g.save();g.translate(3*k,3*k);paintColor(g,S-6*k,5);g.restore();paintIce(g,S,false);break}
-    case 'ghost':scaled(()=>{g.fillStyle='#070a11';g.fillRect(0,0,CELL,CELL);g.setLineDash([4,4]);g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=1.6;g.strokeRect(3,3,CELL-6,CELL-6)});break;
-    case 'swap':scaled(()=>{const z=CELL,rg=g.createRadialGradient(z/2,z/2,2,z/2,z/2,z/2);rg.addColorStop(0,'rgba(190,120,255,.7)');rg.addColorStop(1,'rgba(60,20,110,.2)');g.fillStyle=rg;g.fillRect(0,0,z,z);
-      g.translate(z/2,z/2);g.strokeStyle='rgba(230,200,255,.95)';g.lineWidth=2;for(let i=0;i<3;i++){g.rotate(Math.PI*2/3);g.beginPath();g.arc(0,0,z*.31,0,1.3);g.stroke()}});break;
-    case 'big':{// 大きな青ブロックと、くらべるための ふつうの大きさのブロック
-      const B=S*.78,s=B/2;paintColor(g,B,7);g.save();g.translate(S-s*.92,S-s*.92);paintColor(g,s*.92,7);g.restore();break}}}
-// ブロックの後ろの光の色
-function taleTint(key){if(key[0]==='c'&&key.length===2)return COLS[+key[1]].c;
-  return {white:'#cfd4dd',black:'#8a90a0',bomb:'#ffc23d',dbomb:'#ffc23d',nitro:'#78ff24',excl:'#ffb52b',slot:'#ffd84a',cnt:'#19e3bd',swap:'#be78ff',light:'#ffffff',rain:'#ff9ed8',ice:'#a9edff',glass:'#aae1ff',big:'#3a6bff'}[key]||'#8fa3c0'}
-function taleLayout(s,base){const {d,mw,mapH}=base,key=BLOCK_TALES[s.tale][0],S=Math.round(Math.min(mw,mapH)*.6);
-  const c=document.createElement('canvas');c.width=c.height=Math.ceil(S*d);const g=c.getContext('2d');g.scale(d,d);talePaint(g,key,S);
-  return Object.assign(base,{blk:c,S,tint:taleTint(key)})}
-function taleDrawScene(g,L,s,now,t,WHITE_MS,outA){const {mx:x0,my:y0,mw:W,mapH:Hh,S}=L,cx=x0+W/2,cy=y0+Hh/2;
-  g.save();g.beginPath();g.rect(x0,y0,W,Hh);g.clip();
-  // ぼんやりした後光
-  const hg=g.createRadialGradient(cx,cy,S*.1,cx,cy,S*1.05);hg.addColorStop(0,L.tint+'55');hg.addColorStop(.5,L.tint+'18');hg.addColorStop(1,L.tint+'00');g.fillStyle=hg;g.fillRect(x0,y0,W,Hh);
-  // ただよう光のつぶ
-  const pr=storyRng(41+s.tale);for(let i=0;i<22;i++){const px=x0+pr()*W,sp=.25+pr()*.5,ph=pr()*Math.PI*2,py=y0+Hh-((pr()*Hh+now*.012*sp)%Hh);
-    g.globalAlpha=outA*(.15+.35*(.5+.5*Math.sin(now/700+ph)));g.fillStyle='#ffecc8';g.fillRect(px,py,1.6,1.6)}
-  g.globalAlpha=outA;
-  // ブロック：ふわりと現れて、ゆっくり上下にただよう
-  const e=Math.max(0,Math.min(1,(t-WHITE_MS)/900)),ease=1-Math.pow(1-e,3),sc=.9+.1*ease,fy=Math.sin(now/950)*S*.025;
-  g.save();g.translate(cx,cy+fy);g.scale(sc,sc);g.shadowColor=L.tint;g.shadowBlur=S*.18;g.drawImage(L.blk,-S/2,-S/2,S,S);g.restore();
-  // 語り手の、ちいさな ひかり
-  const lx=cx-S*.62+Math.sin(now/1300)*S*.04,ly=cy-S*.58+Math.cos(now/1100)*S*.04,r=S*.16,pulse=.8+.2*Math.sin(now/600);
-  const gr=g.createRadialGradient(lx,ly,0,lx,ly,r);gr.addColorStop(0,`rgba(255,246,220,${pulse})`);gr.addColorStop(.35,`rgba(255,226,170,${pulse*.55})`);gr.addColorStop(1,'rgba(255,200,140,0)');
-  g.fillStyle=gr;g.beginPath();g.arc(lx,ly,r,0,7);g.fill();
-  g.restore()}
-/* ---------- エンディングのクレジット（STORY 20 の最後のページのあと） ---------- */
-const CREDITS={
- ja:{roll:[['title','Ｌｕｍｉｎａｔｒｙｓｔ'],['sub','ルミナトリスト'],['rule'],
-   ['head','◆ げんあん ◆'],['name','こどもの ころの'],['big','Ｃｅｌｅｃａ'],['rule'],
-   ['head','◆ せいさく ◆'],['name','おとなに なった'],['big','Ｃｅｌｅｃａ'],['rule'],
-   ['head','◆ つかった ツール ◆'],['big','Ｃｌａｕｄｅ'],['big','ＣｈａｔＧＰＴ'],['rule'],
-   ['head','◆ すごい ひと ◆',1],['name','ここまで あそんでくれた'],['big','あなた'],['rule',0,0,1]],
-  msg:[["もう ストーリーは","おしまい だけど、","まだまだ たくさんの","ステージが まってるよ。"],["もし よかったら","これからも たくさん","あそんでいってね！"]]},
- en:{roll:[['title','Luminatryst'],['sub','ルミナトリスト'],['rule'],
-   ['head','◆ Original Idea ◆'],['name','Young'],['big','Celeca'],['rule'],
-   ['head','◆ Created by ◆'],['name','Grown-up'],['big','Celeca'],['rule'],
-   ['head','◆ Tools Used ◆'],['big','Claude'],['big','ChatGPT'],['rule'],
-   ['head','◆ Amazing Person ◆',1],['name','The one who played'],['name','all the way here:'],['big','You'],['rule',0,0,1]],
-  msg:[["The story ends here,","but lots and lots","of stages are","still waiting for you."],["If you'd like,","please keep on","playing for a","long, long time!"]]}};
-const CRED_PAUSE=2600,CRED_HOLD=3500,CRED_GAP=2400,CRED_MSG=2400;
-const credData=()=>CREDITS[LANG==='en'?'en':'ja'];
-function credFont(px){return `${Math.round(px)}px "Seg157Extra2Black","M PLUS 1p",monospace`}
-function credLayout(){const vw=innerWidth,vh=innerHeight,fs=Math.max(14,Math.min(28,Math.min(vw,vh)*.045)),items=[];let y=0,a0=0,a1=0;
-  const H={title:fs*2.6,sub:fs*1.8,head:fs*1.7,name:fs*1.5,big:fs*1.9,rule:fs*2.6};
-  for(const [k,txt,st,en] of credData().roll){if(st)a0=y;items.push({k,txt,y:y+H[k]/2});y+=H[k];if(en)a1=y}
-  return {fs,items,total:y,mid:(a0+a1)/2,v:fs*2.4}}
-function credStart(s,now){s.stage='cred';s.cred={t0:now,ph:'pause',tp:now,L:credLayout(),done:false};s.layout=s.layout||null}
-function credAdvance(s,now){const c=s.cred,dt=now-c.tp;
-  if(c.ph==='pause')return;
-  if(c.ph==='roll'){c.ph='hold';c.tp=now;return}
-  if(c.ph==='hold'){if(dt>1200){c.ph='gap';c.tp=now}return}
-  if(c.ph==='gap'){c.ph='msg';c.tp=now;return}
-  if(c.ph==='msg'){if(dt<CRED_MSG){c.tp=now-CRED_MSG;return}s.stage='out';s.tOut=now}}
-function credStep(c,now){const dt=now-c.tp,L=c.L,startTop=innerHeight+L.fs,endTop=innerHeight/2-L.mid,dist=startTop-endTop;
-  if(c.ph==='pause'&&dt>=CRED_PAUSE){c.ph='roll';c.tp=now}
-  else if(c.ph==='roll'&&dt/1000*L.v>=dist){c.ph='hold';c.tp=now}
-  else if(c.ph==='hold'&&dt>=CRED_HOLD){c.ph='gap';c.tp=now}
-  else if(c.ph==='gap'&&dt>=CRED_GAP){c.ph='msg';c.tp=now}
-  const t=now-c.tp;let top=startTop,rollA=0;
-  if(c.ph==='roll'){top=startTop-Math.min(dist,t/1000*L.v);rollA=1}
-  else if(c.ph==='hold'){top=endTop;rollA=1}
-  else if(c.ph==='gap'){top=endTop;rollA=Math.max(0,1-t/900)}
-  return {top,rollA}}
-function credLine(g,x,y,txt,px,col,glow){g.font=credFont(px);if('letterSpacing' in g)g.letterSpacing=`${Math.max(.5,px*.035)}px`;g.fillStyle=col;g.shadowColor=glow;g.shadowBlur=px*.45;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,x,y)}
-function credDraw(g,s,now,outA){const c=s.cred,L=c.L,vw=innerWidth,vh=innerHeight,fs=L.fs,SL=s.layout,cx=SL?SL.mx+SL.mw/2:vw/2,RW=Math.min((SL?SL.mw:vw)*.85,fs*12);
-  // 景色を暗くしていく
-  const dim=Math.min(1,(now-c.t0)/1500)*.74;g.globalAlpha=outA;g.fillStyle=`rgba(2,4,8,${dim})`;g.fillRect(0,0,vw,vh);
-  const {top,rollA}=credStep(c,now);let srTxt='';
-  if(rollA>0){g.save();g.globalAlpha=outA*rollA;
-    for(const it of L.items){const y=top+it.y;if(y<-fs*3||y>vh+fs*3)continue;
-      if(it.k==='rule'){const w=RW,gr=g.createLinearGradient(cx-w/2,0,cx+w/2,0);gr.addColorStop(0,'rgba(46,230,255,0)');gr.addColorStop(.5,'rgba(46,230,255,.7)');gr.addColorStop(1,'rgba(46,230,255,0)');g.fillStyle=gr;g.shadowBlur=0;g.fillRect(cx-w/2,y-1,w,2);continue}
-      if(it.k==='title')credLine(g,cx,y,it.txt,fs*1.75,'#ffffff','rgba(46,230,255,.9)');
-      else if(it.k==='sub')credLine(g,cx,y,it.txt,fs*.95,'#bfefff','rgba(46,230,255,.6)');
-      else if(it.k==='head')credLine(g,cx,y,it.txt,fs*.8,'#2ee6ff','rgba(46,230,255,.7)');
-      else if(it.k==='name')credLine(g,cx,y,it.txt,fs*.9,'#d9cdb4','rgba(255,214,150,.4)');
-      else credLine(g,cx,y,it.txt,fs*1.25,'#ffecc8','rgba(255,214,150,.8)')}
-    g.restore();srTxt=L.items.filter(it=>it.txt).map(it=>it.txt).join(' ')}
-  if(c.ph==='msg'){const t=now-c.tp,a1=Math.max(0,Math.min(1,t/900)),a2=Math.max(0,Math.min(1,(t-1500)/900)),M=credData().msg,lh=fs*1.6,gap=fs*2.8;
-    const h=(M[0].length+M[1].length)*lh+gap;let y=vh/2-h/2+lh/2;g.save();
-    g.globalAlpha=outA*a1;M[0].forEach(ln=>{credLine(g,cx,y,ln,fs*1.05,'#ffecc8','rgba(255,214,150,.75)');y+=lh});
-    y+=gap/2-lh/2;g.globalAlpha=outA*a2;g.shadowBlur=0;{const w=RW,gr=g.createLinearGradient(cx-w/2,0,cx+w/2,0);gr.addColorStop(0,'rgba(46,230,255,0)');gr.addColorStop(.5,'rgba(46,230,255,.7)');gr.addColorStop(1,'rgba(46,230,255,0)');g.fillStyle=gr;g.fillRect(cx-w/2,y-1,w,2)}
-    y+=gap/2+lh/2;M[1].forEach(ln=>{credLine(g,cx,y,ln,fs*1.05,'#ffecc8','rgba(255,214,150,.75)');y+=lh});
-    if(t>=CRED_MSG&&s.stage==='cred'){g.shadowBlur=0;g.globalAlpha=outA*(.5+.5*Math.sin(now/180));credLine(g,cx,Math.min(vh-fs*1.2,y+fs*.6),'▼',fs*.6,'#2ee6ff','rgba(0,0,0,0)')}
-    g.restore();srTxt=M.flat().join(' ')}
-  if('letterSpacing' in g)g.letterSpacing='0px';
-  const sr=storyEl.querySelector('.story-sr');if(srTxt&&sr.textContent!==srTxt)sr.textContent=srTxt}
-/* --- 読み返し --- */
-function storyListScreen(focus){let rows='';
-  // 100面クリア前は、読んだ中でいちばん先の話の次（の「？？？」）までだけ並べて、総数は見せない
-  let lastRead=-1;for(let k=0;k<=STORY_LAST;k++)if(storyRead(k))lastRead=k;const upto=baseCleared()?STORY_LAST:Math.min(STORY_LAST,lastRead+1);
-  for(let k=0;k<=upto;k++){const ok=storyRead(k);
-    if(!ok){rows+=`<button class="stg" disabled><em>${String(k).padStart(2,'0')}</em><strong>？？？</strong><small></small></button>`;continue}
-    rows+=`<button class="stg done" data-act="storyplay" data-i="${k}"><em>${String(k).padStart(2,'0')}</em><strong>${storyPages(k)[0][0]}</strong><small>${k===0?TL('はじまり','Prologue'):'STAGE '+stageLabel(STORIES[k][0]-1)}</small></button>`}
-  // 100面をクリアしたら、ちいさな ひかりが ブロックたちのことを語る話が加わる
-  const tales=baseCleared()?BLOCK_TALES.map((b,i)=>`<button class="stg done" data-act="taleplay" data-i="${i}"><em>${String(i+1).padStart(2,'0')}</em><strong>${talePages(i)[0][0]}</strong><small>${taleName(i)}</small></button>`).join(''):'';
-  showOv(`<h2 class="en">STORY</h2><p class="lead">${TL('これまでに読んだものがたりを、もう一度読めるよ。','Read the stories you\'ve seen so far again.')}</p>
-  <div class="row story-back-top"><button class="btn" data-act="title" data-pad-back="1">${TL('戻る','Back')}</button></div>
-  <div class="stages story-list">${rows}</div>
-  ${tales?`<h3>${TL('ひかりの おはなし','THE LIGHT\'S TALES')}</h3><p class="lead">${TL('ちいさな ひかりが、これまでに であった ブロックたちの ことを はなして くれるよ。','The tiny light shares its thoughts about the blocks it met along the way.')}</p>
-  <div class="stages story-list tale-list">${tales}</div>`:''}
-  <div class="row"><button class="btn" data-act="title" data-pad-back="1">${TL('戻る','Back')}</button></div>`,focus||'[data-act=storyplay]')}
+   再生と一覧のプログラムは data/ にある。ここには、このファイルごとに違うところだけを書く。 */
+const SH={key:'luminousflux',done:n=>!!(STAGES[n-1]&&best[sid(n-1)]),label:n=>stageLabel(n-1),left:n=>best[sid(n-1)]?.left||0,
+  home(){tMode='stage';selSize=20;selPage=Math.floor(stageIdx/20);rootScreen()}};
+const ST=eval(__DATA('P5'));
 /* ---------- ブロック図鑑 ---------- */
 function segOn(g,text,cx,cy,fs,col){g.save();g.font=`700 ${fs}px "Seg157Extra2Black","M PLUS 1p",monospace`;g.fillStyle=col;g.shadowColor=col;g.shadowBlur=4;inkText(g,'fillText',text,cx,cy);g.restore()}
 function zkSlab(g,z,hard,fixed){g.fillStyle=fixed?'#a2acb6':hard?'#1b2029':'#161b23';g.fillRect(0,0,z,z);
@@ -4069,22 +3894,22 @@ const ZUKAN_EN={col:['Color Blocks (8 colors)','Color blocks of the same color c
 function allFirst100Cleared(){for(let i=1;i<=100;i++){const r=best[String(i).padStart(4,'0')]||best[String(i)];if(!r||r.left==null)return false;}return true;}
 function zukanScreen(returnToPause=false){const allFirst100=allFirst100Cleared(),seen=k=>allFirst100||!k||k.some(t=>SEEN.has(String(t)));let n=0;
   const closeAction=returnToPause?'closezukan':'title';
-  // 1〜100面のあいだに全種類のブロックが登場するので、最初から22種類すべてを図鑑に並べる。
+  // 最初から22種類すべてを図鑑に並べる。
   // まだ出会っていないブロックは「？？？」で伏せる。
   const entries=ZUKAN;
-  const items=entries.map(([key,ks,name,desc])=>{if(LANG==='en')[name,desc]=ZUKAN_EN[key];const ok=seen(ks);if(ok)n++;
+  const items=withTone(0,()=>entries.map(([key,ks,name,desc])=>{if(LANG==='en')[name,desc]=ZUKAN_EN[key];const ok=seen(ks);if(ok)n++;
     const wallLabel=key==='obs'||key==='hard'||key==='glass'||key==='fobs'||key==='fhard'||key==='robs'||key==='rhard'?TL('WALL対象','Counts as WALL'):key==='big'?TL('大きなお邪魔はWALL対象','Big junk counts as WALL'):key==='ghost'?TL('透明なお邪魔はWALL対象','Invisible junk counts as WALL'):'';
     const imgs=ok?zkImgs(key):[],stick=ZK_STICK.has(key)?`<span class="zk-tag stick">${TL('くっつく','Sticky')}</span>`:ZK_LOOSE.has(key)?`<span class="zk-tag loose">${TL('くっつかない','Loose')}</span>`:'';
-    return `<div class="zk${ok?'':' no'}${imgs.length>1?' zk-wide':''}">${ok?`<span class="zk-imgs">${imgs.map(s=>`<img alt="" src="${s}">`).join('')}</span>`:'<span class="ph">？</span>'}<div><b>${ok?name:'？？？'}${ok&&wallLabel?`<span class="zk-wall-tag">${wallLabel}</span>`:''}${ok?stick:''}</b><p>${ok?desc:TL('まだ出会っていないブロックだよ','You haven\'t met this block yet.')}</p></div></div>`}).join('');
+    return `<div class="zk${ok?'':' no'}${imgs.length>1?' zk-wide':''}">${ok?`<span class="zk-imgs">${imgs.map(s=>`<img alt="" src="${s}">`).join('')}</span>`:'<span class="ph">？</span>'}<div><b>${ok?name:'？？？'}${ok&&wallLabel?`<span class="zk-wall-tag">${wallLabel}</span>`:''}${ok?stick:''}</b><p>${ok?desc:TL('まだ出会っていないブロックだよ','You haven\'t met this block yet.')}</p></div></div>`}).join(''));
   showOv(`<div class="zukan-screen"><div class="screen-header"><h2>${TL('ブロック図鑑','Blockpedia')}</h2><button class="btn" type="button" data-act="${closeAction}">${TL('閉じる','Close')}</button></div><p class="lead">${TL('これまでに出会ったブロック：','Blocks you\'ve met: ')}${n} / ${entries.length}</p><p class="note zk-stick-note">${TL('「くっつく」のブロックは、落ち切ったときに上下左右で隣り合っている「くっつく」ブロックとくっついて、そのあとはひとかたまりで落ちるよ。「くっつかない」のブロックは何ともくっつかず、1個ずつ落ちるよ。','When a "Sticky" block finishes falling, it sticks to any "Sticky" blocks next to it (up, down, left, or right), and after that they fall as one chunk. "Loose" blocks never stick to anything and fall one at a time.')}</p><div class="zks">${items}</div>
   <div class="row"><button class="btn main" data-act="${closeAction}">${TL('閉じる','Close')}</button></div></div>`);}
 /* ---------- データ管理 ---------- */
 function dataManagementScreen(){
   showOv(`<div class="data-management">
     <h2>${TL('データ管理','Data')}</h2>
-    <p class="lead">${TL('記録の引継ぎや、モードごとの記録削除ができるよ。','Transfer your records, or delete the records for each mode.')}</p>
+    <p class="lead">${TL('記録の控えになる「データコード」の発行・読み込みや、モードごとの記録削除ができるよ。','Get or load a Data Code to back up your records, or delete the records for each mode.')}</p>
     <div class="data-management-options">
-      <button class="btn main" data-act="xfer">${TL('データ引継ぎ','Transfer Data')}</button>
+      <button class="btn main" data-act="xfer">${TL('データコード','Data Code')}</button>
       <button class="btn" data-act="delete-menu">${TL('データ削除','Delete Data')}</button>
     </div>
     <div class="row"><button class="btn" data-act="title">${TL('戻る','Back')}</button></div>
@@ -4096,6 +3921,7 @@ function dataDeleteScreen(message=''){
   showOv(`<div class="data-management">
     <h2>${TL('データ削除','Delete Data')}</h2>
     <p class="lead">${TL('削除した記録は元に戻せないよ。各項目のボタンをもう一度押すと削除するね。','Deleted records can\'t be brought back. Press a button a second time to delete.')}</p>
+    <div class="delete-backup"><p>${TL('消す前に「データコード」を発行しておくと安心だよ。消したあとでも、それを読み込めば、発行したときの記録を取り戻せるよ。','To be safe, get a Data Code before you delete. Even after deleting, you can load it to get back the records it holds.')}</p><button class="btn" data-act="xfer">${TL('データコード','Data Code')}</button></div>
     ${message?`<p class="data-delete-message">${message}</p>`:''}
     <section class="data-delete-item">
       <h3>${TL('コンテスト','Contest')}</h3>
@@ -4104,7 +3930,7 @@ function dataDeleteScreen(message=''){
     </section>
     <section class="data-delete-item">
       <h3>${TL('エンドレス','Endless')}</h3>
-      <p>${TL(`ハイスコア・自己ベスト・ランキングと、到達して解放したスタートレベルを削除するよ。今の最高スコアは${String(endlessScore)}点。削除後はLv0〜20から選べるようになるよ。`,`Deletes your high score, personal bests, ranking, and the starting levels you've unlocked. Your current high score is ${String(endlessScore)}. Afterward you can choose from Lv0–20.`)}</p>
+      <p>${TL(`ハイスコア・自己ベスト・ランキングと、到達して解放したスタートレベルを削除するよ。今の最高スコアは${String(endlessScore)}点。削除後はLv0～20から選べるようになるよ。`,`Deletes your high score, personal bests, ranking, and the starting levels you've unlocked. Your current high score is ${String(endlessScore)}. Afterward you can choose from Lv0-20.`)}</p>
       <button class="btn" data-act="delete-endless" data-confirm="1">${TL('エンドレスの記録と解放状況を削除','Delete Endless records & unlocks')}</button>
     </section>
     <section class="data-delete-item">
@@ -4114,16 +3940,16 @@ function dataDeleteScreen(message=''){
     </section>
     <div class="row"><button class="btn" data-act="manage">${TL('戻る','Back')}</button></div>
   </div>`);}
-function deleteStageRecords(){best={};saveBest();SEEN.clear();STAGE_NAME_UNLOCKS.clear();try{localStorage.removeItem('luminousflux.seen');localStorage.removeItem(STAGE_NAME_UNLOCK_KEY);localStorage.removeItem(STORY_SEEN_KEY)}catch(e){}dataDeleteScreen(TL('コンテストの記録・ステージ名の解禁と、集めたブロック図鑑、読んだものがたりをリセットしたよ。','Contest records, unlocked stage names, your Blockpedia, and the stories you\'ve read have been reset.'))}
+function deleteStageRecords(){best={};saveBest();SEEN.clear();STAGE_NAME_UNLOCKS.clear();try{localStorage.removeItem('luminousflux.seen');localStorage.removeItem(STAGE_NAME_UNLOCK_KEY);}catch(e){}ST.reset();dataDeleteScreen(TL('コンテストの記録・ステージ名の解禁と、集めたブロック図鑑、読んだものがたりをリセットしたよ。','Contest records, unlocked stage names, your Blockpedia, and the stories you\'ve read have been reset.'))}
 function deleteEndlessRecords(){
   ED.best={score:0,chain:0,cleared:0,level:0};
   ED.runs=[];
   ED.maxLv=0;
   selLv=Math.min(selLv,INITIAL_START_LEVEL_MAX);
   saveED();saveUI();
-  dataDeleteScreen(TL('エンドレスの記録とスタートレベルの解放状況をリセットしたよ。Lv0〜20から選べるようになったよ。','Endless records and unlocked starting levels have been reset. You can now choose from Lv0–20.'));}
+  dataDeleteScreen(TL('エンドレスの記録とスタートレベルの解放状況をリセットしたよ。Lv0～20から選べるようになったよ。','Endless records and unlocked starting levels have been reset. You can now choose from Lv0-20.'));}
 function deleteAttackRecords(){AT.best={score:0,chain:0,cleared:0};AT.runs=[];saveAT();dataDeleteScreen(TL('スコアアタックのハイスコアとランキングを削除したよ。','Score Attack high scores and ranking have been deleted.'))}
-/* ---------- データ引継ぎ ----------
+/* ---------- データコード ----------
    記録を数字に詰めて、かき混ぜた英数字の列にする。照合用の数字つきで、書き換えると読み込めない。
    入れるのは遊んだ面の記録とエンドレスの記録だけ（ステージの名前や総数は入れない）。 */
 const XF_EPOCH=Date.UTC(2024,0,1),XF_SALT=0x5a17c0de;
@@ -4132,7 +3958,7 @@ function xfStream(seed){let s=(seed^0x9e3779b9)>>>0||1;return()=>{s^=s<<13;s>>>=
 function XBW(){const a=[];let cur=0,n=0;return{put(v,bits){v=Math.max(0,Math.floor(v||0));for(let i=bits-1;i>=0;i--){cur=(cur<<1)|(Math.floor(v/2**i)%2);if(++n===8){a.push(cur);cur=0;n=0}}},
   bytes(){if(n){a.push(cur<<(8-n));cur=0;n=0}return a}}}
 function XBR(bs){let i=0;return{get(bits){let v=0;for(let k=0;k<bits;k++){const by=bs[i>>3];if(by===undefined)throw new Error('short');v=v*2+((by>>(7-(i&7)))&1);i++}return v}}}
-const xfRemapV=()=>0;// ステージの付け替え表は廃止。引継ぎコードの形式を保つため、版番号の欄は0のまま残す
+const xfRemapV=()=>0;// ステージの付け替え表は廃止。データコードの形式を保つため、版番号の欄は0のまま残す
 function xferEncode(){
   const w=XBW(),cap=(v,m)=>Math.min(m,Math.max(0,Math.floor(v||0)));w.put(4,8);w.put(xfRemapV(),8);
   const ids=Object.keys(best).filter(k=>best[k]&&best[k].left!=null).map(k=>parseInt(k,10)).filter(n=>n>0&&n<16384);
@@ -4190,25 +4016,50 @@ function xferMerge(d){
     for(const r of d.attack.runs)if(!sa.has(ka(r))){AT.runs.push(r);sa.add(ka(r))}AT.runs.sort((a,b)=>b.score-a.score);AT.runs=AT.runs.slice(0,20);saveAT()}
   normalizeFreeRecords();saveED();saveAT();
   return {ns,up};}
-function xferScreen(){
+// fromRoot：最初の画面の側から開いたとき（「戻る」で最初の画面へ）。まだ記録がなければ「読み込む」を先に出す
+function xferScreen(fromRoot=false){
   const code=xferEncode(),cnt=Object.keys(best).filter(k=>best[k]&&best[k].left!=null).length;
-  showOv(`<div class="xf"><h2>${TL('データ引継ぎ','Transfer Data')}</h2>
-  <p class="lead">${TL('ほかの端末やブラウザと記録をまとめられるよ。それぞれのいい方の記録が残るから、どちらかの記録が消えることはないよ。','Combine your records with another device or browser. The better record of each one is kept, so neither side loses anything.')}</p>
-  <h3>${TL('この端末の記録を書き出す','Export this device\'s records')}</h3>
-  <p class="note">${TL(`クリア記録が${cnt}面ぶんと、ブロック図鑑の発見履歴、エンドレス・スコアアタックの記録が入っているよ。コピーして、メールやメモなどで移したい端末に送ってね。`,`This holds clear records for ${cnt} stages, your Blockpedia discoveries, and your Endless and Score Attack records. Copy it and send it to the other device by email, a note, or however you like.`)}</p>
-  <div class="segcode-wrap"><textarea id="xfOut" class="segcode-input" rows="4" readonly spellcheck="false" aria-label="${TL('引き継ぎコード','Transfer code')}">${code}</textarea></div>
-  <div class="row"><button class="btn main" data-act="xcopy">${TL('コードをコピー','Copy Code')}</button></div>
-  <h3>${TL('ほかの端末の記録を読み込む','Import records from another device')}</h3>
-  <div class="segcode-wrap"><textarea id="xfIn" class="segcode-input" rows="4" placeholder="${TL('ここに引き継ぎコードを貼り付け','Paste a transfer code here')}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="${TL('読み込むコード','Code to import')}"></textarea></div>
-  <div class="row"><button class="btn" data-act="xload">${TL('読み込む','Import')}</button><button class="btn" data-act="manage">${TL('戻る','Back')}</button></div>
-  <p class="note msg" id="xfMsg"></p></div>`,'[data-act=xcopy]');}
+  const loadFirst=fromRoot&&!hasRecords(),issue=`<h3>${TL('データコードを発行','Get a Data Code')}</h3>
+  <p class="note">${TL(`クリア記録が${cnt}面ぶんと、ブロック図鑑の発見履歴、エンドレス・スコアアタックの記録が入っているよ。コピーして、メモなどに残しておいてね。ほかの端末へ移すときは、メールなどで送ってね。`,`This holds clear records for ${cnt} stages, your Blockpedia discoveries, and your Endless and Score Attack records. Copy it and keep it somewhere safe, like a note. To move to another device, send it by email or however you like.`)}</p>
+  <div class="segcode-wrap"><textarea id="xfOut" class="segcode-input" rows="4" readonly spellcheck="false" aria-label="${TL('データコード','Data code')}">${code}</textarea></div>
+  <div class="row"><button class="btn main" data-act="xcopy">${TL('コードをコピー','Copy Code')}</button></div>`,
+    load=`<h3>${TL('データコードを読み込む','Load a Data Code')}</h3>
+  <div class="segcode-wrap"><textarea id="xfIn" class="segcode-input" rows="4" placeholder="${TL('ここにデータコードを貼り付け','Paste a data code here')}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="${TL('読み込むデータコード','Data code to load')}"></textarea></div>
+  <div class="row"><button class="btn" data-act="xload">${TL('読み込む','Load')}</button><button class="btn" data-act="${fromRoot?'root':'manage'}">${TL('戻る','Back')}</button></div>
+  <p class="note msg" id="xfMsg"></p>`;
+  showOv(`<div class="xf"><h2>${TL('データコード','Data Code')}</h2>
+  <p class="lead">${TL('データコードは、ここまでの記録が入った文字の列だよ。記録の控えとして残しておけるし、ほかの端末やブラウザへ記録を移すときにも使えるよ。読み込むと、今ある記録と比べていい方が残るから、記録が消えることはないよ。','A Data Code is a line of text that holds your records. Keep it as a backup, or use it to move your records to another device or browser. When you load one, the better record of each one is kept, so nothing is lost.')}</p>
+  ${loadFirst?load+issue:issue+load}</div>`,loadFirst?'[data-act=xload]':'[data-act=xcopy]');}
 function xferMsg(t,ok){const m=$('xfMsg');if(!m)return;m.textContent=t;m.className='note msg '+(ok?'ok':'ng')}
-function xferCopy(){const ta=$('xfOut');if(!ta)return;const fall=()=>{ta.focus();ta.select();xferMsg(TL('自動でコピーできなかったよ。上の欄を長押しするか、選択してコピーしてね。','Couldn\'t copy automatically. Long-press the box above, or select it and copy.'),false)};
-  try{const p=navigator.clipboard&&navigator.clipboard.writeText(ta.value);if(p&&p.then)p.then(()=>xferMsg(TL('コピーしたよ。','Copied!'),true),fall);else fall()}catch(e){fall()}}
+// 欄 ta の中身をコピーし、結果を msg(文, 成功か) で知らせる。自動でできなければ、手で選んでコピーしてもらう
+function copyCode(ta,msg){if(!ta)return;const fall=()=>{ta.focus();ta.select();msg(TL('自動でコピーできなかったよ。上の欄を長押しするか、選択してコピーしてね。','Couldn\'t copy automatically. Long-press the box above, or select it and copy.'),false)};
+  try{const p=navigator.clipboard&&navigator.clipboard.writeText(ta.value);if(p&&p.then)p.then(()=>msg(TL('コピーしたよ。','Copied!'),true),fall);else fall()}catch(e){fall()}}
+function xferCopy(){copyCode($('xfOut'),xferMsg)}
+/* 結果画面の上に重ねて出す「データコード」。下の結果画面（ov）は消さず、重なっている間だけ操作できなくする（inert） */
+const codeOv=document.createElement('div');codeOv.className='ov code-ov';codeOv.id='codeOv';document.body.appendChild(codeOv);
+let codeFrom=null;
+const codeOpen=()=>codeOv.classList.contains('on');
+const codeInert=v=>{ov.inert=v;document.querySelector('.wrap').inert=v};
+function codeMsg(t,ok){const m=$('cdMsg');if(!m)return;m.textContent=t;m.className='note msg '+(ok?'ok':'ng')}
+function codeShow(from){if(codeOpen())return;codeFrom=from;
+  codeOv.innerHTML=`<div class="panel xf" role="dialog" aria-modal="true" aria-labelledby="cdTitle"><h2 id="cdTitle">${TL('データコード','Data Code')}</h2>
+  <p class="lead">${TL('ここまでの記録が入ったコードだよ。コピーして、メモなどに残しておいてね。','This code holds your records so far. Copy it and keep it somewhere safe, like a note.')}</p>
+  <div class="segcode-wrap"><textarea id="cdOut" class="segcode-input" rows="5" readonly spellcheck="false" aria-label="${TL('データコード','Data code')}">${xferEncode()}</textarea></div>
+  <p class="note msg" id="cdMsg" role="status"></p>
+  <div class="row"><button class="btn main" data-act="codecopy">${TL('コードをコピー','Copy Code')}</button><button class="btn" data-act="codeclose">${TL('閉じる','Close')}</button></div></div>`;
+  codeOv.classList.add('on');codeInert(true);codeOv.querySelector('[data-act=codecopy]').focus({preventScroll:true})}
+function codeClose(){if(!codeOpen())return;codeOv.classList.remove('on');codeOv.innerHTML='';codeInert(false);const b=codeFrom;codeFrom=null;if(b&&b.isConnected)b.focus({preventScroll:true})}
+// 重なっている間のキー操作は、ほかの画面へ届かないようにここで受ける
+addEventListener('keydown',e=>{if(!codeOpen())return;e.stopImmediatePropagation();ac();
+  if(e.key==='Escape'){e.preventDefault();codeClose();return}
+  if(e.key==='Enter'&&e.repeat){e.preventDefault();return}
+  const els=[...codeOv.querySelectorAll('button,textarea')],i=els.indexOf(document.activeElement);
+  if(e.key==='Tab'){e.preventDefault();els[(i+(e.shiftKey?-1:1)+els.length)%els.length].focus();return}
+  if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&i>0){e.preventDefault();els[e.key==='ArrowLeft'?1:2].focus()}},true);
 function xferLoad(){const ta=$('xfIn');if(!ta)return;const d=xferDecode(ta.value);
-  if(!d){xferMsg(TL('このコードは使えないよ。途中で切れていないか、書き換わっていないか確かめてね。','This code doesn\'t work. Make sure it isn\'t cut off or changed.'),false);return}
+  if(!d){xferMsg(TL('このデータコードは使えないよ。途中で切れていないか、書き換わっていないか確かめてね。','This data code doesn\'t work. Make sure it isn\'t cut off or changed.'),false);return}
   const {ns,up}=xferMerge(d);ta.value='';const o=$('xfOut');if(o)o.value=xferEncode();
-  xferMsg(TL(`読み込んだよ。新しくクリア済みになった面は${ns}、記録がよくなった面は${up}。ブロック図鑑の発見履歴、エンドレスとスコアアタックの記録もまとめたよ。`,`Imported! Newly cleared stages: ${ns}. Stages with better records: ${up}. Your Endless and Score Attack records were combined too.`),true)}
+  xferMsg(TL(`データコードを読み込んだよ。新しくクリア済みになった面は${ns}、記録がよくなった面は${up}。ブロック図鑑の発見履歴、エンドレスとスコアアタックの記録もまとめたよ。`,`Data code loaded! Newly cleared stages: ${ns}. Stages with better records: ${up}. Your Blockpedia discoveries and your Endless and Score Attack records were combined too.`),true)}
 /* ---------- input ---------- */
 function press(k){
   // 左右移動・ソフトドロップは、ピース解決中も押下状態だけ記録しておく。
@@ -4228,6 +4079,8 @@ function release(k){
 const KM={ArrowLeft:'L',ArrowRight:'R',ArrowDown:'D',ArrowUp:'DROP',' ':'DROP',z:'ROTL',Z:'ROTL',x:'ROTR',X:'ROTR'};
 addEventListener('keydown',e=>{if(e.target&&e.target.closest&&e.target.closest('textarea,input[type=text]'))return;ac();
   if(phase==='ready'&&e.key===' '){e.preventDefault();if(!e.repeat)goStage();return}
+  // メニューでは、選んでいるボタンを Enter でも決定できる（押しっぱなしの連続入力は受け付けない）
+  if(e.key==='Enter'&&ov.classList.contains('on')){const a=document.activeElement;if(a&&panel.contains(a)&&a.matches('button,summary,a[href]')){if(e.repeat)e.preventDefault();return}}
   if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();const ch=panel.querySelector('[data-act=closehelp]');if(ch&&ov.classList.contains('on')){ch.click();return}if(phase==='pause'&&!panel.querySelector('[data-act=closehelp]'))resume();else pauseScreen();return}
   const k=KM[e.key];if(!k)return;if(ov.classList.contains('on')&&(k==='DROP'))return;e.preventDefault();if(e.repeat)return;press(k)});
 addEventListener('keyup',e=>{const k=KM[e.key];if(k)release(k)});
@@ -4238,25 +4091,6 @@ for(const b of document.querySelectorAll('.pad button')){const k=b.dataset.k;
 document.querySelector('.board').addEventListener('pointerdown',e=>{if(phase==='ready'){e.preventDefault();ac();goStage()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(vsActive)vsWakeRelease();clearGameplayInput();pauseScreen()}else if(vsActive)vsWakeSync()});
 window.addEventListener('pagehide',()=>{clearGameplayInput();vsWakeRelease()});
-// iPhone Safari: switching to another tab can leave a running AudioContext
-// connected to a silent output. Recreate it on the first real gesture after return.
-document.addEventListener("visibilitychange",recoverAudioAfterVisibility);
-window.addEventListener("pageshow",recoverAudioAfterVisibility);
-window.addEventListener("focus",recoverAudioAfterVisibility);
-// Cover taps/clicks on the whole game UI, not only the playfield and control pad.
-// AudioContext creation/resume must happen directly inside a user gesture on Safari.
-let lastAudioGestureAt=-Infinity;
-function unlockAudioFromGesture(){
-  if(muted)return;
-  const now=performance.now();
-  // iOS Safariではtouchstartとpointerdownの両方が届く場合があるため重複を抑える。
-  if(now-lastAudioGestureAt<80)return;
-  lastAudioGestureAt=now;
-  ac();
-}
-// タッチ端末ではtouchstartも監視し、Safariのユーザー操作内で音声をアンロックする。
-document.addEventListener("touchstart",unlockAudioFromGesture,{capture:true,passive:true});
-document.addEventListener("pointerdown",unlockAudioFromGesture,{capture:true,passive:true});
 /* ---------- sound ---------- */
 let AC=null,muted=true,VOL=20/25;
 let activeSfxVoices=0;
@@ -4265,63 +4099,100 @@ const MAX_SFX_VOICES=24;
 try{const savedMute=localStorage.getItem("luminousflux.mute");if(savedMute!==null)muted=savedMute==="1"}catch(e){}
 function setWebAudioSessionType(type){try{if(navigator.audioSession)navigator.audioSession.type=type}catch(e){}}
 setWebAudioSessionType(muted?"ambient":"playback");
-let audioResumePending=false,audioResumeAttempt=0,audioResumePromise=null,audioRecreateOnGesture=false;
+/* ---------- 音声の安定化（iPhone Safari対策） ----------
+   iPhoneのSafariでは、画面ロック・アプリ切替・着信・アラームなどのあと、AudioContextが「running」と答えるのに
+   出力機器は止まったまま（currentTimeが進まない）になることがある。この状態は、resume()だけでも、Contextの作り直しや
+   ページの更新でも直らないことがあり、いったんsuspend()を終わらせてからresume()すると直る。そのため次の方針にする。
+   ・Contextは1つを使い続け、隠れるときに必ずsuspend()し、戻ったら suspend()→resume() でつなぎ直す。
+   ・本当に鳴らせる状態かは state ではなく currentTime が進んでいるかで判断し、止まっていれば自動でつなぎ直す。
+   ・何度つなぎ直しても直らないときだけ、次の操作でContextを作り直す。
+   ・iOSで音の解禁に使える操作は「指を離した瞬間」（touchend / pointerup / click）なので、そこでも必ず確認する。 */
+let audioStarted=false,audioNeedsRepair=false,audioRepairing=null,audioResumePromise=null;
+let audioResumeAt=-Infinity,audioRepairFails=0,audioWatchCtx=null,audioWatchT=-1;
+const AUDIO_MAX_FAILS=3;
 function createAudioContext(){
   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
   if(!AudioContextClass)return null;
-  try{return new AudioContextClass({latencyHint:"interactive"})}
-  catch(e){try{return new AudioContextClass()}catch(ignore){return null}}
-}
+  let c=null;
+  try{c=new AudioContextClass({latencyHint:"interactive"})}
+  catch(e){try{c=new AudioContextClass()}catch(ignore){return null}}
+  // 着信などで勝手に止められたら、つなぎ直しが必要だと記録し、見えている間ならすぐ試す
+  try{c.addEventListener("statechange",()=>{
+    if(AC!==c||!audioStarted||audioRepairing||c.state==="running"||c.state==="closed")return;
+    audioNeedsRepair=true;
+    if(c.state==="suspended")setTimeout(()=>{if(AC===c&&c.state==="suspended")audioAutoRepair()},300);})}catch(e){}
+  return c;}
+const audioSleepMs=ms=>new Promise(r=>setTimeout(r,ms));
+// 終わらないことがあるPromiseを、時間切れつきで待つ（失敗しても例外にしない）
+const audioWithin=(p,ms)=>Promise.race([Promise.resolve(p).catch(()=>{}),audioSleepMs(ms)]);
+function audioCall(c,name){try{const p=c[name]();if(p&&p.catch)p.catch(()=>{});return p}catch(e){return null}}
+function audioResume(c){
+  audioResumeAt=performance.now();
+  const p=audioCall(c,"resume");audioResumePromise=p;
+  const done=()=>{if(audioResumePromise===p)audioResumePromise=null};
+  if(p&&p.then)p.then(done,done);else audioResumePromise=null;
+  return p;}
+// 出力が本当に動いているか：currentTimeが進むかどうかで見る
+async function audioClockMoves(c){
+  const t=c.currentTime;
+  for(let i=0;i<4;i++){await audioSleepMs(100);if(c.currentTime!==t)return true}
+  return false;}
+const audioUsable=c=>AC===c&&!muted&&!document.hidden&&c.state!=="closed";
+function audioRepair(){
+  if(audioRepairing||!AC||!audioUsable(AC))return audioRepairing;
+  const c=AC;audioNeedsRepair=false;
+  const job=(async()=>{
+    // interruptedの間はsuspend()が保留されるので、そのままresume()する
+    if(c.state!=="interrupted")await audioWithin(audioCall(c,"suspend"),600);
+    if(!audioUsable(c)){audioNeedsRepair=true;return}
+    await audioWithin(audioResume(c),1000);
+    if(c.state==="running"&&await audioClockMoves(c)){audioNeedsRepair=false;audioRepairFails=0;activeSfxVoices=0;return}
+    audioNeedsRepair=true;if(audioUsable(c))audioRepairFails++;
+  })().catch(()=>{audioNeedsRepair=true}).then(()=>{if(audioRepairing===job)audioRepairing=null});
+  audioRepairing=job;return job;}
+// 操作を待たずに試す分。続けて失敗したら、あとは次の操作に任せる
+function audioAutoRepair(){if(audioStarted&&audioRepairFails<AUDIO_MAX_FAILS)audioRepair()}
+// ユーザー操作の中から呼ぶ。正常なときは何もしない
 function ac(){
   // 音がOFFの間はAudioContextを作らない。
-  // ONに切り替えたクリック／タッチの中で初期化することで、iOS Safariの
-  // ユーザー操作による音声アンロック条件を満たしやすくする。
   if(muted)return AC;
   try{
-    // Safariがタブ復帰後に古いContextを無音の出力先へつないだままにする場合がある。
-    // 復帰後の最初のユーザー操作の中でContextを作り直す。
-    if(!AC||AC.state==="closed"||audioRecreateOnGesture){
-      const old=AC;audioRecreateOnGesture=false;AC=createAudioContext();
-      if(old)try{old.close()}catch(ignore){}
-      activeSfxVoices=0;
-    }
+    if(!AC||AC.state==="closed"||(audioRepairFails>=AUDIO_MAX_FAILS&&!audioRepairing)){
+      const old=AC;if(old&&old.state!=="closed")audioCall(old,"close");
+      AC=createAudioContext();audioStarted=false;audioNeedsRepair=false;audioRepairFails=0;audioRepairing=null;activeSfxVoices=0;}
     if(!AC)return null;
-    const target=AC;
-    if(target.state!=="running"){
-      const attempt=++audioResumeAttempt;
-      audioResumePending=true;
-      let resumePromise;
-      try{resumePromise=target.resume();audioResumePromise=resumePromise}catch(e){resumePromise=null;audioResumePromise=null}
-      if(resumePromise&&typeof resumePromise.then==="function"){
-        resumePromise.then(()=>{
-          if(AC===target&&target.state==="running")audioResumePending=false;
-          if(audioResumePromise===resumePromise)audioResumePromise=null;
-        }).catch(()=>{
-          if(AC===target&&attempt===audioResumeAttempt)audioResumePending=true;
-          if(audioResumePromise===resumePromise)audioResumePromise=null;
-          // resumeに失敗した場合は、次のユーザー操作でContextを作り直す。
-          if(AC===target)audioRecreateOnGesture=true;
-        });
-      }else{audioResumePending=target.state!=="running";audioResumePromise=null}
-    }else{audioResumePending=false;audioResumePromise=null}
-
-    // iPhone Safari向けの無音バッファ再生。
-    // AudioContextがrunningと報告していても、復帰直後の出力経路を
-    // ユーザー操作中に一度起こすため、極短い無音ソースをdestinationへ流す。
-    try{
-      const buffer=target.createBuffer(1,1,target.sampleRate);
-      const source=target.createBufferSource();
-      source.buffer=buffer;
-      source.connect(target.destination);
-      source.start(0);
-      source.disconnect();
-    }catch(ignore){}
-    return target;
-  }catch(e){audioResumePending=true;return AC;}}
-function recoverAudioAfterVisibility(){
-  // visibilitychange / pageshow / focusではresumeやcloseを呼ばず、次のユーザー操作で復旧する。
-  audioResumePending=true;audioRecreateOnGesture=true;audioResumePromise=null;
-}
+    if(audioStarted){if(audioNeedsRepair||AC.state!=="running")audioRepair();return AC}
+    // 初回の解禁：操作の中で直接resume()し、ごく短い無音を1つ流す
+    const c=AC;
+    const p=c.state==="running"?Promise.resolve():audioResume(c);
+    const buffer=c.createBuffer(1,1,c.sampleRate),source=c.createBufferSource();
+    source.buffer=buffer;source.connect(c.destination);source.onended=()=>{try{source.disconnect()}catch(e){}};source.start(0);
+    const started=()=>{
+      if(AC!==c||audioStarted||c.state!=="running")return;
+      audioStarted=true;
+      audioClockMoves(c).then(ok=>{if(!ok&&audioUsable(c)){audioNeedsRepair=true;audioRepair()}});};
+    if(p&&p.then)p.then(started,()=>{});else started();
+  }catch(e){}
+  return AC;}
+// 隠れる・音をOFFにするとき：出力機器をきちんと手放す
+function audioRelease(){if(!AC||AC.state==="closed")return;audioNeedsRepair=true;if(AC.state==="running")audioCall(AC,"suspend")}
+function audioReturn(){if(document.hidden||muted||!AC)return;audioNeedsRepair=true;audioRepairFails=0;audioAutoRepair()}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)audioRelease();else audioReturn()});
+window.addEventListener("pageshow",e=>{if(e.persisted)audioReturn()});
+window.addEventListener("focus",()=>{if(AC&&(audioNeedsRepair||AC.state!=="running"))audioReturn()});
+// 更新・移動で去るとき：止めないまま去ると、次に開いたページまで無音になることがある
+window.addEventListener("pagehide",e=>{audioRelease();if(!e.persisted&&AC)audioCall(AC,"close")});
+for(const ev of ["touchend","pointerup","click","keydown"])document.addEventListener(ev,()=>ac(),{capture:true,passive:true});
+document.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")ac()},{capture:true,passive:true});
+// runningなのに時計が止まっていないか、1秒ごとに見張る
+setInterval(()=>{
+  const c=AC;
+  if(!c||!audioStarted||audioRepairing||!audioUsable(c)||c.state!=="running"){audioWatchCtx=null;return}
+  const t=c.currentTime;
+  if(audioWatchCtx===c&&t===audioWatchT){audioNeedsRepair=true;audioAutoRepair()}
+  audioWatchCtx=c;audioWatchT=t;},1000);
+// 止まっている間に音をためこまない（復帰した瞬間にまとめて鳴るのを防ぐ）。再開待ちの直後だけは予約を許す
+const audioCanPlay=()=>!!AC&&!muted&&(AC.state==="running"||performance.now()-audioResumeAt<400);
 let lastAudioProbeAt=-Infinity;
 function audioProbeFromGesture(){
   if(muted||VOL<=0)return false;
@@ -4336,8 +4207,8 @@ function audioProbeFromGesture(){
     if(played||AC!==target||muted||VOL<=0||target.state!=="running")return;
     played=true;beep(740,.11,"sine",.09,988);
   };
-  if(target.state==="running"){play();return played}
-  const pending=audioResumePromise;
+  const pending=audioRepairing||audioResumePromise;
+  if(!pending&&target.state==="running"){play();return played}
   if(pending&&typeof pending.then==="function"){
     pending.then(play).catch(()=>{if(!played)lastAudioProbeAt=-Infinity});
     return true;
@@ -4345,7 +4216,7 @@ function audioProbeFromGesture(){
   lastAudioProbeAt=-Infinity;return false;
 }
 function beep(f,d,type,v,f2,delay=0){
-  if(!AC||muted||activeSfxVoices>=MAX_SFX_VOICES)return;
+  if(!audioCanPlay()||activeSfxVoices>=MAX_SFX_VOICES)return;
   let o=null,g=null;
   try{
     const t=AC.currentTime+Math.max(0,delay);
@@ -4363,7 +4234,7 @@ function beep(f,d,type,v,f2,delay=0){
     if(g)try{g.disconnect()}catch(ignore){}}}
 // 笛のような音：高い音を細かく震わせる
 function trill(f,d,v,delay=0){
-  if(!AC||muted||activeSfxVoices>=MAX_SFX_VOICES)return;
+  if(!audioCanPlay()||activeSfxVoices>=MAX_SFX_VOICES)return;
   const ns=[];
   try{
     const t=AC.currentTime+Math.max(0,delay),o=AC.createOscillator(),g=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain();ns.push(o,g,l,lg);
@@ -4459,6 +4330,7 @@ function textscalex(el){
     el.style.setProperty('--textscalex',scale.toFixed(4));
     return;
   }
+  if(el.matches('.stat > strong'))el.style.setProperty('--textscalex','1');/* 枠の幅が縮小率で変わるので、元の幅に戻してから測る */
   const available=el.clientWidth;
   if(available<=0)return;
   let content=el.scrollWidth;
@@ -4534,10 +4406,10 @@ function stagePreviewCanvas(st){
 function stageTipShow(btn){
   const key=btn.dataset.stageTip,st=stageTipDef(key);if(!st||!tiles[1])return;
   if(stageTipFor!==btn){
-    let cv=stageTipCache.get(key);if(!cv||cv.dataset.src!==JSON.stringify([st.map,st.ext]).length+':'+st.name){cv=stagePreviewCanvas(st);cv.dataset.src=JSON.stringify([st.map,st.ext]).length+':'+st.name;stageTipCache.set(key,cv)}
+    let cv=stageTipCache.get(key);if(!cv||cv.dataset.src!==JSON.stringify([st.map,st.ext]).length+':'+st.name){cv=withTone(key[0]==='v'?0:ST.tone(+key.slice(2)+1),()=>stagePreviewCanvas(st));cv.dataset.src=JSON.stringify([st.map,st.ext]).length+':'+st.name;stageTipCache.set(key,cv)}
     const label=key[0]==='v'?String(st.id):(typeof stageLabel==='function'?stageLabel(+key.slice(2)):String(st.id));
     stageTip.innerHTML='';const head=document.createElement('div');head.className='stage-tip-head';
-    const em=document.createElement('em');em.textContent=label;const b=document.createElement('b');b.textContent=LANG==='en'?'':(st.name||'');head.append(em,b);stageTip.append(head,cv);
+    const em=document.createElement('em');em.textContent=label;const b=document.createElement('b');b.textContent=nameOf(st);head.append(em,b);stageTip.append(head,cv);
     if(st.note){const n=document.createElement('small');n.textContent=st.note;stageTip.append(n)}
     stageTipFor=btn;}
   stageTip.classList.add('on');
@@ -4605,7 +4477,9 @@ function placeHardDropButton(){
   else if(drop.parentElement!==padR)padR.insertBefore(drop,padR.querySelector('[data-k="ROTR"]'));}
 function relayout(){fitLayout();placeHardDropButton();setup();vsTouchSync();vsOrient();requestAnimationFrame(()=>{fitStatValues();fitStageTitle();fitModeLabels()})}
 fitLayout();placeHardDropButton();setup();let rsT=0;const onRs=()=>{clearTimeout(rsT);rsT=setTimeout(relayout,80)};addEventListener('resize',onRs);addEventListener('orientationchange',()=>{setTimeout(relayout,250)});if(window.visualViewport)visualViewport.addEventListener('resize',onRs);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(relayout);
-rootScreen();
+// 後ろの方にあるCSSを読み終える前に大きさを決めてしまうことがあるので、ページを読み終えたら計算し直す
+document.addEventListener('DOMContentLoaded',()=>relayout());addEventListener('load',()=>relayout());
+if(keepSeen())rootScreen();else keepScreen();
 document.body.classList.remove('booting');// メニューが出たので、隠していたゲーム画面を戻す
 let last=performance.now();
 /* ---------- gamepad（PS4・Switch Proコントローラーなど） ----------
@@ -4672,6 +4546,12 @@ function padPoll(){
   // 押しはじめ即1回、380ms後から110msごとにくり返す
   const rep=k=>{if(!cur[k]){padRep[k]=0;return false}if(E(k)){padRep[k]=now+380;return true}if(now>=padRep[k]){padRep[k]=now+110;return true}return false};
   if(E('CROSS')||E('CIRCLE')||E('PAUSE')||E('L')||E('R')||E('U')||E('D'))ac();
+  if(codeOpen()){
+    for(const k of ['L','R','U','D'])if(rep(k))padNavIn(codeOv,k);
+    const ta=$('cdOut');if(ta&&Math.abs(cur.SY)>.25)ta.scrollTop+=cur.SY*10;
+    const a=document.activeElement;if(E('CIRCLE')&&codeOv.contains(a)&&a.matches('button'))a.click();
+    if(codeOpen()&&(E('CROSS')||E('PAUSE')))codeClose();
+    padPrev=cur;return}
   if(ov.classList.contains('on')){
     const a=document.activeElement,inP=a&&panel.contains(a),adj=inP&&a.matches('input[type=range],input[type=number],select');
     for(const k of ['L','R','U','D'])if(rep(k)){if(adj&&(k==='L'||k==='R'))(a.tagName==='SELECT'?padSelStep:padStep)(a,k==='R'?1:-1);else padNavIn(panel,k)}
@@ -4686,7 +4566,7 @@ function padPoll(){
     for(const k in map){if(E(k))press(map[k]);else if(Rl(k))release(map[k])}}
   padPrev=cur;}
 window.LumPad={navIn:padNavIn,step:padStep,selStep:padSelStep};
-function loop(now){const dt=Math.min(50,now-last);last=now;popClear();if(story)storyPad();else padPoll();if(vsActive)vsFrame(dt);else{update(dt);render()}requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min(50,now-last);last=now;popClear();if(!ST.pad())padPoll();syncTone();if(vsActive)vsFrame(dt);else{update(dt);render()}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>requestAnimationFrame(()=>{fitStatValues();fitStageTitle()}));}</script>
 <style id="mobile-mode-buttons-fix">/* Narrow-screen title mode buttons: keep both labels centered and on one line. */
@@ -5095,7 +4975,7 @@ body.vs-touch .vs-rule small,body.vs-touch .vs-rule small.vs-stnm{margin-top:6px
   body.vs-touch .panel .result-screen.vs-result{gap:6px}}
 </style>
 <style id="responsive-polish">/* レスポンシブの仕上げ（どの画面の大きさでも、文字がはみ出さず、ボタンが指で押しやすいように）
-   ・タッチ端末のボタンは高さ40〜44px以上（約7mm。親指の幅20mmでも、となりと押し間違えにくい大きさと間隔）。
+   ・タッチ端末のボタンは高さ40～44px以上（約7mm。親指の幅20mmでも、となりと押し間違えにくい大きさと間隔）。
    ・スライダーは指で動かしやすい高さにする。
    ・小さくなりがちな見出し（BLOCK・MAX CHAIN など）は画面上で10px以上にする。 */
 html[data-input=touch] .btns .btn{min-height:max(40px,calc(34 * var(--p)))!important}
