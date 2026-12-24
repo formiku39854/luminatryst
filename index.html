@@ -772,7 +772,7 @@ body.booting .wrap{opacity:0!important;pointer-events:none!important}</style>
         <div class="btns">
           <button class="btn" id="bPause" data-act="pause">ポーズ/中断</button>
           <button class="btn" data-act="help" data-en='<span class="en-long">How to Play</span><span class="en-short">Help</span>'>遊び方</button>
-          <button class="btn" data-act="sound" id="bSnd">音 ON</button>
+          <button class="btn" data-act="sound" id="bSnd">♪ ON</button>
           <button class="btn" data-act="fs" id="bFs">全画面表示</button>
           <div class="btn-placeholder" aria-hidden="true"></div>
           <label class="vol"><span data-en="Volume">音量</span><input type="range" id="vol" min="0" max="100" step="5" value="20" aria-label="音量" data-en-aria="Volume"><b id="volV">20</b></label>
@@ -2278,7 +2278,7 @@ function fitModeLabels(){
 function showOv(h,focusSelector=null,restoreScroll=null){stageTipHide();panel.innerHTML=h;const restore=()=>{if(!restoreScroll)return;panel.scrollTop=restoreScroll.panelTop;panel.scrollLeft=restoreScroll.panelLeft;ov.scrollTop=restoreScroll.ovTop;ov.scrollLeft=restoreScroll.ovLeft;window.scrollTo(restoreScroll.windowLeft,restoreScroll.windowTop)};if(restoreScroll)restore();else{panel.scrollTop=0;panel.scrollLeft=0;ov.scrollTop=0;ov.scrollLeft=0}ov.classList.add('on');fitStageList();const preferred=focusSelector?panel.querySelector(focusSelector):null;const b=preferred||panel.querySelector('.btn.main,.stg');if(b)b.focus({preventScroll:true});requestAnimationFrame(()=>{restore();fitModeLabels();if(restoreScroll)requestAnimationFrame(restore)})}
 function hideOv(){stageTipHide();ov.classList.remove('on')}
 const mono=t=>t;
-const fsLabel=()=>document.fullscreenElement?TL('全画面を終了','Exit Fullscreen'):TL('全画面表示','Fullscreen'),sndLabel=()=>muted?TL('音 OFF','Sound OFF'):TL('音 ON','Sound ON');
+const fsLabel=()=>document.fullscreenElement?TL('全画面を終了','Exit Fullscreen'):TL('全画面表示','Fullscreen'),sndLabel=()=>muted?TL('♪ OFF','♪ OFF'):TL('♪ ON','♪ ON');
 function segTxt(fn,t,x,y){const fs=(ctx.font.match(/([\d.]+)px/)||[0,16])[1];ctx.save();ctx.font=`700 ${fs}px "Seg157Extra2Black","M PLUS 1p",monospace`;ctx[fn](String(t),x,y);ctx.restore()}
 function segTxtWidth(t,fs){ctx.save();ctx.font=`700 ${fs}px "Seg157Extra2Black","M PLUS 1p",monospace`;const w=ctx.measureText(String(t)).width;ctx.restore();return w}
 function monoTxtWidth(t){t=String(t);const ds='0123456789',dw=Math.max(...[...ds].map(c=>ctx.measureText(c).width));return [...t].reduce((w,c)=>w+(c>='0'&&c<='9'?dw:ctx.measureText(c).width),0)}
